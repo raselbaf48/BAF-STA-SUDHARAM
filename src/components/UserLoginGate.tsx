@@ -1124,7 +1124,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
 
   return (
     <div className="min-h-screen flex flex-col items-center bg-slate-50 dark:bg-[#070b14] print:bg-white p-4 print:p-0 select-none overflow-x-hidden print:overflow-visible justify-center transition-colors">
-      <div className="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none z-0 print:hidden" />
+      <div className="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none z-0 print:hidden" />
       <div className="fixed bottom-10 right-10 w-72 h-72 bg-sky-500/10 rounded-full blur-3xl pointer-events-none z-0 print:hidden" />
 
       {/* Content Area */}
@@ -1149,7 +1149,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
               />
             </div>
             <div>
-              <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-black uppercase tracking-widest mb-1.5">
+              <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-400 text-[10px] font-black uppercase tracking-widest mb-1.5">
                 <Shield className="w-3 h-3" />
                 <span>
                   {isRegisterMode
@@ -1198,9 +1198,9 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsUpdateModalOpen(true)}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition-all cursor-pointer animate-pulse mt-1"
+                  className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-500/40 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-500/25 transition-all cursor-pointer animate-pulse mt-1"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   <span>New Update v{updateAvailable.version_name} Available (Click to Update)</span>
                 </button>
               )}
@@ -1215,15 +1215,15 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
           )}
 
           {registerSuccessBanner && !isRegisterMode && (
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-start space-x-2 text-left text-xs text-emerald-800 dark:text-emerald-200 animate-fadeIn">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <div className="p-3 bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 rounded-xl flex items-start space-x-2 text-left text-xs text-blue-800 dark:text-blue-200 animate-fadeIn">
+              <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
               <span>{registerSuccessBanner}</span>
             </div>
           )}
 
           {successAirman && !isSuccessAnimation && (
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-center space-x-2 text-xs text-emerald-800 dark:text-emerald-200 animate-fadeIn">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="p-3 bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center justify-center space-x-2 text-xs text-blue-800 dark:text-blue-200 animate-fadeIn">
+              <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span>Verified: {successAirman.rank} {successAirman.fullName || successAirman.name}</span>
             </div>
           )}
@@ -1240,15 +1240,15 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                   initial={{ scale: 0.8, opacity: 0.6 }}
                   animate={{ scale: [1, 1.45, 1.2], opacity: [0.6, 0.25, 0] }}
                   transition={{ duration: 0.9, repeat: Infinity }}
-                  className="absolute w-16 h-16 rounded-full bg-emerald-500/30 blur-md"
+                  className="absolute w-16 h-16 rounded-full bg-blue-500/30 blur-md"
                 />
-                <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center shadow-xl shadow-emerald-500/25 border border-emerald-400/40 text-white">
+                <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center shadow-xl shadow-blue-500/25 border border-blue-400/40 text-white">
                   <Check className="w-7 h-7 stroke-[3]" />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/90 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400 text-[10px] font-black uppercase tracking-widest">
+                <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/90 border border-blue-300 dark:border-blue-500/40 text-blue-700 dark:text-blue-400 text-[10px] font-black uppercase tracking-widest">
                   <Sparkles className="w-3 h-3" />
                   <span>Access Granted</span>
                 </div>
@@ -1265,7 +1265,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                   initial={{ width: '0%' }}
                   animate={{ width: '100%' }}
                   transition={{ duration: 0.45, ease: 'easeInOut' }}
-                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-400"
+                  className="h-full bg-gradient-to-r from-blue-500 to-blue-400"
                 />
               </div>
             </motion.div>
@@ -1293,9 +1293,9 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                       }}
                       className={`py-2 px-2.5 rounded-xl border text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all ${
                         isActive
-                          ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-600 dark:text-emerald-300 shadow-sm'
+                          ? 'bg-blue-500/15 border-blue-500/50 text-blue-600 dark:text-blue-300 shadow-sm'
                           : isDone
-                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 cursor-pointer'
+                          ? 'bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400 cursor-pointer'
                           : 'bg-slate-100 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500'
                       }`}
                     >
@@ -1310,7 +1310,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
               {registerStep === 1 && (
                 <form onSubmit={handleRegisterStepNext} className="space-y-3.5">
                   <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#070b14]/90 border border-slate-200 dark:border-slate-800 space-y-3.5">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
                       <Building2 className="w-4 h-4" />
                       <span>Step 1: Office Information</span>
                     </div>
@@ -1339,7 +1339,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   isRegOfficeDuplicate
                                     ? 'border-red-500 ring-2 ring-red-500/20'
                                     : isFocused
-                                    ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                    ? 'border-blue-500 ring-2 ring-blue-500/20'
                                     : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                                 }`}
                               />
@@ -1351,7 +1351,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                       (isRegOfficeDuplicate
                                         ? 'text-red-500 dark:text-red-400'
                                         : isFocused
-                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        ? 'text-blue-600 dark:text-blue-400'
                                         : 'text-slate-500 dark:text-slate-400')
                                     : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                                 }`}
@@ -1389,7 +1389,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 !regBase ? 'text-transparent' : 'text-slate-900 dark:text-white'
                               } ${
                                 isFocused
-                                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                  ? 'border-blue-500 ring-2 ring-blue-500/20'
                                   : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             >
@@ -1405,7 +1405,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               ))}
                               <option
                                 value="__CUSTOM__"
-                                className="text-emerald-600 dark:text-emerald-400 font-bold bg-white dark:bg-slate-900"
+                                className="text-blue-600 dark:text-blue-400 font-bold bg-white dark:bg-slate-900"
                               >
                                 Custom
                               </option>
@@ -1415,7 +1415,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                 isFloating
                                   ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                    (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                    (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                   : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                               }`}
                             >
@@ -1455,7 +1455,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 required
                                 className={`w-full bg-white dark:bg-slate-900 border rounded-xl px-3.5 py-3 text-xs font-bold uppercase text-slate-900 dark:text-white outline-none transition-all duration-200 ${
                                   isFocused
-                                    ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                    ? 'border-blue-500 ring-2 ring-blue-500/20'
                                     : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                                 }`}
                               />
@@ -1464,7 +1464,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                   isFloating
                                     ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                      (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                      (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                     : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                                 }`}
                               >
@@ -1492,7 +1492,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               placeholder=""
                               className={`w-full bg-white dark:bg-slate-900 border rounded-xl px-3.5 py-3 text-xs font-bold text-slate-900 dark:text-white outline-none transition-all duration-200 ${
                                 isFocused
-                                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                  ? 'border-blue-500 ring-2 ring-blue-500/20'
                                   : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             />
@@ -1501,7 +1501,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none ${
                                 isFloating
                                   ? 'top-0 -translate-y-1/2 text-[10px] font-black uppercase tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                    (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                    (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                   : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                               }`}
                             >
@@ -1562,7 +1562,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                     <button
                       type="submit"
                       disabled={isRegOfficeDuplicate}
-                      className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-emerald-600/20"
+                      className="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-blue-600/20"
                     >
                       <span>{isRegOfficeDuplicate ? 'Already Registered' : 'Next: User Info'}</span>
                       {!isRegOfficeDuplicate && <ChevronRight className="w-4 h-4" />}
@@ -1576,7 +1576,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                 <form onSubmit={handleRegisterStepNext} className="space-y-3.5">
                   <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#070b14]/90 border border-slate-200 dark:border-slate-800 space-y-3.5">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
                         <UserCheck className="w-4 h-4" />
                         <span>Step 2: User Information</span>
                       </div>
@@ -1616,7 +1616,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   hasActiveConflict
                                     ? 'border-red-500 ring-2 ring-red-500/20'
                                     : isFocused
-                                    ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                    ? 'border-blue-500 ring-2 ring-blue-500/20'
                                     : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                                 }`}
                               />
@@ -1628,7 +1628,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                       (hasActiveConflict
                                         ? 'text-red-500 dark:text-red-400'
                                         : isFocused
-                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        ? 'text-blue-600 dark:text-blue-400'
                                         : 'text-slate-500 dark:text-slate-400')
                                     : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                                 }`}
@@ -1674,7 +1674,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 !regRank ? 'text-transparent' : 'text-slate-900 dark:text-white'
                               } ${
                                 isFocused
-                                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                  ? 'border-blue-500 ring-2 ring-blue-500/20'
                                   : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             >
@@ -1694,7 +1694,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                 isFloating
                                   ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                    (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                    (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                   : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                               }`}
                             >
@@ -1724,7 +1724,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               required
                               className={`w-full bg-white dark:bg-slate-900 border rounded-xl px-3.5 py-3 text-xs font-bold text-slate-900 dark:text-white outline-none transition-all duration-200 ${
                                 isFocused
-                                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                  ? 'border-blue-500 ring-2 ring-blue-500/20'
                                   : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             />
@@ -1733,7 +1733,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                 isFloating
                                   ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                    (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                    (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                   : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                               }`}
                             >
@@ -1763,7 +1763,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 !regTrade ? 'text-transparent' : 'text-slate-900 dark:text-white'
                               } ${
                                 isFocused
-                                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                  ? 'border-blue-500 ring-2 ring-blue-500/20'
                                   : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             >
@@ -1779,7 +1779,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               ))}
                               <option
                                 value="__CUSTOM__"
-                                className="text-emerald-600 dark:text-emerald-400 font-bold bg-white dark:bg-slate-900"
+                                className="text-blue-600 dark:text-blue-400 font-bold bg-white dark:bg-slate-900"
                               >
                                 Custom
                               </option>
@@ -1789,7 +1789,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                 isFloating
                                   ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                    (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                    (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                   : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                               }`}
                             >
@@ -1829,7 +1829,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 required
                                 className={`w-full bg-white dark:bg-slate-900 border rounded-xl px-3.5 py-3 text-xs font-bold text-slate-900 dark:text-white outline-none transition-all duration-200 ${
                                   isFocused
-                                    ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                    ? 'border-blue-500 ring-2 ring-blue-500/20'
                                     : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                                 }`}
                               />
@@ -1838,7 +1838,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                   isFloating
                                     ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                      (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                      (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                     : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                                 }`}
                               >
@@ -1872,7 +1872,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 !regUserRole ? 'text-transparent' : 'text-slate-900 dark:text-white'
                               } ${
                                 isFocused
-                                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                  ? 'border-blue-500 ring-2 ring-blue-500/20'
                                   : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             >
@@ -1886,7 +1886,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                 isFloating
                                   ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                    (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                    (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                   : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                               }`}
                             >
@@ -1919,7 +1919,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 required
                                 className={`w-full bg-white dark:bg-slate-900 border rounded-xl px-3.5 py-3 text-xs font-mono font-bold text-slate-900 dark:text-white outline-none transition-all duration-200 ${
                                   isFocused
-                                    ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                    ? 'border-blue-500 ring-2 ring-blue-500/20'
                                     : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                                 }`}
                               />
@@ -1928,7 +1928,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                   isFloating
                                     ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                      (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                      (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                     : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                                 }`}
                               >
@@ -1964,7 +1964,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   hasContactError
                                     ? 'border-red-500 ring-2 ring-red-500/20'
                                     : isFocused
-                                    ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                    ? 'border-blue-500 ring-2 ring-blue-500/20'
                                     : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                                 }`}
                               />
@@ -1976,7 +1976,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                       (hasContactError
                                         ? 'text-red-500 dark:text-red-400'
                                         : isFocused
-                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        ? 'text-blue-600 dark:text-blue-400'
                                         : 'text-slate-500 dark:text-slate-400')
                                     : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                                 }`}
@@ -2010,7 +2010,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               }}
                               className={`w-full bg-white dark:bg-slate-900 border rounded-xl px-3.5 py-3 text-xs font-bold text-left outline-none transition-all duration-200 flex items-center justify-between gap-2 cursor-pointer ${
                                 isFocused
-                                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                  ? 'border-blue-500 ring-2 ring-blue-500/20'
                                   : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                               }`}
                             >
@@ -2038,7 +2038,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               </span>
                               <ChevronRight
                                 className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ${
-                                  isRegAddressOpen ? 'rotate-90 text-emerald-500' : ''
+                                  isRegAddressOpen ? 'rotate-90 text-blue-500' : ''
                                 }`}
                               />
                             </button>
@@ -2047,7 +2047,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
                                 isFloating
                                   ? 'top-0 -translate-y-1/2 text-[10px] font-black tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                    (isFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                    (isFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                                   : 'top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                               }`}
                             >
@@ -2059,7 +2059,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
 
                       {/* PRESENT ADDRESS EXPANDED PANEL (Living In / Living Out Options) */}
                       {(isRegAddressOpen || regLivingType !== '') && (
-                        <div className="sm:col-span-2 p-3 rounded-xl bg-white dark:bg-slate-900/95 border border-emerald-500/40 space-y-2.5 animate-fadeIn">
+                        <div className="sm:col-span-2 p-3 rounded-xl bg-white dark:bg-slate-900/95 border border-blue-500/40 space-y-2.5 animate-fadeIn">
                           {/* Level 1: Living In vs Living Out */}
                           <div className="grid grid-cols-2 gap-2">
                             <button
@@ -2077,8 +2077,8 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               }}
                               className={`py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border ${
                                 regLivingType === 'L_IN'
-                                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
-                                  : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'
+                                  ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+                                  : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500/50'
                               }`}
                             >
                               Living In
@@ -2094,8 +2094,8 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               }}
                               className={`py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer border ${
                                 regLivingType === 'L_OUT'
-                                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
-                                  : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'
+                                  ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+                                  : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500/50'
                               }`}
                             >
                               Living Out
@@ -2114,7 +2114,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   }}
                                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                                     regMessType === "Sgt's Mess"
-                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                      ? 'bg-blue-500/20 border-blue-500 text-blue-700 dark:text-blue-300'
                                       : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400'
                                   }`}
                                 >
@@ -2128,7 +2128,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   }}
                                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                                     regMessType === "Airmen's Mess"
-                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                      ? 'bg-blue-500/20 border-blue-500 text-blue-700 dark:text-blue-300'
                                       : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400'
                                   }`}
                                 >
@@ -2136,7 +2136,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 </button>
                               </div>
 
-                              <div className="flex items-center w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
+                              <div className="flex items-center w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
                                 <span className="text-xs font-black text-slate-500 dark:text-slate-400 mr-2 whitespace-nowrap select-none">
                                   Block No:
                                 </span>
@@ -2166,7 +2166,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   }}
                                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                                     regLivingOutType === 'INSIDE_BASE'
-                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                      ? 'bg-blue-500/20 border-blue-500 text-blue-700 dark:text-blue-300'
                                       : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400'
                                   }`}
                                 >
@@ -2180,7 +2180,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   }}
                                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                                     regLivingOutType === 'OUTSIDE_BASE'
-                                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                      ? 'bg-blue-500/20 border-blue-500 text-blue-700 dark:text-blue-300'
                                       : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400'
                                   }`}
                                 >
@@ -2189,7 +2189,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               </div>
 
                               {regLivingOutType === 'INSIDE_BASE' ? (
-                                <div className="flex items-center w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
+                                <div className="flex items-center w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
                                   <span className="text-xs font-black text-slate-500 dark:text-slate-400 mr-2 whitespace-nowrap select-none">
                                     Svc Qtr No:
                                   </span>
@@ -2205,7 +2205,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   />
                                 </div>
                               ) : regLivingOutType === 'OUTSIDE_BASE' ? (
-                                <div className="flex items-center w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
+                                <div className="flex items-center w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
                                   <input
                                     type="text"
                                     value={regOutsideBaseAddr}
@@ -2240,7 +2240,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                     <button
                       type="submit"
                       disabled={Boolean(existingActiveMemberOffice)}
-                      className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-emerald-600/20"
+                      className="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-blue-600/20"
                     >
                       <span>Next: Review & Submit</span>
                       <ChevronRight className="w-4 h-4" />
@@ -2266,7 +2266,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                         className="w-11 h-11 rounded-xl object-contain bg-slate-100 dark:bg-slate-800 p-1.5 border border-slate-200 dark:border-slate-700 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        <div className="text-[10px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
                           1. Office Information
                         </div>
                         <div className="text-sm font-black text-slate-900 dark:text-white truncate">
@@ -2286,7 +2286,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                         <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800">
                           <div className="text-[9px] uppercase font-bold text-slate-400">USER ID (BD NO)</div>
-                          <div className="font-mono font-black text-emerald-600 dark:text-emerald-400">BD/{cleanRegBdDigits || regBdNo}</div>
+                          <div className="font-mono font-black text-blue-600 dark:text-blue-400">BD/{cleanRegBdDigits || regBdNo}</div>
                         </div>
                         <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800">
                           <div className="text-[9px] uppercase font-bold text-slate-400">RANK</div>
@@ -2308,7 +2308,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                         </div>
                         <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800">
                           <div className="text-[9px] uppercase font-bold text-slate-400">PIN</div>
-                          <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 truncate">{resolvedRegPin || cleanRegBdDigits}</div>
+                          <div className="font-mono font-bold text-blue-600 dark:text-blue-400 truncate">{resolvedRegPin || cleanRegBdDigits}</div>
                         </div>
                         <div className="p-2 rounded-lg bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800">
                           <div className="text-[9px] uppercase font-bold text-slate-400">CONTACT NO</div>
@@ -2341,7 +2341,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                     <button
                       type="submit"
                       disabled={isRegistering}
-                      className="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-600/20 disabled:opacity-50"
+                      className="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-blue-600/20 disabled:opacity-50"
                     >
                       {isRegistering ? (
                         <>
@@ -2361,8 +2361,8 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
 
               {/* STEP 4: SUBMITTED CONFIRMATION (NO MASTER ADMIN PANEL BUTTON) */}
               {registerStep === 4 && (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3.5 animate-fadeIn">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-500 flex items-center justify-center mx-auto">
+                <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-center space-y-3.5 animate-fadeIn">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-500/40 text-blue-500 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <div className="space-y-1">
@@ -2393,7 +2393,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                           `Request for "${submittedRequestRecord?.officeName || resolvedRegUnitName}" has been submitted for approval!`
                         );
                       }}
-                      className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                      className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Back to Login Portal</span>
@@ -2459,7 +2459,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                           }}
                           className={`w-full bg-slate-50 dark:bg-slate-900 border rounded-xl px-3.5 py-3 text-sm font-mono font-bold text-slate-900 dark:text-white outline-none transition-all duration-200 ${
                             isUserIdFocused
-                              ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                              ? 'border-blue-500 ring-2 ring-blue-500/20'
                               : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                           }`}
                           placeholder=""
@@ -2470,7 +2470,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                           className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none ${
                             isUserIdFloating
                               ? 'top-0 -translate-y-1/2 text-[10px] font-black uppercase tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                (isUserIdFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                (isUserIdFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                               : 'top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                           }`}
                         >
@@ -2497,7 +2497,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                 }}
                                 className="flex-1 text-left font-mono text-xs text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white flex items-center space-x-2"
                               >
-                                <Lock className="w-3 h-3 text-slate-400 dark:text-slate-500 group-hover:text-emerald-500 dark:group-hover:text-emerald-400" />
+                                <Lock className="w-3 h-3 text-slate-400 dark:text-slate-500 group-hover:text-blue-500 dark:group-hover:text-blue-400" />
                                 <span>{id}</span>
                               </button>
                               <button
@@ -2555,7 +2555,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                           }}
                           className={`w-full bg-slate-50 dark:bg-slate-900 border rounded-xl px-3.5 py-3 pr-11 text-sm font-mono font-bold text-slate-900 dark:text-white outline-none transition-all duration-200 ${
                             isPasswordFocused
-                              ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                              ? 'border-blue-500 ring-2 ring-blue-500/20'
                               : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
                           }`}
                           placeholder=""
@@ -2566,7 +2566,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                           className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none ${
                             isPinFloating
                               ? 'top-0 -translate-y-1/2 text-[10px] font-black uppercase tracking-wider px-1.5 bg-white dark:bg-slate-900 z-10 ' +
-                                (isPasswordFocused ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400')
+                                (isPasswordFocused ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400')
                               : 'top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500 dark:text-slate-400 tracking-wider bg-transparent'
                           }`}
                         >
@@ -2576,7 +2576,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                           type="button"
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={() => setShowPin(!showPin)}
-                          className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer z-10"
+                          className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer z-10"
                         >
                           {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -2589,11 +2589,11 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
               <button
                 type="submit"
                 disabled={isLoading || !!successAirman}
-                className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold tracking-wide uppercase transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-lg disabled:opacity-50"
+                className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold tracking-wide uppercase transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-lg disabled:opacity-50"
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center space-x-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-emerald-200" />
+                    <Loader2 className="w-4 h-4 animate-spin text-blue-200" />
                     <span className="tracking-widest animate-pulse">VERIFYING PIN...</span>
                   </span>
                 ) : (
@@ -2612,7 +2612,7 @@ Login
                 <button
                   type="button"
                   onClick={() => { setIsResetMode(true); setErrorMsg(''); }}
-                  className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer underline"
+                  className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer underline"
                 >
                   Forgot Login PIN?
                 </button>
@@ -2647,7 +2647,7 @@ Login
                         const pasted = e.clipboardData.getData('text').replace(/[^0-9]/g, '');
                         if (pasted) setResetBd(pasted);
                       }}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 transition-all text-sm"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-all text-sm"
                       placeholder=""
                       required
                       autoFocus
@@ -2663,7 +2663,7 @@ Login
                     type="text"
                     value={resetName}
                     onChange={(e) => setResetName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-bold placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 transition-all text-sm"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-bold placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-all text-sm"
                     placeholder="e.g. Rasel"
                     required
                     autoFocus
@@ -2678,7 +2678,7 @@ Login
                     type="tel"
                     value={resetMobile}
                     onChange={(e) => setResetMobile(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 transition-all text-sm"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-all text-sm"
                     placeholder="e.g. 01711223344"
                     required
                     autoFocus
@@ -2716,7 +2716,7 @@ Login
                           setErrorMsg('');
                         }
                       }}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 transition-all text-sm"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-all text-sm"
                       placeholder="Enter New PIN"
                       required
                     />
@@ -2749,7 +2749,7 @@ Login
                           setErrorMsg('');
                         }
                       }}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 transition-all text-sm"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-all text-sm"
                       placeholder="Confirm New PIN"
                       required
                     />
@@ -2767,7 +2767,7 @@ Login
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold transition-colors shadow-lg flex items-center justify-center space-x-1 cursor-pointer text-xs"
+                  className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-colors shadow-lg flex items-center justify-center space-x-1 cursor-pointer text-xs"
                 >
                   <span>{resetStep === 4 ? 'Save PIN' : 'Next'}</span>
                   {resetStep < 4 && <ChevronRight className="w-4 h-4" />}

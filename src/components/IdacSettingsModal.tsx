@@ -198,7 +198,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
               </div>
               <div onClick={() => setActiveTab('RESPONSIBILITIES')} className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors active:bg-slate-100">
                 <div className="flex items-center gap-4">
-                  <div className="p-2.5 rounded-xl text-emerald-500 bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-400"><BookOpen className="w-5 h-5" /></div>
+                  <div className="p-2.5 rounded-xl text-blue-500 bg-blue-100 dark:bg-blue-950 dark:text-blue-400"><BookOpen className="w-5 h-5" /></div>
                   <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Responsibilities</span>
                 </div>
               </div>
@@ -211,7 +211,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                 <>
                   <button
                     onClick={() => setShowAddContact(true)}
-                    className="w-full py-3 border-2 border-dashed border-emerald-300 dark:border-emerald-800/60 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors cursor-pointer flex items-center justify-center space-x-2"
+                    className="w-full py-3 border-2 border-dashed border-blue-300 dark:border-blue-800/60 rounded-xl text-blue-700 dark:text-blue-400 text-xs font-bold hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors cursor-pointer flex items-center justify-center space-x-2"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Select from Nominal Roll</span>
@@ -263,7 +263,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                     <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">Directory Search</h4>
                     <button
                       onClick={() => setShowAddContact(false)}
-                      className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                     >
                       Done Selecting
                     </button>
@@ -277,7 +277,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                       placeholder="Search by name, BD No, or phone..."
                       value={contactSearchQuery}
                       onChange={(e) => setContactSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:border-emerald-500"
+                      className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs outline-none focus:border-blue-500"
                     />
                   </div>
 
@@ -312,18 +312,18 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                               onClick={() => handleToggleAirman(airman)}
                               className={`p-3 flex items-center justify-between text-xs cursor-pointer transition-colors ${
                                 isSelected
-                                  ? 'bg-emerald-50/70 dark:bg-emerald-950/30'
+                                  ? 'bg-blue-50/70 dark:bg-blue-950/30'
                                   : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
                               }`}
                             >
                               <div className="flex items-center space-x-3">
                                 {isSelected ? (
-                                  <CheckSquare className="w-4 h-4 text-emerald-600" />
+                                  <CheckSquare className="w-4 h-4 text-blue-600" />
                                 ) : (
                                   <Square className="w-4 h-4 text-slate-300 dark:text-slate-600" />
                                 )}
                                 <div>
-                                  <div className={`font-bold ${isSelected ? 'text-emerald-900 dark:text-emerald-200' : 'text-slate-900 dark:text-slate-100'}`}>
+                                  <div className={`font-bold ${isSelected ? 'text-blue-900 dark:text-blue-200' : 'text-slate-900 dark:text-slate-100'}`}>
                                     {formatAirmanName(airman.rank)} {airman.name}
                                   </div>
                                   <div className="text-[10px] text-slate-500">BD/{airman.bdNo} • 📞 {airman.mobileNo || 'N/A'}</div>
@@ -371,7 +371,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                           type="time"
                           value={st.startTime}
                           onChange={(e) => handleShiftTimeChange(st.shift, 'startTime', e.target.value)}
-                          className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:border-emerald-500 outline-none"
+                          className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:border-blue-500 outline-none"
                         />
                       </div>
                       <div>
@@ -380,7 +380,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                           type="time"
                           value={st.endTime}
                           onChange={(e) => handleShiftTimeChange(st.shift, 'endTime', e.target.value)}
-                          className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:border-emerald-500 outline-none"
+                          className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:border-blue-500 outline-none"
                         />
                       </div>
                     </div>
@@ -398,11 +398,11 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                   value={newRespText}
                   onChange={(e) => setNewRespText(e.target.value)}
                   placeholder="Enter new duty responsibility bullet point..."
-                  className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none focus:border-emerald-500"
+                  className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold outline-none focus:border-blue-500"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 cursor-pointer shadow-sm"
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 cursor-pointer shadow-sm"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add</span>
@@ -427,7 +427,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                           />
                           <button
                             onClick={() => handleSaveEditResponsibility(r.id)}
-                            className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-bold cursor-pointer"
+                            className="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-bold cursor-pointer"
                           >
                             Save
                           </button>
@@ -441,7 +441,7 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                       ) : (
                         <>
                           <div className="flex items-start space-x-2 font-medium text-slate-800 dark:text-slate-200">
-                            <span className="text-emerald-500 font-bold">•</span>
+                            <span className="text-blue-500 font-bold">•</span>
                             <span>{r.text}</span>
                           </div>
                           <div className="flex items-center space-x-1 shrink-0">

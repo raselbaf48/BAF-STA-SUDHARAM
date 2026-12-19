@@ -243,7 +243,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-100 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl text-emerald-600 dark:text-emerald-400">
+            <div className="p-2 bg-blue-100 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 rounded-xl text-blue-600 dark:text-blue-400">
               <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
@@ -251,7 +251,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
             <div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 Google Drive ক্লাউড ব্যাকআপ ও রিস্টোর
-                <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30">
                   Local + Personal Drive
                 </span>
               </h2>
@@ -280,10 +280,10 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
           )}
 
           {successMessage && (
-            <div className="p-3.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-emerald-700 dark:text-emerald-300 flex items-start gap-3">
+            <div className="p-3.5 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 rounded-xl text-blue-700 dark:text-blue-300 flex items-start gap-3">
               <span className="text-lg">✅</span>
               <div className="flex-1 text-xs leading-relaxed">{successMessage}</div>
-              <button onClick={() => setSuccessMessage('')} className="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-white">✕</button>
+              <button onClick={() => setSuccessMessage('')} className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-white">✕</button>
             </div>
           )}
 
@@ -302,7 +302,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
                   <img
                     src={driveStatus.userPhoto}
                     alt="User Avatar"
-                    className="w-12 h-12 rounded-full border border-emerald-500/40 object-cover"
+                    className="w-12 h-12 rounded-full border border-blue-500/40 object-cover"
                   />
                 ) : (
                   <div className="w-12 h-12 rounded-full bg-slate-200 dark:bg-slate-700/80 border border-slate-300 dark:border-slate-600 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold text-lg">
@@ -313,8 +313,8 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
                   <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                     {driveStatus.userName || 'Google অ্যাকাউন্ট'}
                     {driveStatus.isConnected ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500 dark:bg-blue-400 animate-pulse" />
                         সংযুক্ত (Auto-Sync)
                       </span>
                     ) : (
@@ -365,7 +365,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
                   {formatTimestamp(driveStatus.lastBackupTime)}
                 </span>
               </div>
-              <div className="text-[11px] text-emerald-600 dark:text-emerald-400/90 font-medium">
+              <div className="text-[11px] text-blue-600 dark:text-blue-400/90 font-medium">
                 {driveStatus.isConnected ? '✓ ডিউটি পরিবর্তনের সাথে সাথে স্বয়ংক্রিয় ব্যাকআপ হবে' : 'স্বয়ংক্রিয় ব্যাকআপ বন্ধ'}
               </div>
             </div>
@@ -379,7 +379,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-white dark:bg-slate-900/80 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
                 <div className="text-slate-500 dark:text-slate-400 text-[11px]">মোট বিমানসেনা</div>
-                <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{systemStats.airmenCount} জন</div>
+                <div className="text-lg font-bold text-blue-600 dark:text-blue-400 mt-0.5">{systemStats.airmenCount} জন</div>
               </div>
               <div className="bg-white dark:bg-slate-900/80 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
                 <div className="text-slate-500 dark:text-slate-400 text-[11px]">ডিউটি অ্যাসাইনমেন্ট</div>
@@ -398,7 +398,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
                 <button
                   onClick={handleManualBackup}
                   disabled={isLoading}
-                  className="flex items-center justify-center gap-2 p-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium text-xs transition shadow-lg shadow-emerald-900/15 dark:shadow-emerald-900/20 disabled:opacity-50 cursor-pointer"
+                  className="flex items-center justify-center gap-2 p-3.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium text-xs transition shadow-lg shadow-blue-900/15 dark:shadow-blue-900/20 disabled:opacity-50 cursor-pointer"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -432,7 +432,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
                 disabled={isLoading}
                 className="flex items-center justify-center gap-2 p-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium transition cursor-pointer"
               >
-                <svg className="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 JSON ফাইল ডাউনলোড করুন
@@ -458,7 +458,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
         {/* Footer */}
         <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+            <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400" />
             <span>লোকাল স্টোরেজ ও সার্ভার ফাইল সম্পূর্ণ অক্ষুণ্ণ</span>
           </div>
           <button
@@ -489,7 +489,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
             <div className="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs space-y-2">
               <div className="text-slate-700 dark:text-slate-300 font-medium">Drive Backup Summary:</div>
               <div className="grid grid-cols-2 gap-2 text-slate-600 dark:text-slate-400">
-                <div>Airmen: <strong className="text-emerald-600 dark:text-emerald-400">{pendingRestoreData.content?.baf_unit_data?.airmen?.length || pendingRestoreData.content?.airmen?.length || 0}</strong></div>
+                <div>Airmen: <strong className="text-blue-600 dark:text-blue-400">{pendingRestoreData.content?.baf_unit_data?.airmen?.length || pendingRestoreData.content?.airmen?.length || 0}</strong></div>
                 <div>Duty Records: <strong className="text-sky-600 dark:text-sky-400">{Object.values(pendingRestoreData.content?.baf_unit_data?.assignments || pendingRestoreData.content?.assignments || {}).reduce((acc: number, arr: any) => acc + (arr?.length || 0), 0)}</strong></div>
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-700">
@@ -526,7 +526,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
       {/* Circle Percentage Progress Modal while Restoring */}
       {isRestoringProgress && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/70 dark:bg-black/80 backdrop-blur-md animate-fadeIn">
-          <div className="w-full max-w-sm bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center space-y-5">
+          <div className="w-full max-w-sm bg-white dark:bg-slate-900 border border-blue-500/40 rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center space-y-5">
             <div className="space-y-1">
               <h3 className="text-base font-black text-slate-900 dark:text-white">Restoring Database & Settings</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">Please wait, do not close or refresh...</p>
@@ -535,7 +535,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
               <svg className="w-36 h-36 -rotate-90 transform" viewBox="0 0 120 120">
                 <defs>
                   <linearGradient id="driveRestoreCircleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#10b981" />
+                    <stop offset="0%" stopColor="#2563eb" />
                     <stop offset="50%" stopColor="#06b6d4" />
                     <stop offset="100%" stopColor="#f59e0b" />
                   </linearGradient>
@@ -546,7 +546,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
                   cy="60"
                   r="50"
                   fill="none"
-                  stroke={restoreProgress >= 100 ? '#10b981' : 'url(#driveRestoreCircleGrad)'}
+                  stroke={restoreProgress >= 100 ? '#2563eb' : 'url(#driveRestoreCircleGrad)'}
                   strokeWidth="10"
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 50}
@@ -556,7 +556,7 @@ export const GoogleDriveBackupModal: React.FC<GoogleDriveBackupModalProps> = ({
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-2xl font-black font-mono text-slate-900 dark:text-white tracking-tight">{restoreProgress}%</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                   {restoreProgress >= 100 ? 'Complete' : 'Restoring'}
                 </span>
               </div>

@@ -350,7 +350,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
         <div className="mb-6">
           <div className="w-16 h-16 mx-auto bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-amber-500/5">
             {isSuccess ? (
-              <Unlock className="w-8 h-8 text-emerald-500 dark:text-emerald-400 animate-bounce" />
+              <Unlock className="w-8 h-8 text-blue-500 dark:text-blue-400 animate-bounce" />
             ) : (
               <ShieldCheck className="w-8 h-8 text-amber-500" />
             )}
@@ -401,7 +401,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
                       onFocus={(e) => e.target.select()}
                       className={`w-14 h-16 sm:w-16 sm:h-18 text-center text-3xl font-black font-mono rounded-2xl outline-none transition-all select-none ${
                         isSuccess
-                          ? 'bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 shadow-lg shadow-emerald-500/20'
+                          ? 'bg-blue-50 dark:bg-blue-950/50 border-2 border-blue-500 text-blue-600 dark:text-blue-400 shadow-lg shadow-blue-500/20'
                           : isShaking
                           ? 'bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-500 text-rose-600 dark:text-rose-400 shadow-lg shadow-rose-500/20'
                           : isFilled
@@ -459,7 +459,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
                     }
                   }}
                   disabled={!isFullPasscode || isSuccess || isVerifying || lockRemainingSec > 0}
-                  className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 text-white rounded-xl font-bold transition-all cursor-pointer disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/20 dark:shadow-emerald-950/40"
+                  className="w-full py-3.5 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 text-white rounded-xl font-bold transition-all cursor-pointer disabled:cursor-not-allowed flex items-center justify-center space-x-2 shadow-lg shadow-blue-600/20 dark:shadow-blue-950/40"
                 >
                   {isVerifying ? (
                     <>
@@ -482,7 +482,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
                   setIsResetMode(true);
                   setErrorMsg('');
                 }}
-                className="mt-4 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 underline cursor-pointer"
+                className="mt-4 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 underline cursor-pointer"
               >
                 Forgot Admin Passcode?
               </button>
@@ -504,7 +504,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
                       pattern="[0-9]*"
                       value={resetBd}
                       onChange={(e) => setResetBd(e.target.value)}
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 transition-all"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-all"
                       placeholder="474455"
                       required
                       autoFocus
@@ -522,7 +522,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
                     type="text"
                     value={resetName}
                     onChange={(e) => setResetName(e.target.value)}
-                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-bold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-bold placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-all"
                     placeholder="e.g. Rasel"
                     required
                     autoFocus
@@ -539,7 +539,7 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
                     type="tel"
                     value={resetMobile}
                     onChange={(e) => setResetMobile(e.target.value)}
-                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-all"
                     placeholder="e.g. 01711223344"
                     required
                     autoFocus

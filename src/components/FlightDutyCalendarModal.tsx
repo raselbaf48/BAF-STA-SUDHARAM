@@ -159,7 +159,7 @@ export const FlightDutyCalendarModal: React.FC<FlightDutyCalendarModalProps> = (
                 <span className={`text-sm font-black font-mono ${
                   reqValue > 0
                     ? totalFlightSelected === reqValue
-                      ? 'text-emerald-600 dark:text-emerald-400'
+                      ? 'text-blue-600 dark:text-blue-400'
                       : totalFlightSelected > reqValue
                         ? 'text-rose-600 dark:text-rose-400'
                         : 'text-amber-600 dark:text-amber-400'
@@ -181,7 +181,7 @@ export const FlightDutyCalendarModal: React.FC<FlightDutyCalendarModalProps> = (
               <span className="text-slate-600 dark:text-slate-400 font-semibold">{flight} All Duty Day Total</span>
             </div>
             <div className="flex items-center space-x-1.5" title="Total duties of all flights in this post / Daily requirement">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
               <span className="font-bold text-slate-700 dark:text-slate-300">Right:</span>
               <span className="text-slate-600 dark:text-slate-400 font-semibold">Total / Req</span>
             </div>
@@ -242,7 +242,7 @@ export const FlightDutyCalendarModal: React.FC<FlightDutyCalendarModalProps> = (
                   {requirement > 0 && (
                     <div className={`absolute -top-2 -right-2 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-sm border ${
                       isOverFulfilled ? 'bg-rose-500 border-rose-600 text-white dark:bg-rose-600' :
-                      isFulfilled ? 'bg-emerald-500 border-emerald-600 text-white dark:bg-emerald-600' : 
+                      isFulfilled ? 'bg-blue-500 border-blue-600 text-white dark:bg-blue-600' : 
                       'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-400 border-amber-200 dark:border-amber-800/50'
                     }`}>
                       {totalAssigned}/{requirement}

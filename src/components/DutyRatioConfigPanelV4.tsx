@@ -908,7 +908,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
               <div className="flex items-center space-x-2">
                 <span className="font-bold underline text-base">DUTY LIST</span>
                 {lastSyncTime && (
-                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800 flex items-center">
+                  <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800 flex items-center">
                     <CheckCircle2 className="w-3 h-3 mr-1" /> Cloud Synced
                   </span>
                 )}
@@ -945,7 +945,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
             {cloudSyncMsg && (
               <div className={`mb-4 p-2.5 rounded-xl text-xs font-medium flex items-center justify-between border ${
                 cloudSyncMsg.type === 'success'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800'
+                  ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800'
                   : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800'
               }`}>
                 <span>{cloudSyncMsg.text}</span>
@@ -977,7 +977,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                             onMatrixChange(newMatrix);
                           }
                         }}
-                        className={`p-1.5 rounded-md transition-colors ${table.isDisabled ? 'text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700' : 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30'}`}
+                        className={`p-1.5 rounded-md transition-colors ${table.isDisabled ? 'text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700' : 'text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30'}`}
                         title={table.isDisabled ? 'Enable Duty' : 'Disable Duty (Temporary)'}
                       >
                         {table.isDisabled ? <PowerOff className="w-4 h-4" /> : <Power className="w-4 h-4" />}
@@ -1166,7 +1166,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                           }`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${dailyReqInputMode === 'tap' ? 'bg-emerald-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${dailyReqInputMode === 'tap' ? 'bg-blue-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
                           <span>Tap System</span>
                           <span className={`text-[10px] px-1 py-0.2 rounded font-extrabold ${dailyReqInputMode === 'tap' ? 'bg-white/20 text-white' : 'bg-slate-300/60 dark:bg-slate-800 text-slate-500'}`}>
                             {dailyReqInputMode === 'tap' ? 'ON' : 'OFF'}
@@ -1181,7 +1181,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                           }`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${dailyReqInputMode === 'stepper' ? 'bg-emerald-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${dailyReqInputMode === 'stepper' ? 'bg-blue-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
                           <span>- / + System</span>
                           <span className={`text-[10px] px-1 py-0.2 rounded font-extrabold ${dailyReqInputMode === 'stepper' ? 'bg-white/20 text-white' : 'bg-slate-300/60 dark:bg-slate-800 text-slate-500'}`}>
                             {dailyReqInputMode === 'stepper' ? 'ON' : 'OFF'}
@@ -1305,7 +1305,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                               : req === 1
                               ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-400 dark:border-indigo-500/80 text-indigo-700 dark:text-indigo-200 shadow-indigo-500/10'
                               : req === 2
-                              ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 dark:border-emerald-500/80 text-emerald-700 dark:text-emerald-200 shadow-emerald-500/10'
+                              ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-400 dark:border-blue-500/80 text-blue-700 dark:text-blue-200 shadow-blue-500/10'
                               : 'bg-amber-50 dark:bg-amber-950/50 border-amber-400 dark:border-amber-500/80 text-amber-700 dark:text-amber-200 shadow-amber-500/10';
 
                           const badgeDot =
@@ -1314,7 +1314,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                               : req === 1
                               ? 'bg-indigo-500'
                               : req === 2
-                              ? 'bg-emerald-500'
+                              ? 'bg-blue-500'
                               : 'bg-amber-500';
 
                           if (dailyReqInputMode === 'stepper') {
@@ -1696,7 +1696,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                 <span className="underline text-sm">FORMULA</span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                   isWeeklyMode
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800'
                     : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800'
                 }`}>
                   {periodDateLabel}
@@ -1780,7 +1780,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                 </div>
                 <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                   isWeeklyMode
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800'
                     : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800'
                 }`}>
                   {periodDateLabel}
@@ -2065,7 +2065,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       onClick={() => handleResetSingleDuty(t.id)}
                       className={`pt-2.5 first:pt-0 group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
                         isRecentlyReset
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700'
+                          ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700'
                           : hasManualTargets
                           ? 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-amber-400 hover:bg-amber-50/40 dark:hover:bg-amber-950/20 shadow-xs'
                           : 'bg-slate-50/60 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -2102,7 +2102,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
 
                       <div className="flex items-center space-x-2 shrink-0">
                         {isRecentlyReset ? (
-                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 flex items-center space-x-1 animate-fadeIn">
+                          <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/60 flex items-center space-x-1 animate-fadeIn">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Reset Done!</span>
                           </span>
@@ -2125,7 +2125,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                           </div>
                         ) : (
                           <div className="flex items-center space-x-2">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
                               Default Auto
                             </span>
                             <button
@@ -2402,7 +2402,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                     <div className="flex items-center space-x-2">
                       <span className="text-sm font-bold text-slate-900 dark:text-white">On Parade</span>
                       {newDutyOnParade ? (
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                           Enabled
                         </span>
                       ) : (
@@ -2412,7 +2412,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       )}
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
-                      ডিউটির দিন <strong>Parade State</strong> এ <span className="text-emerald-600 dark:text-emerald-400 font-semibold">ON Parade</span> থাকবে, কিন্তু <strong>PT State</strong> এ <span className="text-indigo-600 dark:text-indigo-400 font-semibold">On Duty</span> থাকবে।
+                      ডিউটির দিন <strong>Parade State</strong> এ <span className="text-blue-600 dark:text-blue-400 font-semibold">ON Parade</span> থাকবে, কিন্তু <strong>PT State</strong> এ <span className="text-indigo-600 dark:text-indigo-400 font-semibold">On Duty</span> থাকবে।
                     </p>
                   </div>
                   <button
@@ -2421,7 +2421,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                     aria-checked={newDutyOnParade}
                     onClick={() => setNewDutyOnParade(!newDutyOnParade)}
                     className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none mt-0.5 ${
-                      newDutyOnParade ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                      newDutyOnParade ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
                     }`}
                   >
                     <span
@@ -2440,7 +2440,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       <div className="flex items-center space-x-2">
                         <span className="text-sm font-bold text-slate-900 dark:text-white">Duty Off</span>
                         {newDutyDutyOff ? (
-                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                             Enabled
                           </span>
                         ) : (
@@ -2463,7 +2463,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       aria-checked={newDutyDutyOff}
                       onClick={() => setNewDutyDutyOff(!newDutyDutyOff)}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none mt-0.5 ${
-                        newDutyDutyOff ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                        newDutyDutyOff ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
                       }`}
                     >
                       <span
@@ -2482,7 +2482,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                         <div className="flex items-center space-x-2">
                           <span className="text-sm font-bold text-slate-900 dark:text-white">On PT</span>
                           {newDutyOnPt ? (
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                               Enabled
                             </span>
                           ) : (
@@ -2493,7 +2493,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                         </div>
                         <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
                           {newDutyOnPt ? (
-                            <>পরের দিন <strong>PT State</strong> এ <span className="text-emerald-600 dark:text-emerald-400 font-semibold">On PT (On Parade)</span> থাকবে।</>
+                            <>পরের দিন <strong>PT State</strong> এ <span className="text-blue-600 dark:text-blue-400 font-semibold">On PT (On Parade)</span> থাকবে।</>
                           ) : (
                             <>পরের দিন <strong>PT State</strong> এ <span className="text-amber-600 dark:text-amber-400 font-semibold">Duty Off</span> দেখাবে।</>
                           )}
@@ -2505,7 +2505,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                         aria-checked={newDutyOnPt}
                         onClick={() => setNewDutyOnPt(!newDutyOnPt)}
                         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none mt-0.5 ${
-                          newDutyOnPt ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                          newDutyOnPt ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
                         }`}
                       >
                         <span
@@ -2806,7 +2806,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                     <div className="flex items-center space-x-2">
                       <span className="text-sm font-bold text-slate-900 dark:text-white">On Parade</span>
                       {editDutyOnParade ? (
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                           Enabled
                         </span>
                       ) : (
@@ -2816,7 +2816,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       )}
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
-                      ডিউটির দিন <strong>Parade State</strong> এ <span className="text-emerald-600 dark:text-emerald-400 font-semibold">ON Parade</span> থাকবে, কিন্তু <strong>PT State</strong> এ <span className="text-indigo-600 dark:text-indigo-400 font-semibold">On Duty</span> থাকবে।
+                      ডিউটির দিন <strong>Parade State</strong> এ <span className="text-blue-600 dark:text-blue-400 font-semibold">ON Parade</span> থাকবে, কিন্তু <strong>PT State</strong> এ <span className="text-indigo-600 dark:text-indigo-400 font-semibold">On Duty</span> থাকবে।
                     </p>
                   </div>
                   <button
@@ -2825,7 +2825,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                     aria-checked={editDutyOnParade}
                     onClick={() => setEditDutyOnParade(!editDutyOnParade)}
                     className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none mt-0.5 ${
-                      editDutyOnParade ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                      editDutyOnParade ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
                     }`}
                   >
                     <span
@@ -2844,7 +2844,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       <div className="flex items-center space-x-2">
                         <span className="text-sm font-bold text-slate-900 dark:text-white">Duty Off</span>
                         {editDutyDutyOff ? (
-                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                          <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                             Enabled
                           </span>
                         ) : (
@@ -2867,7 +2867,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       aria-checked={editDutyDutyOff}
                       onClick={() => setEditDutyDutyOff(!editDutyDutyOff)}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none mt-0.5 ${
-                        editDutyDutyOff ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                        editDutyDutyOff ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
                       }`}
                     >
                       <span
@@ -2886,7 +2886,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                         <div className="flex items-center space-x-2">
                           <span className="text-sm font-bold text-slate-900 dark:text-white">On PT</span>
                           {editDutyOnPt ? (
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
                               Enabled
                             </span>
                           ) : (
@@ -2897,7 +2897,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                         </div>
                         <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
                           {editDutyOnPt ? (
-                            <>পরের দিন <strong>PT State</strong> এ <span className="text-emerald-600 dark:text-emerald-400 font-semibold">On PT (On Parade)</span> থাকবে।</>
+                            <>পরের দিন <strong>PT State</strong> এ <span className="text-blue-600 dark:text-blue-400 font-semibold">On PT (On Parade)</span> থাকবে।</>
                           ) : (
                             <>পরের দিন <strong>PT State</strong> এ <span className="text-amber-600 dark:text-amber-400 font-semibold">Duty Off</span> দেখাবে।</>
                           )}
@@ -2909,7 +2909,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                         aria-checked={editDutyOnPt}
                         onClick={() => setEditDutyOnPt(!editDutyOnPt)}
                         className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none mt-0.5 ${
-                          editDutyOnPt ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'
+                          editDutyOnPt ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'
                         }`}
                       >
                         <span
@@ -3148,7 +3148,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       }
                     }}
                     placeholder="Custom disposal name..."
-                    className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-slate-800/90 border border-emerald-500/80 dark:border-emerald-500 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium bg-white dark:bg-slate-800/90 border border-blue-500/80 dark:border-blue-500 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
                   />
                   <button
                     type="button"
@@ -3157,7 +3157,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       e.stopPropagation();
                       handleAddInlineCustomDisposal();
                     }}
-                    className="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 disabled:cursor-not-allowed text-white rounded-lg shadow-xs transition-colors cursor-pointer shrink-0"
+                    className="px-2.5 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-45 disabled:cursor-not-allowed text-white rounded-lg shadow-xs transition-colors cursor-pointer shrink-0"
                   >
                     Add
                   </button>
@@ -3182,9 +3182,9 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                     setInlineCustomInput('');
                     setIsAddingInlineCustom(true);
                   }}
-                  className="w-full px-3 py-2 text-xs flex items-center justify-between gap-2 hover:bg-emerald-50/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2 text-xs flex items-center justify-between gap-2 hover:bg-blue-50/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
                 >
-                  <span className="flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="flex items-center gap-1.5 font-bold text-blue-600 dark:text-blue-400">
                     <Plus className="w-3.5 h-3.5" />
                     <span>Custom</span>
                   </span>
@@ -3373,7 +3373,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                   }}
                   className="absolute right-2 top-2 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-[11px] font-bold flex items-center space-x-1 transition-colors cursor-pointer"
                 >
-                  {hasCopiedSql ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {hasCopiedSql ? <Check className="w-3.5 h-3.5 text-blue-400" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{hasCopiedSql ? 'Copied!' : 'Copy SQL'}</span>
                 </button>
               </div>

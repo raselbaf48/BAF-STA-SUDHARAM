@@ -159,10 +159,10 @@ export const FirebaseQuotaPopupModal: React.FC<FirebaseQuotaPopupModalProps> = (
 
         {/* Body */}
         <div className="p-5 space-y-4 text-sm text-slate-600 dark:text-slate-300">
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 flex items-start gap-3">
-            <Database className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <div className="rounded-xl bg-blue-500/10 border border-blue-500/30 p-3.5 flex items-start gap-3">
+            <Database className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
             <div className="text-xs leading-relaxed">
-              <p className="font-bold text-emerald-800 dark:text-emerald-300 text-sm mb-0.5">
+              <p className="font-bold text-blue-800 dark:text-blue-300 text-sm mb-0.5">
                 এখন Local Cloud Storage চালু আছে
               </p>
               <p className="text-slate-600 dark:text-slate-300">

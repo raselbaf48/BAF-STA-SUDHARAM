@@ -129,7 +129,7 @@ export const IdacSignatureModal: React.FC<IdacSignatureModalProps> = ({
         {/* Body Form */}
         <div className="p-5 overflow-y-auto space-y-4">
           <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl border border-slate-200 dark:border-slate-700/60 text-xs text-slate-700 dark:text-slate-300 flex items-center space-x-2">
-            <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
             <span>
               <strong>Note:</strong> This signature is strictly isolated for <strong>IDAC Duty Roster</strong>. Changing it will <strong>NOT</strong> change Parade or PT State signatures.
             </span>
@@ -252,7 +252,7 @@ export const IdacSignatureModal: React.FC<IdacSignatureModalProps> = ({
           </div>
 
           {savedSuccess && (
-            <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center space-x-2 animate-in fade-in">
+            <div className="p-3 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 rounded-xl text-blue-700 dark:text-blue-400 text-xs font-bold flex items-center space-x-2 animate-in fade-in">
               <Check className="w-4 h-4 shrink-0" />
               <span>{savedSuccess}</span>
             </div>

@@ -1058,7 +1058,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
             )}
 <button
  onClick={() => { document.title = getPdfTitle(); window.print(); }}
- className="flex items-center space-x-2 px-3 sm:px-6 py-2 sm:py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-sm shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"
+ className="flex items-center space-x-2 px-3 sm:px-6 py-2 sm:py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-sm shadow-lg shadow-blue-900/20 transition-all cursor-pointer"
  >
  <Printer className="w-5 h-5" />
  <span>Official Export / Print</span>
@@ -1078,7 +1078,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
  <PrintConfidentialShell showOnScreen>
  {loading ? (
  <div className="py-20 text-center text-slate-400">
- <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-emerald-500" />
+ <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-500" />
  <p className="text-sm font-bold">Loading Official Parade State...</p>
  </div>
  ) : isMultiDay ? (
@@ -1647,7 +1647,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
 
  {/* Success Message */}
  {disposalSuccessMsg && (
- <div className="p-3 bg-emerald-100 /90 text-emerald-900 rounded-xl border border-emerald-300 text-xs font-bold animate-fadeIn">
+ <div className="p-3 bg-blue-100 /90 text-blue-900 rounded-xl border border-blue-300 text-xs font-bold animate-fadeIn">
  {disposalSuccessMsg}
  </div>
  )}
@@ -1667,7 +1667,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
  setDisposalFromDate(e.target.value);
  setDisposalToDate(e.target.value);
  }}
- className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-emerald-500 shadow-xs"
+ className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-blue-500 shadow-xs"
  required
  />
  </div>
@@ -1705,7 +1705,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
  }}
  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all truncate ${isEditingDisposals ? 'pr-6 opacity-80 cursor-default bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 ' : 'cursor-pointer'} ${
  isSelected
- ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 shadow-xs'
+ ? 'ring-2 ring-blue-500 border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-xs'
  : (!isEditingDisposals ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600' : '')
  }`}
  >
@@ -1906,7 +1906,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
  {/* Selection Toolbar */}
  <div className="flex items-center justify-between px-1 text-xs">
  <span className="text-slate-600 font-medium">
- Available: <strong className="text-emerald-700 font-bold">{availableOnParade.length}</strong> / {flightAirmen.length} in {disposalFlight}
+ Available: <strong className="text-blue-700 font-bold">{availableOnParade.length}</strong> / {flightAirmen.length} in {disposalFlight}
  {selectedDisposalAirmenIds.length > 0 && (
  <span className="ml-2 font-bold text-purple-600 ">
  ({selectedDisposalAirmenIds.length} Selected)
@@ -1962,7 +1962,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
  <span className="font-bold">{formatAirmanName(a.rank)}</span> {a.name} <span className="text-[11px] text-slate-400">({a.trade})</span>
  </span>
  </div>
- <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0 ml-2">
+ <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0 ml-2">
  On Parade
  </span>
  </div>
@@ -2155,7 +2155,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
                           }}
                           className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all truncate ${isEditingDisposals ? 'pr-6 opacity-80 cursor-default bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'cursor-pointer'} ${
                             isSelected
-                              ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 shadow-xs'
+                              ? 'ring-2 ring-blue-500 border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-xs'
                               : (!isEditingDisposals ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600' : '')
                           }`}
                         >
@@ -2225,7 +2225,7 @@ export const PrintableNightCountModal: React.FC<NightCountStateViewProps & { onC
                 type="button"
                 onClick={() => handleSaveEditDisposal()}
                 disabled={editDisposalLoading || !editDisposalCategory || (editDisposalCategory === 'OTHERS' && !editDisposalCustomTitle.trim())}
-                className="px-5 py-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-emerald-900/20 cursor-pointer"
+                className="px-5 py-2 text-xs font-black text-white bg-blue-600 hover:bg-blue-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-blue-900/20 cursor-pointer"
               >
                 {editDisposalLoading ? 'Applying...' : 'Apply Changes'}
               </button>

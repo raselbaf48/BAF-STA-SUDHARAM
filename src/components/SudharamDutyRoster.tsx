@@ -5,6 +5,7 @@ import { PageSetupBar } from './PageSetupBar';
 import type { PageSetupConfig } from '../utils/pageSetup';
 import { triggerFileDownload } from '../utils/nativeBridge';
 import { recordDownload } from '../services/downloads';
+import { allocateStrict, type AllocPerson } from '../utils/allocateDuty';
 
 // Security Duty Roster — BAF STA SUDHARAM
 // Seeded from Google Sheet "Duty Roster - Sudharam" (19 Dec 26 – 02 Jan 27).
@@ -93,90 +94,85 @@ const gen = (pattern: Row[], from: string, to: string): Row[] => {
 
 
 // ---- Allocate: user sets 1st day 1st & 2nd shift per post; remaining dates
-// auto-allocate maintaining Days Interval / shift sequence / gaps / S/by rules.
-type Person = { name: string; bd: string; interval: number; seq: string[] };
+// auto-allocate STRICTLY maintaining the Distribution table (Duty/Week count,
+// Days Interval, Shift box sequence). Distribution is read live from
+// localStorage — edits there are what Allocate follows. Duty/Week blank
+// (e.g. Ahsan) = no duty at all.
+type Person = AllocPerson;
 const POST_PEOPLE: Record<string, Person[]> = {
   'MT Garage': [
-    { name: 'Sgt Halim', bd: '469278', interval: 6, seq: ['1st'] },
-    { name: 'Cpl Masum', bd: '472602', interval: 6, seq: ['1st'] },
-    { name: 'LAC Rasel', bd: '474455', interval: 3, seq: ['1st', '2nd'] },
-    { name: 'LAC Shohel', bd: '474533', interval: 6, seq: ['2nd'] },
-    { name: 'LAC Asadullah', bd: '475117', interval: 6, seq: ['2nd'] },
-    { name: 'LAC Touhidul', bd: '475708', interval: 3, seq: ['1st', '2nd'] },
-    { name: 'LAC Nur Nabi', bd: '476404', interval: 2, seq: ['1st', '2nd', '1st'] },
-    { name: 'AC Masum', bd: '477017', interval: 2, seq: ['2nd', '1st', '2nd'] },
+    { name: 'Sgt Halim', bd: '469278', interval: 6, perWeek: 1, seq: ['1st'] },
+    { name: 'Cpl Masum', bd: '472602', interval: 6, perWeek: 1, seq: ['1st'] },
+    { name: 'LAC Rasel', bd: '474455', interval: 3, perWeek: 2, seq: ['1st', '2nd'] },
+    { name: 'LAC Shohel', bd: '474533', interval: 6, perWeek: 1, seq: ['2nd'] },
+    { name: 'LAC Ahsan Habib', bd: '475093', interval: 0, perWeek: 0, seq: [] },
+    { name: 'LAC Asadullah', bd: '475117', interval: 6, perWeek: 1, seq: ['2nd'] },
+    { name: 'LAC Touhidul', bd: '475708', interval: 3, perWeek: 2, seq: ['1st', '2nd'] },
+    { name: 'LAC Nur Nabi', bd: '476404', interval: 2, perWeek: 3, seq: ['1st', '2nd', '1st'] },
+    { name: 'AC Masum', bd: '477017', interval: 2, perWeek: 3, seq: ['2nd', '1st', '2nd'] },
   ],
   'Armory': [
-    { name: 'SNK Jayanta', bd: '502744', interval: 1, seq: ['2nd', '1st', 'S/by'] },
-    { name: 'SNK Hedayet', bd: '502929', interval: 1, seq: ['2nd', '1st', 'S/by'] },
-    { name: 'SNK Jihad', bd: '503167', interval: 1, seq: ['2nd', '1st', 'S/by'] },
+    { name: 'SNK Jayanta', bd: '502744', interval: 1, perWeek: 3.5, seq: ['2nd', '1st', 'S/by'] },
+    { name: 'SNK Hedayet', bd: '502929', interval: 1, perWeek: 3.5, seq: ['2nd', '1st', 'S/by'] },
+    { name: 'SNK Jihad', bd: '503167', interval: 1, perWeek: 3.5, seq: ['2nd', '1st', 'S/by'] },
   ],
   'Main Gate': [
-    { name: 'Civ Jakir', bd: '', interval: 1, seq: ['1st', '2nd'] },
-    { name: 'Civ Anwar', bd: '', interval: 1, seq: ['1st', '2nd'] },
-    { name: 'TM Sajjad', bd: '', interval: 1, seq: ['1st', '2nd'] },
-    { name: 'Civ Rahmatullah', bd: '', interval: 1, seq: ['1st', '2nd'] },
+    { name: 'Civ Jakir', bd: 'MES/380695', interval: 1, perWeek: 3.5, seq: ['1st', '2nd'] },
+    { name: 'Civ Anwar', bd: 'MS/7246', interval: 1, perWeek: 3.5, seq: ['1st', '2nd'] },
+    { name: 'TM Sajjad', bd: 'TS/2612', interval: 1, perWeek: 3.5, seq: ['1st', '2nd'] },
+    { name: 'Civ Rahmatullah', bd: 'MS/9686', interval: 1, perWeek: 3.5, seq: ['1st', '2nd'] },
   ],
+};
+// Live Distribution values override the defaults above (same storage key as
+// SudharamDutyRatio). Shift boxes: blank/'-' boxes are skipped in sequence.
+const distributionPeople = (post: string): Person[] => {
+  let saved: Record<string, any> = {};
+  try { saved = JSON.parse(localStorage.getItem('baf_stn_sudharam_distribution_v2') || '{}'); } catch {}
+  return POST_PEOPLE[post].map(person => {
+    const d = saved[person.bd];
+    if (!d) return person;
+    const perWeek = d.perWeek === '' || d.perWeek == null ? 0 : Number(d.perWeek) || 0;
+    const interval = d.interval === '' || d.interval == null ? 0 : Number(d.interval) || 0;
+    const seq = String(d.shift || '-').split('&').map(x => x.trim()).filter(x => x === '1st' || x === '2nd');
+    return { ...person, perWeek, interval, seq };
+  });
 };
 const allocatePost = (post: string, pattern: Row[], from: string, to: string, firstName: string, secondName: string): Row[] => {
   const days = gen(pattern, from, to); // dates only
   if (!days.length) return [];
-  // Armory Duty Sequence option (Distribution-এর উপরে): default exact 2nd-1st-S/by (3 MODC). Old defaults migrate to it.
-  const armorySeq = post === 'Armory'
-    ? (() => { try { const saved = localStorage.getItem('baf_sta_sudharam_armory_duty_sequence'); return (!saved || saved === '1st-2nd-1st-S/by' || saved === '1st-2nd-S/by' ? '2nd-1st-S/by' : saved).split('-').map(x => x.trim()).filter(Boolean); } catch { return ['2nd', '1st', 'S/by']; } })()
-    : null;
-  // Exact pair exists in the settled cycle -> rotate it (all rules proven).
-  // Armory follows the selected Duty Sequence instead of the settled cycle.
-  const startIdx = pattern.findIndex(r => r.first === firstName && r.second === secondName);
-  if (!armorySeq && startIdx >= 0) return days.map((d, i) => ({ ...pattern[(startIdx + i) % pattern.length], date: d.date }));
-  // Greedy fallback respecting interval, shift sequence and S/by rule.
-  const people = armorySeq ? POST_PEOPLE[post].map(x => ({ ...x, seq: armorySeq })) : POST_PEOPLE[post];
-  const lastDuty = new Map<string, number>(); const dutyCount = new Map<string, number>();
-  const seqIdx = new Map<string, number>(); const sbyCount = new Map<string, number>();
-  const rows: Row[] = [];
-  const pick = (shift: string, day: number, exclude: string[]): Person => {
-    let best: Person | null = null; let bestScore = Infinity;
-    for (const person of people) {
-      if (exclude.includes(person.name)) continue;
-      const expected = person.seq[(seqIdx.get(person.name) || 0) % person.seq.length];
-      const gap = lastDuty.has(person.name) ? day - (lastDuty.get(person.name) as number) - 1 : 99;
-      let score = (dutyCount.get(person.name) || 0) * 10;
-      if (expected !== shift) score += 50;
-      if (gap < person.interval) score += (person.interval - gap) * 20;
-      if (score < bestScore) { bestScore = score; best = person; }
-    }
-    return best as Person;
-  };
-  const book = (person: Person, day: number) => { lastDuty.set(person.name, day); dutyCount.set(person.name, (dutyCount.get(person.name) || 0) + 1); seqIdx.set(person.name, (seqIdx.get(person.name) || 0) + 1); };
-  days.forEach((d, day) => {
-    let first: Person; let second: Person;
-    if (day === 0) {
-      first = people.find(x => x.name === firstName) || people[0];
-      second = people.find(x => x.name === secondName && x.name !== first.name) || people[1];
-      if (armorySeq) {
-        seqIdx.set(first.name, Math.max(0, armorySeq.indexOf('1st')));
-        seqIdx.set(second.name, Math.max(0, armorySeq.indexOf('2nd')));
-        const rest = people.find(x => x.name !== first.name && x.name !== second.name);
-        if (rest) seqIdx.set(rest.name, Math.max(0, armorySeq.indexOf('S/by')));
-      }
-    } else {
-      first = pick('1st', day, []);
-      second = pick('2nd', day, [first.name]);
-    }
-    book(first, day); book(second, day);
-    let sby = '-';
-    if (post === 'Armory') {
-      const rest = people.find(x => x.name !== first.name && x.name !== second.name);
-      sby = rest ? rest.name : '-';
-      if (rest) seqIdx.set(rest.name, (seqIdx.get(rest.name) || 0) + 1); // S/by-ও sequence-এর অংশ
-    } else if (post === 'MT Garage') {
-      const cands = people.filter(x => x.seq.length === 1 && x.name !== first.name && x.name !== second.name && lastDuty.get(x.name) !== day - 1);
-      cands.sort((a, b) => (sbyCount.get(a.name) || 0) - (sbyCount.get(b.name) || 0));
-      if (cands[0]) { sby = cands[0].name; sbyCount.set(sby, (sbyCount.get(sby) || 0) + 1); }
-    }
-    rows.push({ date: d.date, bd1: first.bd, first: first.name, bd2: second.bd, second: second.name, sby });
-  });
-  return rows;
+  if (post === 'Armory') {
+    // Armory Duty Sequence option (Distribution-এর উপরে): exact rotation,
+    // default 2nd-1st-S/by (3 MODC). Old defaults migrate to it.
+    let seq: string[];
+    try { const saved = localStorage.getItem('baf_sta_sudharam_armory_duty_sequence'); seq = (!saved || saved === '1st-2nd-1st-S/by' || saved === '1st-2nd-S/by' ? '2nd-1st-S/by' : saved).split('-').map(x => x.trim()).filter(Boolean); }
+    catch { seq = ['2nd', '1st', 'S/by']; }
+    const people = POST_PEOPLE[post];
+    const pos = new Map<string, number>();
+    const first = people.find(x => x.name === firstName) || people[0];
+    const second = people.find(x => x.name === secondName && x.name !== first.name) || people[1];
+    const rest = people.find(x => x.name !== first.name && x.name !== second.name)!;
+    pos.set(first.name, Math.max(0, seq.indexOf('1st')));
+    pos.set(second.name, Math.max(0, seq.indexOf('2nd')));
+    pos.set(rest.name, Math.max(0, seq.indexOf('S/by')));
+    return days.map(d => {
+      const byShift = (shift: string) => people.find(x => seq[(pos.get(x.name) || 0) % seq.length] === shift);
+      const f = byShift('1st') || first; const s2 = byShift('2nd') || second; const sb = byShift('S/by') || rest;
+      people.forEach(x => pos.set(x.name, (pos.get(x.name) || 0) + 1));
+      return { date: d.date, bd1: f.bd, first: f.name, bd2: s2.bd, second: s2.name, sby: sb.name };
+    });
+  }
+  // MT Garage / Main Gate: strict Distribution solver (count + interval +
+  // shift-box sequence; S/by only <=1 duty/week persons for MT Garage).
+  const people = distributionPeople(post);
+  const allocated = allocateStrict(people, days.length, firstName, secondName,
+    post === 'MT Garage' ? (p => p.perWeek <= 1) : (() => false));
+  if (allocated.length !== days.length) return days; // never blank the roster
+  return allocated.map((r, i) => ({
+    date: days[i].date,
+    bd1: post === 'Main Gate' ? '' : r.first.bd, first: r.first.name,
+    bd2: post === 'Main Gate' ? '' : r.second.bd, second: r.second.name,
+    sby: r.sby,
+  }));
 };
 
 // Print font: Arial 12 by default (settable in Page Setup above preview).
@@ -293,11 +289,23 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const [allocMsg, setAllocMsg] = useState('');
   const [allocSel, setAllocSel] = useState<Record<string, [string, string]>>({ 'MT Garage': ['LAC Rasel', 'AC Masum'], 'Armory': ['SNK Jayanta', 'SNK Jihad'], 'Main Gate': ['Civ Jakir', 'Civ Anwar'] });
   const [allocRows, setAllocRows] = useState<Record<string, Row[]> | null>(null);
+  // Allocate options = Distribution-eligible persons only (Duty/Week blank
+  // persons like Ahsan are not offered and get no duty).
+  const allocOptions = (post: string): Person[] => post === 'Armory'
+    ? POST_PEOPLE[post]
+    : distributionPeople(post).filter(person => person.perWeek > 0 && person.seq.length > 0);
+  const effectiveAlloc = (post: string): [string, string] => {
+    const opts = allocOptions(post);
+    const first = opts.find(o => o.name === allocSel[post][0])?.name || opts[0]?.name || '';
+    const second = opts.find(o => o.name === allocSel[post][1] && o.name !== first)?.name
+      || opts.find(o => o.name !== first)?.name || '';
+    return [first, second];
+  };
   const runAllocate = () => {
     setAllocRows({
-      'MT Garage': allocatePost('MT Garage', MT, from, to, allocSel['MT Garage'][0], allocSel['MT Garage'][1]),
-      'Armory': allocatePost('Armory', ARMORY, from, to, allocSel['Armory'][0], allocSel['Armory'][1]),
-      'Main Gate': allocatePost('Main Gate', GATE, from, to, allocSel['Main Gate'][0], allocSel['Main Gate'][1]),
+      'MT Garage': allocatePost('MT Garage', MT, from, to, ...effectiveAlloc('MT Garage')),
+      'Armory': allocatePost('Armory', ARMORY, from, to, ...effectiveAlloc('Armory')),
+      'Main Gate': allocatePost('Main Gate', GATE, from, to, ...effectiveAlloc('Main Gate')),
     });
     setAllocMsg('Allocation Successful');
     setAllocOpen(false); // close window, back to preview with allocation applied
@@ -403,19 +411,19 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-xl font-black text-slate-900 dark:text-white">Duty Roster</h1>
         <div className="flex items-end gap-2">
-          <label className="text-[11px] font-bold">From<button type="button" onClick={() => setCalTarget('from')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(from)}</button></label>
-          <label className="text-[11px] font-bold">To<button type="button" onClick={() => setCalTarget('to')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(to)}</button></label>
+          <label className="text-[11px] font-bold">From<button type="button" onClick={() => setCalTarget('from')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(from)}</button></label>
+          <label className="text-[11px] font-bold">To<button type="button" onClick={() => setCalTarget('to')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(to)}</button></label>
           <div className="flex gap-1.5 pb-0.5">
-            <button type="button" onClick={() => setPreset(7)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer">7 Days</button>
-            <button type="button" onClick={() => setPreset(15)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer">15 Days</button>
+            <button type="button" onClick={() => setPreset(7)} className="px-2.5 py-1.5 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer">7 Days</button>
+            <button type="button" onClick={() => setPreset(15)} className="px-2.5 py-1.5 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer">15 Days</button>
           </div>
           <div className="relative">
-            <button type="button" onClick={() => setExportOpen(o => !o)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"><Download className="w-4 h-4" /> Export</button>
+            <button type="button" onClick={() => setExportOpen(o => !o)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"><Download className="w-4 h-4" /> Export</button>
             {exportOpen && (
-              <div className="absolute right-0 top-full mt-1 z-50 w-40 rounded-xl border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] shadow-xl overflow-hidden">
-                <button type="button" onClick={exportPdf} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer"><FileText className="w-4 h-4" /> PDF</button>
-                <button type="button" onClick={exportWord} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer"><FileType className="w-4 h-4" /> Word</button>
-                <button type="button" onClick={exportPrint} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer"><Printer className="w-4 h-4" /> Print</button>
+              <div className="absolute right-0 top-full mt-1 z-50 w-40 rounded-xl border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] shadow-xl overflow-hidden">
+                <button type="button" onClick={exportPdf} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><FileText className="w-4 h-4" /> PDF</button>
+                <button type="button" onClick={exportWord} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><FileType className="w-4 h-4" /> Word</button>
+                <button type="button" onClick={exportPrint} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><Printer className="w-4 h-4" /> Print</button>
               </div>
             )}
           </div>
@@ -427,37 +435,37 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       </div>
       {/* Allocate — button above preview; options open in a separate window */}
       <div className="print:hidden flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setAllocOpen(true)} className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Allocate</button>
-        {allocMsg && <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{allocMsg}</span>}
+        <button type="button" onClick={() => setAllocOpen(true)} className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">Allocate</button>
+        {allocMsg && <span className="text-xs font-bold text-blue-700 dark:text-blue-300">{allocMsg}</span>}
       </div>
       {allocOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 print:hidden" onClick={() => setAllocOpen(false)}>
           <div role="dialog" aria-modal="true" aria-label="Allocate Duty" onClick={e => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] shadow-2xl">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#d6eadf] dark:border-[#0d5635]">
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#e2e8f0] dark:border-[#334155]">
               <h2 className="text-sm font-black text-slate-900 dark:text-white">Allocate Duty</h2>
-              <button type="button" aria-label="Close" onClick={() => setAllocOpen(false)} className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer"><X className="w-4 h-4" /></button>
+              <button type="button" aria-label="Close" onClick={() => setAllocOpen(false)} className="p-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div className="p-4 space-y-3">
-              <div className="text-[11px] font-bold text-slate-500 dark:text-emerald-300/80">1st day ({fmtDt(from)}) 1st &amp; 2nd Shift select kore Allocate dile baki date gular duty rules maintain kore auto allocate hoye jbe.</div>
+              <div className="text-[11px] font-bold text-slate-500 dark:text-blue-300/80">1st day ({fmtDt(from)}) 1st &amp; 2nd Shift select kore Allocate dile baki date gular duty rules maintain kore auto allocate hoye jbe.</div>
               {Object.keys(POST_PEOPLE).map(post => (
                 <div key={post} className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-black w-24">{post}</span>
                   {[0, 1].map(idx => (
                     <label key={idx} className="text-[11px] font-bold">{idx === 0 ? '1st Shift' : '2nd Shift'}
-                      <select value={allocSel[post][idx]} onChange={e => setAllocSel(prev => ({ ...prev, [post]: idx === 0 ? [e.target.value, prev[post][1]] : [prev[post][0], e.target.value] as [string, string] }))}
-                        className="block mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold">
-                        {POST_PEOPLE[post].map(person => <option key={person.name} value={person.name}>{person.name}</option>)}
+                      <select value={effectiveAlloc(post)[idx]} onChange={e => setAllocSel(prev => ({ ...prev, [post]: idx === 0 ? [e.target.value, prev[post][1]] : [prev[post][0], e.target.value] as [string, string] }))}
+                        className="block mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold">
+                        {allocOptions(post).map(person => <option key={person.name} value={person.name}>{person.name}</option>)}
                       </select>
                     </label>
                   ))}
                 </div>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-t border-[#d6eadf] dark:border-[#0d5635]">
-              <button type="button" onClick={runAllocate} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Allocate Now</button>
-              {allocRows && <button type="button" onClick={() => { setAllocRows(null); setAllocMsg(''); setAllocOpen(false); }} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#0d5635] text-xs font-bold cursor-pointer">Reset</button>}
-              <button type="button" onClick={() => setAllocOpen(false)} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#0d5635] text-xs font-bold cursor-pointer ml-auto">Cancel</button>
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-t border-[#e2e8f0] dark:border-[#334155]">
+              <button type="button" onClick={runAllocate} className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">Allocate Now</button>
+              {allocRows && <button type="button" onClick={() => { setAllocRows(null); setAllocMsg(''); setAllocOpen(false); }} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] text-xs font-bold cursor-pointer">Reset</button>}
+              <button type="button" onClick={() => setAllocOpen(false)} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] text-xs font-bold cursor-pointer ml-auto">Cancel</button>
             </div>
           </div>
         </div>
@@ -467,7 +475,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
         <div className="sudharam-print-pages">
           {pages.map((page, pi) => (
             <div key={pi}>
-              <div className="sudharam-page-label text-xs font-bold text-slate-500 dark:text-emerald-300/80 mb-1 print:hidden">Page {pi + 1} of {pages.length}</div>
+              <div className="sudharam-page-label text-xs font-bold text-slate-500 dark:text-blue-300/80 mb-1 print:hidden">Page {pi + 1} of {pages.length}</div>
               <div style={{ height: `${pageH * 3.7795 * scale}px`, marginBottom: '16px' }} className="overflow-hidden print:overflow-visible print:h-auto">
                 <div className="sudharam-print-page" style={{
                   width: `${pageW}mm`, height: `${pageH}mm`, padding: `${Math.max(3, marginMm / 2)}mm ${marginMm}mm`, boxSizing: 'border-box',

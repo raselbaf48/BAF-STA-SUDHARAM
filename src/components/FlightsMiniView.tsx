@@ -45,9 +45,9 @@ export const FlightsMiniView: React.FC<FlightsMiniViewProps> = ({
     GCS: {
       title: 'GCS Flight',
       desc: 'Ground Control Station, Tactical Links & Telemetry control',
-      color: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-      borderColor: 'border-emerald-200 dark:border-emerald-800',
-      badgeColor: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300',
+      color: 'bg-blue-500/10 text-blue-700 dark:text-blue-400',
+      borderColor: 'border-blue-200 dark:border-blue-800',
+      badgeColor: 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300',
     },
     Admin: {
       title: 'Admin Flight',
@@ -63,7 +63,7 @@ export const FlightsMiniView: React.FC<FlightsMiniViewProps> = ({
       {/* Header */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
+          <div className="flex items-center space-x-2 text-blue-700 dark:text-blue-400 text-xs font-black uppercase tracking-wider">
             <Building2 className="w-4 h-4" />
             <span>Organizational Structure</span>
           </div>
@@ -76,7 +76,7 @@ export const FlightsMiniView: React.FC<FlightsMiniViewProps> = ({
         </div>
 
         <div className="flex items-center space-x-2">
-          <div className="px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-black">
+          <div className="px-3.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs font-black">
             Total Unit Strength: {airmen.filter((a) => a.active !== false && !a.dateLeft).length} Airmen
           </div>
         </div>
@@ -117,7 +117,7 @@ export const FlightsMiniView: React.FC<FlightsMiniViewProps> = ({
                   </div>
                 </div>
 
-                <h3 className="text-base font-black text-slate-900 dark:text-white mt-3 group-hover:text-emerald-600 transition-colors">
+                <h3 className="text-base font-black text-slate-900 dark:text-white mt-3 group-hover:text-blue-600 transition-colors">
                   {meta.title}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
@@ -160,7 +160,7 @@ export const FlightsMiniView: React.FC<FlightsMiniViewProps> = ({
               {/* Action button to open that flight's nominal roll */}
               <button
                 onClick={() => onSelectFlight(fl)}
-                className="mt-5 w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-600 dark:bg-slate-800 dark:hover:bg-emerald-600 text-slate-800 dark:text-slate-200 hover:text-white dark:hover:text-white font-bold text-xs flex items-center justify-center space-x-1.5 transition-all shadow-xs"
+                className="mt-5 w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-blue-600 dark:bg-slate-800 dark:hover:bg-blue-600 text-slate-800 dark:text-slate-200 hover:text-white dark:hover:text-white font-bold text-xs flex items-center justify-center space-x-1.5 transition-all shadow-xs"
               >
                 <span>View Airmen</span>
                 <ChevronRight className="w-3.5 h-3.5" />
