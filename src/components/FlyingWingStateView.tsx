@@ -517,7 +517,7 @@ export function FlyingWingStateView({
                 <select
                   value={selectedUnit}
                   onChange={(e) => setSelectedUnit(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 shadow-xs cursor-pointer"
+                  className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 shadow-xs cursor-pointer"
                   required
                 >
                   <option value="" disabled>— Select Unit —</option>
@@ -566,7 +566,7 @@ export function FlyingWingStateView({
                             const val = e.target.value ? parseInt(e.target.value) : 0;
                             setFormDisposalValues({...formDisposalValues, [cat]: val});
                           }}
-                          className="w-20 p-1.5 text-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:border-emerald-500 text-sm font-bold"
+                          className="w-20 p-1.5 text-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:border-blue-500 text-sm font-bold"
                         />
                         {isEditingDisposals && (
                         <button
@@ -608,7 +608,7 @@ export function FlyingWingStateView({
                                   key={opt}
                                   type="button"
                                   onClick={() => handleAddDisposalToForm(opt)}
-                                  className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-900 dark:hover:text-emerald-100 transition-colors"
+                                  className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-900 dark:hover:text-blue-100 transition-colors"
                                 >
                                   {opt}
                                 </button>
@@ -629,10 +629,10 @@ export function FlyingWingStateView({
                                         key={opt}
                                         type="button"
                                         onClick={() => handleAddDisposalToForm(opt)}
-                                        className="w-full text-left px-4 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors flex items-center justify-between"
+                                        className="w-full text-left px-4 py-2 text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors flex items-center justify-between"
                                       >
                                         <span>{opt}</span>
-                                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 font-medium">Custom</span>
+                                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/50 font-medium">Custom</span>
                                       </button>
                                     ))}
                                 </div>
@@ -647,7 +647,7 @@ export function FlyingWingStateView({
                                     e.stopPropagation();
                                     setShowCustomInput(true);
                                   }}
-                                  className="w-full text-left px-2 py-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded transition-colors"
+                                  className="w-full text-left px-2 py-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors"
                                 >
                                   ✨ Custom...
                                 </button>
@@ -675,7 +675,7 @@ export function FlyingWingStateView({
                                         handleAddDisposalToForm(customDisposalText.trim());
                                       }
                                     }}
-                                    className="px-2 py-1 bg-emerald-600 text-white rounded text-xs font-bold cursor-pointer"
+                                    className="px-2 py-1 bg-blue-600 text-white rounded text-xs font-bold cursor-pointer"
                                   >
                                     Add
                                   </button>
@@ -697,7 +697,7 @@ export function FlyingWingStateView({
                 type="button"
                 onClick={handleAddSubmit}
                 disabled={!selectedUnit}
-                className={`w-full py-2.5 rounded-xl text-sm font-black shadow-xs transition-all ${!selectedUnit ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'}`}
+                className={`w-full py-2.5 rounded-xl text-sm font-black shadow-xs transition-all ${!selectedUnit ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'}`}
               >
                 Save Disposals
               </button>

@@ -30,7 +30,7 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
   return (
     <div className={`flex flex-wrap items-center justify-between gap-2 print:hidden ${bare ? '' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-xs'}`}>
       <div className="flex items-center space-x-2">
-        <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <Sliders className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
         <span className="text-xs font-black text-slate-900 dark:text-white tracking-wide">
           Page Setup
         </span>
@@ -54,7 +54,7 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
                 onClick={() => handlePaperChange(opt.value)}
                 className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
                   active
-                    ? 'bg-emerald-600 text-white shadow-xs font-black'
+                    ? 'bg-blue-600 text-white shadow-xs font-black'
                     : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
                 }`}
               >
@@ -74,7 +74,7 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
               lockOrientation && lockOrientation !== 'landscape'
                 ? 'opacity-40 cursor-not-allowed text-slate-400'
                 : effectiveOrientation === 'landscape'
-                ? 'bg-emerald-600 text-white shadow-xs font-black cursor-pointer'
+                ? 'bg-blue-600 text-white shadow-xs font-black cursor-pointer'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 cursor-pointer'
             }`}
           >
@@ -90,7 +90,7 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
               lockOrientation && lockOrientation !== 'portrait'
                 ? 'opacity-40 cursor-not-allowed text-slate-400'
                 : effectiveOrientation === 'portrait'
-                ? 'bg-emerald-600 text-white shadow-xs font-black cursor-pointer'
+                ? 'bg-blue-600 text-white shadow-xs font-black cursor-pointer'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 cursor-pointer'
             }`}
           >
@@ -104,7 +104,7 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
             <span className="px-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">Margin:</span>
             {(['narrow', 'normal'] as PageMarginType[]).map((m) => (
               <button key={m} type="button" onClick={() => onChange({ ...value, margin: m })}
-                className={`px-2 py-0.5 rounded-md capitalize cursor-pointer ${(value.margin || 'narrow') === m ? 'bg-emerald-600 text-white shadow-xs font-black' : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'}`}>
+                className={`px-2 py-0.5 rounded-md capitalize cursor-pointer ${(value.margin || 'narrow') === m ? 'bg-blue-600 text-white shadow-xs font-black' : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'}`}>
                 {m}
               </button>
             ))}

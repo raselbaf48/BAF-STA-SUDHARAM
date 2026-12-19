@@ -152,7 +152,7 @@ export const DisposalCategoryDropdown: React.FC<DisposalCategoryDropdownProps> =
                   key={`${opt.code}-${opt.label}-${opt.customTitle || ''}`}
                   type="button"
                   onClick={() => handleSelectStandard(opt)}
-                  className="w-full text-left px-4 py-2 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-900 dark:hover:text-emerald-100 transition-colors"
+                  className="w-full text-left px-4 py-2 text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-900 dark:hover:text-blue-100 transition-colors"
                 >
                   {opt.code === 'OTHERS' && opt.customTitle ? opt.customTitle : opt.label}
                 </button>
@@ -167,7 +167,7 @@ export const DisposalCategoryDropdown: React.FC<DisposalCategoryDropdownProps> =
                   {availableCustoms.map((customName) => (
                     <div
                       key={`custom-${customName}`}
-                      className="flex items-center justify-between px-3 py-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-emerald-900 dark:hover:text-emerald-100 transition-colors group"
+                      className="flex items-center justify-between px-3 py-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-900 dark:hover:text-blue-100 transition-colors group"
                     >
                       <button
                         type="button"
@@ -175,7 +175,7 @@ export const DisposalCategoryDropdown: React.FC<DisposalCategoryDropdownProps> =
                         className="flex-1 text-left truncate flex items-center justify-between cursor-pointer mr-1"
                       >
                         <span className="truncate">{customName}</span>
-                        <span className="ml-1.5 text-[9px] px-1 py-0.2 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-normal shrink-0">
+                        <span className="ml-1.5 text-[9px] px-1 py-0.2 rounded bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-normal shrink-0">
                           Custom
                         </span>
                       </button>
@@ -205,7 +205,7 @@ export const DisposalCategoryDropdown: React.FC<DisposalCategoryDropdownProps> =
                     e.stopPropagation();
                     setIsWritingCustom(true);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100/60 dark:hover:bg-emerald-900/30 rounded-lg transition-colors flex items-center justify-between cursor-pointer"
+                  className="w-full text-left px-2.5 py-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100/60 dark:hover:bg-blue-900/30 rounded-lg transition-colors flex items-center justify-between cursor-pointer"
                 >
                   <span>✨ Custom...</span>
                   <span className="text-[10px] text-slate-400 font-normal">Write custom</span>
@@ -221,7 +221,7 @@ export const DisposalCategoryDropdown: React.FC<DisposalCategoryDropdownProps> =
                     value={newCustomName}
                     onChange={(e) => setNewCustomName(e.target.value)}
                     placeholder="Write custom name..."
-                    className="flex-1 px-2 py-1 text-xs rounded-lg border border-emerald-400 dark:border-emerald-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="flex-1 px-2 py-1 text-xs rounded-lg border border-blue-400 dark:border-blue-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -235,7 +235,7 @@ export const DisposalCategoryDropdown: React.FC<DisposalCategoryDropdownProps> =
                       e.preventDefault();
                       submitCustom();
                     }}
-                    className="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 cursor-pointer shadow-xs"
+                    className="px-2.5 py-1 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 cursor-pointer shadow-xs"
                   >
                     Add
                   </button>

@@ -990,7 +990,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
         <div className="flex-1 text-center lg:text-left flex flex-col items-center lg:items-start">
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 flex flex-col sm:flex-row items-center gap-2">
             <span>Monthly Attendance Register</span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
               {isFullYearView ? `Full Year ${currentYear}` : `1st to ${daysCount}th`}
             </span>
           </h1>
@@ -1054,7 +1054,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
         <div className="flex-1 flex flex-wrap justify-center lg:justify-end gap-2 mt-4 lg:mt-0">
           <button
             onClick={() => setShowPrintPreview(true)}
-            className="flex items-center space-x-2 px-5 py-2.5 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-900/20 transition-all cursor-pointer active:scale-95"
+            className="flex items-center space-x-2 px-5 py-2.5 text-xs font-black rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-900/20 transition-all cursor-pointer active:scale-95"
             title="Official Export / Print Preview"
           >
             <Printer className="w-4 h-4" />
@@ -1111,7 +1111,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
       {/* Personnel Attendance Register Sub-Banner */}
       <div className="flex flex-col sm:flex-row items-center justify-between bg-white dark:bg-slate-900 rounded-xl px-4 py-2.5 border border-slate-200 dark:border-slate-800 shadow-xs gap-2">
         <div className="flex items-center space-x-2 text-xs font-bold text-slate-800 dark:text-slate-200">
-          <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           <span>Personnel Attendance Register (Airman View)</span>
         </div>
         <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -1128,7 +1128,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
             placeholder="Search Name or BD No..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
           />
         </div>
 
@@ -1165,7 +1165,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
 
           <div className="text-xs text-slate-500 font-medium hidden md:flex items-center space-x-3">
             {(role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER') ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+              <span className="text-blue-600 dark:text-blue-400 font-bold">
                 * Auto Duty Register (Auto Duty Off & On Parade)
               </span>
             ) : (
@@ -1179,7 +1179,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-16 text-center text-slate-400">
-            <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-500" />
+            <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-500" />
             <p className="text-xs">Loading Roster Matrix...</p>
           </div>
         ) : viewMode === 'DUTY_MATRIX' ? (
@@ -1196,7 +1196,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                 </p>
               </div>
               <div className="text-right text-[10px] text-slate-400 font-mono hidden sm:block">
-                <div className="text-emerald-400 font-bold">{getActiveOfficeIdentity().officeName.toUpperCase()} OFFICIAL REGISTER</div>
+                <div className="text-blue-400 font-bold">{getActiveOfficeIdentity().officeName.toUpperCase()} OFFICIAL REGISTER</div>
                 <div>CONFIDENTIAL / BAF UNITS</div>
               </div>
             </div>
@@ -1319,7 +1319,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                               <td
                                 key={day}
                                 className={`p-1 text-center border-r border-slate-200 dark:border-slate-800 min-w-10 align-middle ${
-                                  quota > 0 ? 'bg-emerald-50/25 dark:bg-emerald-950/15' : ''
+                                  quota > 0 ? 'bg-blue-50/25 dark:bg-blue-950/15' : ''
                                 }`}
                               >
                                 {assigned.length > 0 ? (
@@ -1366,7 +1366,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                                           }
                                         }}
                                         title={`${fl} flight has ${quota} duty quota on ${dateStr}. Click to detail another airman.`}
-                                        className="px-1 py-0.5 rounded text-[8px] font-bold border border-dashed border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/40 hover:bg-emerald-100 transition-all cursor-pointer"
+                                        className="px-1 py-0.5 rounded text-[8px] font-bold border border-dashed border-blue-400 dark:border-blue-600 text-blue-700 dark:text-blue-400 bg-blue-50/60 dark:bg-blue-950/40 hover:bg-blue-100 transition-all cursor-pointer"
                                       >
                                         + Slot
                                       </button>
@@ -1390,7 +1390,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                                           }
                                         }}
                                         title={`${fl} flight has ${quota} duty quota on ${dateStr}. Click to detail airman.`}
-                                        className="px-1.5 py-0.5 rounded text-[9px] font-bold border border-dashed border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all cursor-pointer"
+                                        className="px-1.5 py-0.5 rounded text-[9px] font-bold border border-dashed border-blue-400 dark:border-blue-600 text-blue-700 dark:text-blue-400 bg-blue-50/60 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-all cursor-pointer"
                                       >
                                         + Slot {quota > 1 ? `${sIdx + 1}` : ''}
                                       </button>
@@ -1481,7 +1481,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                     })}
 
                   {/* Auto Counter summary sticky right columns */}
-                  <th className="py-3 px-1.5 text-center bg-emerald-950 text-emerald-300 w-10 border-l border-slate-800 font-bold" title="Total Present / On Routine Parade Days">
+                  <th className="py-3 px-1.5 text-center bg-blue-950 text-blue-300 w-10 border-l border-slate-800 font-bold" title="Total Present / On Routine Parade Days">
                     Present
                   </th>
                   <th className="py-3 px-1.5 text-center bg-red-950 text-red-300 w-9 border-l border-slate-800 font-bold" title="Security Duty (SY)">
@@ -1515,7 +1515,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                       </th>
                     </>
                   )}
-                  <th className="py-2 px-2 text-center bg-emerald-950 text-emerald-300 w-11 border-l border-slate-800 font-bold leading-tight" title="Total Duties Performed">
+                  <th className="py-2 px-2 text-center bg-blue-950 text-blue-300 w-11 border-l border-slate-800 font-bold leading-tight" title="Total Duties Performed">
                     <span className="block">Total</span>
                     <span className="block">Duty</span>
                   </th>
@@ -1568,7 +1568,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                           </span>
                           <span
                             onClick={() => onViewProfile(airman)}
-                            className="font-bold text-slate-900 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer truncate"
+                            className="font-bold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer truncate"
                           >
                             {airman.name}
                           </span>
@@ -1604,7 +1604,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                           displayBadgeBg = 'text-slate-400 dark:text-slate-600 font-bold text-center';
                         } else if (dutyCode === 'ON_PARADE' || dutyType?.shortName === 'PRD' || dutyType?.shortName === 'P') {
                           displayLabel = 'P';
-                          displayBadgeBg = 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700';
+                          displayBadgeBg = 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-700';
                         } else if (
                           dutyCode === 'CANTEEN' ||
                           (dutyCode as string) === 'CTN' ||
@@ -1753,7 +1753,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                       })}
 
                       {/* Auto Duty Counters */}
-                      <td className="py-2.5 px-1.5 text-center font-bold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20 border-l border-slate-200 dark:border-slate-800" title="Present / On Routine Parade Days">
+                      <td className="py-2.5 px-1.5 text-center font-bold font-mono text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20 border-l border-slate-200 dark:border-slate-800" title="Present / On Routine Parade Days">
                         {presentMap.get(airman.id) ?? 0}
                       </td>
                       <td className="py-2.5 px-1.5 text-center font-bold font-mono text-red-600 dark:text-red-400 bg-red-50/50 dark:bg-red-950/20 border-l border-slate-200 dark:border-slate-800">
@@ -1784,7 +1784,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                           </td>
                         </>
                       )}
-                      <td className="py-2.5 px-2 text-center font-extrabold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20 border-l border-slate-200 dark:border-slate-800">
+                      <td className="py-2.5 px-2 text-center font-extrabold font-mono text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20 border-l border-slate-200 dark:border-slate-800">
                         {stat?.totalDutyCount || 0}
                       </td>
                     </tr>
@@ -1818,7 +1818,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
             {/* Header */}
             <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
                   <CalendarRange className="w-6 h-6" />
                 </div>
                 <div>
@@ -1957,13 +1957,13 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                           onClick={() => setBulkDutyCode(dt.code)}
                           className={`p-2 rounded-xl text-xs font-bold text-left border transition-all flex flex-col justify-between space-y-1 ${quotaGlowClass} ${
                             isSelected
-                              ? 'bg-teal-600 dark:bg-teal-600 text-white border-white shadow-md duty-box-selected'
+                              ? 'bg-blue-600 dark:bg-blue-600 text-white border-white shadow-md duty-box-selected'
                               : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300'
                           }`}
                         >
                           <div className="flex items-center justify-between w-full">
                             <span className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
-                              isSelected ? 'bg-white text-teal-800' : `${dt.badgeBg} ${dt.badgeText}`
+                              isSelected ? 'bg-white text-blue-800' : `${dt.badgeBg} ${dt.badgeText}`
                             }`}>
                               {isSelected ? `✓ ${dt.shortName}` : dt.shortName}
                             </span>
@@ -1977,14 +1977,14 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                                     : isUnderQuota
                                     ? 'bg-amber-400 text-slate-950 border border-amber-300'
                                     : isSelected
-                                    ? 'bg-white text-teal-900'
-                                    : 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
+                                    ? 'bg-white text-blue-900'
+                                    : 'bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 border border-blue-300 dark:border-blue-700'
                                 }`}
                               >
                                 {reqCount} No.
                               </span>
                             ) : (
-                              <span className={`text-[9px] font-normal ${isSelected ? 'text-teal-100' : 'text-slate-400'}`}>
+                              <span className={`text-[9px] font-normal ${isSelected ? 'text-blue-100' : 'text-slate-400'}`}>
                                 Optional
                               </span>
                             )}
@@ -2020,12 +2020,12 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                   bulkFlight !== 'All' ? bulkFlight : undefined
                 );
                 return (
-                  <div className="space-y-1.5 bg-teal-50/50 dark:bg-teal-950/30 p-3 rounded-xl border border-teal-200 dark:border-teal-800 animate-fadeIn">
+                  <div className="space-y-1.5 bg-blue-50/50 dark:bg-blue-950/30 p-3 rounded-xl border border-blue-200 dark:border-blue-800 animate-fadeIn">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-teal-800 dark:text-teal-300">
+                      <label className="text-xs font-bold text-blue-800 dark:text-blue-300">
                         Select IDAC Shift (Ratio Driven)
                       </label>
-                      <span className="text-[10px] text-teal-600 dark:text-teal-400 font-medium">
+                      <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium">
                         {bulkFlight !== 'All' ? `${bulkFlight} Flight` : 'All Flights'}
                       </span>
                     </div>
@@ -2044,8 +2044,8 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                             onClick={() => setBulkIdaShift(s)}
                             className={`flex-1 py-2 text-xs font-bold rounded-lg border text-center transition-all flex items-center justify-center space-x-1.5 ${
                               bulkIdaShift === s
-                                ? 'bg-teal-600 text-white border-teal-700 shadow-xs'
-                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-teal-400'
+                                ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
+                                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:border-blue-400'
                             }`}
                           >
                             <span>{s}</span>
@@ -2053,8 +2053,8 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                               <span
                                 className={`text-[10px] px-1.5 py-0.5 rounded-full font-black ${
                                   bulkIdaShift === s
-                                    ? 'bg-teal-800 text-teal-100'
-                                    : 'bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-200'
+                                    ? 'bg-blue-800 text-blue-100'
+                                    : 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200'
                                 }`}
                               >
                                 {quota} No.
@@ -2074,7 +2074,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                     3. Select Airman Name
                   </label>
-                  <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  <span className="text-[11px] font-bold text-blue-700 dark:text-blue-400">
                     {eligibleAirmen.length} Personnel Listed
                   </span>
                 </div>
@@ -2083,7 +2083,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                   <select
                     value={bulkAirmanId}
                     onChange={(e) => setBulkAirmanId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 cursor-pointer"
                     required
                   >
                     <option value="" disabled className="text-slate-400">
@@ -2168,7 +2168,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePresetDays(0)}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition-colors"
+                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors"
                       title="Set Date Range to Today only"
                     >
                       Today
@@ -2176,35 +2176,35 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePresetDays(2)}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors border border-emerald-300 dark:border-emerald-800"
+                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-colors border border-blue-300 dark:border-blue-800"
                     >
                       +2 Days
                     </button>
                     <button
                       type="button"
                       onClick={() => handlePresetDays(3)}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors border border-emerald-300 dark:border-emerald-800"
+                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-colors border border-blue-300 dark:border-blue-800"
                     >
                       +3 Days
                     </button>
                     <button
                       type="button"
                       onClick={() => handlePresetDays(5)}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition-colors"
+                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors"
                     >
                       +5 Days
                     </button>
                     <button
                       type="button"
                       onClick={() => handlePresetDays(7)}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition-colors"
+                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors"
                     >
                       +7 Days
                     </button>
                     <button
                       type="button"
                       onClick={() => handlePresetDays(99)}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition-colors"
+                      className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors"
                     >
                       Full Month
                     </button>
@@ -2225,7 +2225,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                           setBulkToDate(e.target.value);
                         }
                       }}
-                      className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 shadow-2xs"
+                      className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 shadow-2xs"
                       required
                     />
                   </div>
@@ -2237,7 +2237,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                       min={bulkFromDate || (isAdmin ? todayDateStr : undefined)}
                       value={bulkToDate}
                       onChange={(e) => setBulkToDate(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 shadow-2xs"
+                      className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 shadow-2xs"
                       required
                     />
                   </div>
@@ -2246,8 +2246,8 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
 
               {/* Success Notification */}
               {bulkSuccessMsg && (
-                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 rounded-xl text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center space-x-2 animate-fadeIn">
-                  <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800 rounded-xl text-xs font-bold text-blue-800 dark:text-blue-300 flex items-center space-x-2 animate-fadeIn">
+                  <CheckCircle className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
                   <span>{bulkSuccessMsg}</span>
                 </div>
               )}
@@ -2295,7 +2295,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                   <button
                     type="submit"
                     disabled={bulkLoading}
-                    className="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition-all flex items-center space-x-2 disabled:opacity-50"
+                    className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition-all flex items-center space-x-2 disabled:opacity-50"
                   >
                     {bulkLoading ? (
                       <>
@@ -2406,7 +2406,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                   </div>
                   <div className="text-right">
                     <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Flight Quota</div>
-                    <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                    <div className="font-mono font-bold text-blue-600 dark:text-blue-400 mt-0.5">
                       {getFlightDutyQuotaForDate(cellEditModal.date, cellEditModal.flight, cellEditModal.dutyCode, cellEditModal.idaShift)} Required
                     </div>
                   </div>
@@ -2471,7 +2471,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                     disabled={isCellReadOnly}
                     value={selectedReplacementAirmanId}
                     onChange={(e) => setSelectedReplacementAirmanId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 shadow-2xs cursor-pointer disabled:opacity-50"
+                    className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 shadow-2xs cursor-pointer disabled:opacity-50"
                     required
                   >
                     <option value="">-- Choose Airman ({cellEditProxyFlight || cellEditModal.flight}) --</option>
@@ -2539,7 +2539,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                     placeholder="e.g., Detail replacement / swap"
                     value={cellEditNotes}
                     onChange={(e) => setCellEditNotes(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 disabled:opacity-50"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 disabled:opacity-50"
                   />
                 </div>
 
@@ -2571,7 +2571,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                       <button
                         type="submit"
                         disabled={cellEditLoading || !selectedReplacementAirmanId}
-                        className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition-all flex items-center space-x-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition-all flex items-center space-x-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {cellEditLoading ? (
                           <>

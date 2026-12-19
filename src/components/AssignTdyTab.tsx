@@ -213,7 +213,7 @@ export const AssignTdyTab: React.FC<AssignTdyTabProps> = ({
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 overflow-y-auto">
       <div className="p-4 space-y-4">
         {tdySuccessMsg && (
-          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl text-center">
+          <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-xl text-center">
             {tdySuccessMsg}
           </div>
         )}

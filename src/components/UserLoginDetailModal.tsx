@@ -289,7 +289,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                 <ChevronLeft className="w-6 h-6 text-slate-700 dark:text-slate-200" />
               </button>
             ) : (
-              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-xl">
+              <div className="p-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl">
                 <UserCheck className="w-6 h-6" />
               </div>
             )}
@@ -327,7 +327,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                   <select 
                      value={addAdminFlight} 
                      onChange={e => { setAddAdminFlight(e.target.value); setAddAdminBd(''); setErrorMsg(''); }}
-                     className="w-1/4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 outline-none text-xs font-bold text-slate-700 dark:text-slate-300 focus:border-emerald-500"
+                     className="w-1/4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 outline-none text-xs font-bold text-slate-700 dark:text-slate-300 focus:border-blue-500"
                   >
                      <option value="ALL">All Flt</option>
                      {flightsForFilter.map(f => <option key={f} value={f}>{f}</option>)}
@@ -339,7 +339,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                         placeholder="Search name..."
                         value={addAdminSearch}
                         onChange={e => { setAddAdminSearch(e.target.value); setAddAdminBd(''); setErrorMsg(''); }}
-                        className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-xs font-bold text-slate-700 dark:text-slate-300 focus:border-emerald-500"
+                        className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-xs font-bold text-slate-700 dark:text-slate-300 focus:border-blue-500"
                      />
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                       <button
                         key={u.cleanBd}
                         onClick={() => { setAddAdminBd(u.cleanBd); setErrorMsg(''); }}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-sm font-bold transition-colors ${addAdminBd === u.cleanBd ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'}`}
+                        className={`w-full text-left px-3 py-2 rounded-lg text-sm font-bold transition-colors ${addAdminBd === u.cleanBd ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'}`}
                       >
                         {u.airman.rank} {u.airman.name}
                       </button>
@@ -370,7 +370,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                   pattern="[0-9]*"
                   value={addAdminPass}
                   onChange={(e) => { setAddAdminPass(e.target.value.replace(/[^0-9]/g, '')); setErrorMsg(''); }}
-                  className="w-full bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-xl px-4 py-3 outline-none focus:border-emerald-500 font-mono text-slate-900 dark:text-white"
+                  className="w-full bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-xl px-4 py-3 outline-none focus:border-blue-500 font-mono text-slate-900 dark:text-white"
                   placeholder="e.g. 1124"
                 />
               </div>
@@ -392,7 +392,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                 <button
                   onClick={handleAddAdminSubmit}
                   disabled={!addAdminBd || !addAdminPass.trim()}
-                  className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold transition-colors shadow-sm"
+                  className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold transition-colors shadow-sm"
                 >
                   Admin
                 </button>
@@ -413,7 +413,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                   <h3 className="text-2xl font-black text-slate-900 dark:text-white">
                     {selectedUser.airman.rank} {selectedUser.airman.name}
                   </h3>
-                  <div className="text-sm font-mono text-emerald-600 dark:text-emerald-400 mt-1">{selectedUser.cleanBd}</div>
+                  <div className="text-sm font-mono text-blue-600 dark:text-blue-400 mt-1">{selectedUser.cleanBd}</div>
                   <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">{selectedUser.airman.trade} • {selectedUser.airman.flightName}</div>
                 </div>
               </div>
@@ -425,8 +425,8 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                   <span>Activity History</span>
                 </h4>
                 <div className="space-y-6">
-                  <div className="relative pl-6 border-l-2 border-emerald-200 dark:border-emerald-900/50">
-                    <div className="absolute w-3 h-3 bg-emerald-500 rounded-full -left-[7px] top-1 border-2 border-white dark:border-slate-800"></div>
+                  <div className="relative pl-6 border-l-2 border-blue-200 dark:border-blue-900/50">
+                    <div className="absolute w-3 h-3 bg-blue-500 rounded-full -left-[7px] top-1 border-2 border-white dark:border-slate-800"></div>
                     <p className="text-sm font-black text-slate-900 dark:text-white">Logged In</p>
                     <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">System Login</p>
                     <p className="text-xs font-medium text-slate-400 dark:text-slate-500 mt-0.5">
@@ -456,7 +456,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                     <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">User Role</label>
                     <div className="flex bg-slate-100 dark:bg-slate-900/50 p-1 rounded-xl">
                       <button onClick={() => handlePromote('USER')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${editRole === 'USER' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>User</button>
-                      <button onClick={() => handlePromote('ADMIN')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${editRole === 'ADMIN' ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>Admin</button>
+                      <button onClick={() => handlePromote('ADMIN')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${editRole === 'ADMIN' ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>Admin</button>
                       {userSessionRole === 'OWNER' && (
                         <button onClick={() => handlePromote('SUPER_ADMIN')} className={`flex-1 py-2 text-xs font-bold rounded-lg transition-colors ${editRole === 'SUPER_ADMIN' ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}>Super Admin</button>
                       )}
@@ -470,7 +470,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                       value={editAdminPass}
                       onChange={(e) => { setEditAdminPass(e.target.value); setErrorMsg(''); }}
                       placeholder="e.g. 1124"
-                      className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white font-mono"
+                      className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white font-mono"
                     />
                   </div>
                 </div>
@@ -492,7 +492,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                 </button>
                 <button
                   onClick={saveProfile}
-                  className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center space-x-2 transition-colors shadow-sm"
+                  className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold flex items-center space-x-2 transition-colors shadow-sm"
                 >
                   <Save className="w-4 h-4" />
                   <span>Save Profile</span>
@@ -514,7 +514,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                     placeholder="Search by User ID, Rank, Name..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-none rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 dark:text-slate-200"
+                    className="w-full pl-9 pr-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-none rounded-xl text-sm focus:ring-2 focus:ring-blue-500 dark:text-slate-200"
                   />
                 </div>
                 
@@ -558,7 +558,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                     setAddAdminSearch('');
                     setErrorMsg('');
                   }}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-colors shadow-sm whitespace-nowrap"
+                  className="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-sm transition-colors shadow-sm whitespace-nowrap"
                 >
                   + Add Admin
                 </button>
@@ -605,7 +605,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                         <td className="px-4 py-3">
                           <span className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
                             (user.role === 'SUPER_ADMIN' || user.role === 'OWNER') ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800' :
-                            user.role === 'ADMIN' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' :
+                            user.role === 'ADMIN' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-200 dark:border-blue-800' :
                             'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                           }`}>
                             {(user.role === 'SUPER_ADMIN' || user.role === 'OWNER') ? 'Super Admin' : user.role === 'ADMIN' ? 'Admin' : 'User'}
@@ -615,7 +615,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
                         {/* STATUS */}
                         <td className="px-4 py-3 text-center">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                              user.status === 'ACTIVE' ? 'text-emerald-600 dark:text-emerald-400' :
+                              user.status === 'ACTIVE' ? 'text-blue-600 dark:text-blue-400' :
                               user.status === 'SUSPENDED' ? 'text-amber-600 dark:text-amber-400' :
                               'text-rose-600 dark:text-rose-400'
                             }`}>

@@ -58,18 +58,18 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-md bg-white dark:bg-linear-to-b dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 border border-emerald-500/40 rounded-3xl shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100 flex flex-col">
+      <div className="relative w-full max-w-md bg-white dark:bg-linear-to-b dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 border border-blue-500/40 rounded-3xl shadow-2xl overflow-hidden text-slate-900 dark:text-slate-100 flex flex-col">
         {/* Glowing Top Banner */}
-        <div className="relative bg-linear-to-r from-emerald-50 via-teal-50 to-white dark:from-emerald-950 dark:via-teal-900 dark:to-slate-950 p-6 border-b border-emerald-200 dark:border-emerald-500/20 overflow-hidden">
-          <div className="absolute top-0 right-0 w-44 h-44 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="relative bg-linear-to-r from-blue-50 via-blue-50 to-white dark:from-blue-950 dark:via-blue-900 dark:to-slate-950 p-6 border-b border-blue-200 dark:border-blue-500/20 overflow-hidden">
+          <div className="absolute top-0 right-0 w-44 h-44 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
 
           <div className="flex items-start justify-between relative z-10">
             <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-900/20 dark:shadow-emerald-900/50">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-blue-900/20 dark:shadow-blue-900/50">
                 <Download className="w-6 h-6 animate-bounce" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-500/30">
+                <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-400 bg-blue-100 dark:bg-blue-950/80 px-2 py-0.5 rounded-full border border-blue-300 dark:border-blue-500/30">
                   Capacitor In-App Update
                 </span>
                 <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight mt-1">
@@ -99,12 +99,12 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               </span>
             </div>
 
-            <div className="text-emerald-600 dark:text-emerald-400 font-black text-lg">➔</div>
+            <div className="text-blue-600 dark:text-blue-400 font-black text-lg">➔</div>
 
             <div className="text-right">
-              <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block">LATEST VERSION</span>
-              <span className="font-mono font-black text-emerald-700 dark:text-emerald-300 text-sm">
-                v{latestVersion.version_name} <span className="text-emerald-600/80 dark:text-emerald-500/80">({latestVersion.version_code})</span>
+              <span className="text-[10px] uppercase font-bold text-blue-600 dark:text-blue-400 block">LATEST VERSION</span>
+              <span className="font-mono font-black text-blue-700 dark:text-blue-300 text-sm">
+                v{latestVersion.version_name} <span className="text-blue-600/80 dark:text-blue-500/80">({latestVersion.version_code})</span>
               </span>
             </div>
           </div>
@@ -113,16 +113,16 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
           {latestVersion.release_notes ? (
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/60 space-y-2">
               <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-800 dark:text-slate-300">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Release Notes & Changes:</span>
               </div>
-              <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line pl-2 border-l-2 border-emerald-500/40 font-sans">
+              <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line pl-2 border-l-2 border-blue-500/40 font-sans">
                 {latestVersion.release_notes}
               </div>
             </div>
           ) : (
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
               <span>This update includes security improvements and bug fixes.</span>
             </div>
           )}
@@ -136,14 +136,14 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               </span>
             )}
             <span className="flex items-center space-x-1 text-slate-500">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Supabase Verified</span>
             </span>
           </div>
 
           {downloadSuccess && (
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-500/40 text-blue-700 dark:text-blue-300 text-xs flex items-center space-x-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
               <span>APK download started! Please check your browser or notification bar.</span>
             </div>
           )}
@@ -172,7 +172,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
               type="button"
               disabled={isOpening}
               onClick={handleDownload}
-              className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg shadow-emerald-900/20 dark:shadow-emerald-900/40 flex items-center justify-center space-x-2 transition-all cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white shadow-lg shadow-blue-900/20 dark:shadow-blue-900/40 flex items-center justify-center space-x-2 transition-all cursor-pointer disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               <span>{isOpening ? 'Opening...' : 'Download APK Now'}</span>

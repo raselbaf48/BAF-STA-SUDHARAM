@@ -482,9 +482,9 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-slate-900 border-0 sm:border border-slate-200 dark:border-slate-800 rounded-none sm:rounded-2xl shadow-2xl w-full max-w-6xl h-full sm:h-auto sm:max-h-[94vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-linear-to-r from-emerald-900 via-emerald-800 to-[#083822] text-white shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-linear-to-r from-blue-900 via-blue-800 to-[#1e293b] text-white shrink-0">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 bg-emerald-700/60 rounded-xl border border-emerald-500/30 text-amber-300">
+            <div className="p-2.5 bg-blue-700/60 rounded-xl border border-blue-500/30 text-amber-300">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -494,7 +494,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                   Unlimited Pages (20+)
                 </span>
               </div>
-              <p className="text-xs text-emerald-200/90 mt-0.5">
+              <p className="text-xs text-blue-200/90 mt-0.5">
                 Upload 1 to 20+ page military Parade State PDFs or image rosters — all tables &amp; dates will be extracted and correlated
               </p>
             </div>
@@ -520,7 +520,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                     onClick={() => setActiveInputTab('file')}
                     className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                       activeInputTab === 'file'
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-blue-600 text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -532,7 +532,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                     onClick={() => setActiveInputTab('text')}
                     className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                       activeInputTab === 'text'
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-blue-600 text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -547,7 +547,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                     }}
                     className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                       activeInputTab === 'history'
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-blue-600 text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -606,8 +606,8 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                     onClick={() => fileInputRef.current?.click()}
                     className={`border-2 border-dashed rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all duration-200 ${
                       uploadedFiles.length > 0
-                        ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20'
-                        : 'border-slate-300 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 bg-slate-50/50 dark:bg-slate-800/30'
+                        ? 'border-blue-500 bg-blue-50/40 dark:bg-blue-950/20'
+                        : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 bg-slate-50/50 dark:bg-slate-800/30'
                     }`}
                   >
                     <input
@@ -620,7 +620,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                     />
 
                     <div className="flex flex-col items-center space-y-3">
-                      <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-inner">
+                      <div className="w-16 h-16 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-inner">
                         <UploadCloud className="w-8 h-8" />
                       </div>
 
@@ -642,7 +642,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-2">
-                          <Layers className="w-4 h-4 text-emerald-600" />
+                          <Layers className="w-4 h-4 text-blue-600" />
                           <span>Selected Documents ({uploadedFiles.length} file{uploadedFiles.length > 1 ? 's' : ''})</span>
                         </span>
                         <button
@@ -660,7 +660,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                             className="flex items-center justify-between p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
                           >
                             <div className="flex items-center space-x-2.5 overflow-hidden">
-                              <FileText className="w-4 h-4 text-emerald-500 shrink-0" />
+                              <FileText className="w-4 h-4 text-blue-500 shrink-0" />
                               <div className="truncate">
                                 <p className="font-semibold text-slate-800 dark:text-slate-200 truncate">{f.name}</p>
                                 <p className="text-[10px] text-slate-400">{(f.size / 1024).toFixed(1)} KB • {f.type}</p>
@@ -704,7 +704,7 @@ DT: 21-08-2026 FRI
 Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
 ...`}
                     rows={10}
-                    className="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
+                    className="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                   />
                   <p className="text-[11px] text-slate-500">
                     Tip: You can copy-paste from Word, PDF text, or scanner OCR. The system will use OCR and Regex to parse dates and match personnel automatically.
@@ -716,8 +716,8 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
               {activeInputTab === 'history' && (
                 <div className="space-y-4">
                   {historyToast && (
-                    <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center space-x-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-200 text-xs font-semibold flex items-center space-x-2">
+                      <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
                       <span>{historyToast}</span>
                     </div>
                   )}
@@ -743,7 +743,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
 
                   {loadingHistory ? (
                     <div className="py-12 text-center text-xs text-slate-500">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto text-emerald-600 mb-2" />
+                      <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
                       Loading import history...
                     </div>
                   ) : importHistory.length === 0 ? (
@@ -766,7 +766,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                               <span className="font-bold text-xs text-slate-800 dark:text-slate-100">
                                 {batch.sourceDoc || 'Document Import'}
                               </span>
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300">
                                 {batch.dutyCount || 0} Duties
                               </span>
                               <span className="text-[10px] text-slate-400">
@@ -802,8 +802,8 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
           {step === 'analyzing' && (
             <div className="py-16 flex flex-col items-center justify-center space-y-6 text-center max-w-md mx-auto">
               <div className="relative">
-                <div className="w-20 h-20 rounded-full border-4 border-emerald-500/20 border-t-emerald-600 animate-spin" />
-                <div className="absolute inset-0 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <div className="w-20 h-20 rounded-full border-4 border-blue-500/20 border-t-blue-600 animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center text-blue-600 dark:text-blue-400">
                   <Sparkles className="w-8 h-8 animate-pulse" />
                 </div>
               </div>
@@ -812,7 +812,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Multi-Page OCR/Text Analysis in Progress...
                 </h3>
-                <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 animate-pulse">
+                <p className="text-xs font-medium text-blue-600 dark:text-blue-400 animate-pulse">
                   {analysisProgressMsg}
                 </p>
                 <p className="text-[11px] text-slate-400">
@@ -829,7 +829,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center space-x-2">
-                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 uppercase">
+                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300 uppercase">
                       {analysisResult.detectedFlight} Flight
                     </span>
                     <h3 className="font-bold text-sm text-slate-900 dark:text-white">
@@ -844,7 +844,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                       </span>
                     </span>
                     <span>•</span>
-                    <span className="flex items-center space-x-1 font-bold text-emerald-700 dark:text-emerald-400">
+                    <span className="flex items-center space-x-1 font-bold text-blue-700 dark:text-blue-400">
                       <UserCheck className="w-3.5 h-3.5" />
                       <span>{totalValidAssignmentsCount} of {totalPossibleAssignments} Duties Selected</span>
                     </span>
@@ -858,7 +858,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
 
                 {/* Selective update badge */}
                 <div className="flex items-center space-x-2">
-                  <div className="flex items-center space-x-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800">
+                  <div className="flex items-center space-x-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 px-3 py-1.5 rounded-lg border border-blue-200 dark:border-blue-800">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Selective Update (Other airmen preserved)</span>
                   </div>
@@ -940,7 +940,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                     onClick={() => handleBulkSelect(true)}
                     className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] flex items-center space-x-1 transition-colors"
                   >
-                    <CheckSquare className="w-3.5 h-3.5 text-emerald-600" />
+                    <CheckSquare className="w-3.5 h-3.5 text-blue-600" />
                     <span>Select All</span>
                   </button>
 
@@ -977,7 +977,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                       {/* Date Header */}
                       <div className="bg-slate-100/80 dark:bg-slate-800 px-4 py-2.5 flex items-center justify-between border-b border-slate-200 dark:border-slate-700">
                         <div className="flex items-center space-x-3">
-                          <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
                             {dateEntry.date.split('-')[2]}
                           </div>
                           <div>
@@ -1013,7 +1013,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                                     type="checkbox"
                                     checked={!asn.isIgnored}
                                     onChange={() => handleToggleAssignment(dateEntry.date, idx)}
-                                    className="rounded text-emerald-600 focus:ring-emerald-500"
+                                    className="rounded text-blue-600 focus:ring-blue-500"
                                     title="Include / Exclude this duty"
                                   />
 
@@ -1052,7 +1052,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                                       onChange={(e) => handleChangeAirman(dateEntry.date, idx, e.target.value)}
                                       className={`w-full text-xs font-semibold rounded-lg px-2.5 py-1.5 border transition-all ${
                                         asn.matchedAirmanId
-                                          ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-slate-800 dark:text-slate-100'
+                                          ? 'bg-blue-50/60 dark:bg-blue-950/30 border-blue-300 dark:border-blue-800 text-slate-800 dark:text-slate-100'
                                           : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200'
                                       }`}
                                     >
@@ -1066,7 +1066,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
 
                                     {asn.confidence > 0 && (
                                       <span
-                                        className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 shrink-0"
+                                        className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300 shrink-0"
                                         title={`Match Confidence: ${Math.round(asn.confidence * 100)}%`}
                                       >
                                         {Math.round(asn.confidence * 100)}%
@@ -1113,7 +1113,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
           {/* STEP 4: APPLYING PROGRESS */}
           {step === 'applying' && (
             <div className="py-16 flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="w-16 h-16 rounded-full border-4 border-emerald-500/20 border-t-emerald-600 animate-spin" />
+              <div className="w-16 h-16 rounded-full border-4 border-blue-500/20 border-t-blue-600 animate-spin" />
               <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                 Saving duty assignments to 155 UASU Roster...
               </h3>
@@ -1124,7 +1124,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
           {/* STEP 5: SUCCESS CONFIRMATION */}
           {step === 'success' && importResult && (
             <div className="py-10 flex flex-col items-center justify-center space-y-6 text-center max-w-md mx-auto">
-              <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-lg animate-in zoom-in-50">
+              <div className="w-20 h-20 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-lg animate-in zoom-in-50">
                 <Check className="w-10 h-10 stroke-[3]" />
               </div>
 
@@ -1133,11 +1133,11 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                   Duty Data Successfully Imported!
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-bold text-blue-600 dark:text-blue-400">
                     {importResult.appliedCount} duty assignments
                   </span>{' '}
                   across{' '}
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-bold text-blue-600 dark:text-blue-400">
                     {importResult.dates.length} dates
                   </span>{' '}
                   have been saved and applied to 155 UASU Parade State.
@@ -1152,7 +1152,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                       onNavigateToTab('parade-state', importResult.dates[0]);
                     }
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md hover:bg-emerald-700 transition-colors flex items-center space-x-2"
+                  className="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md hover:bg-blue-700 transition-colors flex items-center space-x-2"
                 >
                   <span>View in Parade State</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1195,7 +1195,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
               <button
                 onClick={handleStartAnalysis}
                 disabled={activeInputTab === 'file' ? uploadedFiles.length === 0 : !textSnippet.trim()}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all flex items-center space-x-2"
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all flex items-center space-x-2"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Analyze All Pages ({uploadedFiles.length || (textSnippet ? 1 : 0)})</span>
@@ -1224,7 +1224,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                 <button
                   onClick={handleApplyImport}
                   disabled={totalValidAssignmentsCount === 0}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all flex items-center space-x-2"
+                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all flex items-center space-x-2"
                 >
                   <Check className="w-4 h-4" />
                   <span>Import &amp; Apply to Roster ({totalValidAssignmentsCount})</span>

@@ -130,7 +130,7 @@ function showUpdatingToastAndReload(targetSig: string) {
     updateBtn.type = 'button';
     updateBtn.textContent = 'Update Now';
     updateBtn.style.cssText = [
-      'background:#10B981',
+      'background:#2563eb',
       'color:#04150D',
       'border:none',
       'border-radius:12px',

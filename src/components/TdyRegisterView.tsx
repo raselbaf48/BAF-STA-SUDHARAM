@@ -337,10 +337,10 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
   return (
     <div className="duty-register-print space-y-6">
       {/* Top Banner / Header Card */}
-      <div className="bg-linear-to-r from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-slate-700/50">
+      <div className="bg-linear-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-slate-700/50">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center space-x-2 text-emerald-400 font-bold text-xs uppercase tracking-wider">
+            <div className="flex items-center space-x-2 text-blue-400 font-bold text-xs uppercase tracking-wider">
               <MapPin className="w-4 h-4" />
               <span>Temporary Duty (TDY) Tracking</span>
               <span>•</span>
@@ -371,7 +371,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
               className="flex items-center space-x-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer backdrop-blur-xs"
               title="View all recorded duty and TDY entry history"
             >
-              <History className="w-4 h-4 text-emerald-300" />
+              <History className="w-4 h-4 text-blue-300" />
               <span>TDY History</span>
             </button>
 
@@ -381,7 +381,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
                   setTdyAirmanId('');
                   setShowGrantTdyModal(true);
                 }}
-                className="flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg shadow-emerald-900/30 transition-all cursor-pointer transform hover:scale-[1.02]"
+                className="flex items-center space-x-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg shadow-blue-900/30 transition-all cursor-pointer transform hover:scale-[1.02]"
               >
                 <Plus className="w-4 h-4" />
                 <span>Grant / Record TDY</span>
@@ -398,7 +398,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
           return (
             <div 
           onClick={() => setSummaryFilter(summaryFilter === 'OnTdy' ? null : 'OnTdy')}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs flex flex-col h-full max-h-[140px] cursor-pointer transition-all ${summaryFilter === 'OnTdy' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs flex flex-col h-full max-h-[140px] cursor-pointer transition-all ${summaryFilter === 'OnTdy' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
               <div className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 shrink-0 flex justify-between">
                 <span>Currently On TDY</span>
                 
@@ -417,7 +417,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'TotalTdy' ? null : 'TotalTdy')}
-          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'TotalTdy' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'TotalTdy' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total TDY Days ({selectedYear})</p>
             <h4 className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalTdyDaysAll} Days</h4>
@@ -430,11 +430,11 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'Available' ? null : 'Available')}
-          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'Available' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'Available' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Available Personnel</p>
             <h4 className="text-2xl font-black text-slate-900 dark:text-white mt-1">{airmen.length - activeTdyCount} Airmen</h4>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">At Base Location</p>
+            <p className="text-[11px] text-blue-600 font-semibold mt-0.5">At Base Location</p>
           </div>
           <div className="p-3 bg-indigo-50 dark:bg-indigo-950/60 rounded-xl text-indigo-600 dark:text-indigo-400">
             <ShieldCheck className="w-6 h-6" />
@@ -456,7 +456,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
                 className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all shrink-0 ${
                   isDisabledFlt ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600' :
                   selectedFlight === fl
-                    ? 'bg-emerald-600 text-white shadow-xs cursor-pointer'
+                    ? 'bg-blue-600 text-white shadow-xs cursor-pointer'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer'
                 }`}
               >
@@ -489,7 +489,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
             placeholder="Search by name, BD, rank..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -506,7 +506,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
                 <th className="py-3 px-4">Name</th>
                 {hasFlights && <th className="py-3 px-4">Flight</th>}
                 <th className="py-3 px-4">Trade</th>
-                <th className="py-3 px-3 text-center bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-300 font-black">
+                <th className="py-3 px-3 text-center bg-blue-50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-300 font-black">
                   Total TDY Days ({selectedYear})
                 </th>
                 <th className="py-3 px-4 text-center">Destination</th>
@@ -518,7 +518,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
               {loading ? (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-slate-400">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-500" />
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-blue-500" />
                     Loading TDY Register...
                   </td>
                 </tr>
@@ -560,7 +560,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
                             e.stopPropagation();
                             if (onViewProfile) onViewProfile(airman, { initialTab: 'history', initialCategory: 'TDY', historyOnly: true, allowEditDelete: role !== 'USER', initialYear: Number(selectedYear) });
                           }}
-                          className="hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline text-left cursor-pointer"
+                          className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline text-left cursor-pointer"
                           title="Click to view & edit TDY history"
                         >
                           {airman.name}
@@ -574,9 +574,9 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                         {airman.trade}
                       </td>
-                      <td className="py-3 px-3 text-center font-mono font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/20">
+                      <td className="py-3 px-3 text-center font-mono font-black text-blue-700 dark:text-blue-300 bg-blue-50/50 dark:bg-blue-950/20">
                         {rec.totalTdyDays > 0 ? (
-                          <span className="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-900/70 rounded-full font-black text-xs">
+                          <span className="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/70 rounded-full font-black text-xs">
                             {rec.totalTdyDays} Days
                           </span>
                         ) : (
@@ -592,7 +592,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
                             On TDY ({rec.currentTdyLocation || 'Outstation'})
                           </span>
                         ) : (
-                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                             At Base
                           </span>
                         )}
@@ -613,7 +613,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold">
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
@@ -632,7 +632,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
             </div>
 
             {tdySuccessMsg && (
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl text-center">
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-xl text-center">
                 {tdySuccessMsg}
               </div>
             )}
@@ -802,8 +802,8 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
                         }}
                         className={`py-1.5 px-1 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs text-center border ${
                           isSelected
-                            ? 'bg-amber-600 text-white border-amber-600 ring-2 ring-emerald-500/50 shadow-sm'
-                            : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
+                            ? 'bg-amber-600 text-white border-amber-600 ring-2 ring-blue-500/50 shadow-sm'
+                            : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
                         }`}
                       >
                         {opt.label}
@@ -867,7 +867,7 @@ export const TdyRegisterView: React.FC<TdyRegisterViewProps> = ({
               <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700 mt-3 mb-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Total TDY Span:</span>
-                  <span className="text-sm font-black text-emerald-700 dark:text-emerald-400">
+                  <span className="text-sm font-black text-blue-700 dark:text-blue-400">
                     {tdyDurationDays} Calendar Day{tdyDurationDays > 1 ? 's' : ''}
                   </span>
                 </div>

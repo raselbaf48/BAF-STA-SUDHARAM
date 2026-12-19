@@ -37,11 +37,11 @@ const CONFIGURABLE_DUTY_ITEMS: DutyRatioItemConfig[] = [
   { tableId: 'base_tf', title: 'BASE TASKFORCE DUTY', dutyCode: 'BTF', badgeBg: 'bg-sky-100 dark:bg-sky-950', badgeText: 'text-sky-700 dark:text-sky-300', shortName: 'BTF', defaultMonthly: 22, perPersonBase: 'SGT_AND_BELOW' },
   { tableId: 'nazirpara_tf', title: 'NAZIRPARA TASKFORCE', dutyCode: 'NTF', badgeBg: 'bg-amber-100 dark:bg-amber-950', badgeText: 'text-amber-700 dark:text-amber-300', shortName: 'NTF', defaultMonthly: 40, perPersonBase: 'SGT_AND_BELOW' },
   { tableId: 'idac_mor', title: 'IDAC MORNING', dutyCode: 'IDAC', shiftLabel: 'Morning', badgeBg: 'bg-yellow-100 dark:bg-yellow-950', badgeText: 'text-yellow-800 dark:text-yellow-300', shortName: 'IDAC-MOR', defaultMonthly: 31, perPersonBase: 'SGT_AND_BELOW' },
-  { tableId: 'idac_an', title: 'IDAC AFTERNOON', dutyCode: 'IDAC', shiftLabel: 'Afternoon', badgeBg: 'bg-emerald-100 dark:bg-emerald-950', badgeText: 'text-emerald-800 dark:text-emerald-300', shortName: 'IDAC-A/N', defaultMonthly: 31, perPersonBase: 'SGT_AND_BELOW' },
+  { tableId: 'idac_an', title: 'IDAC AFTERNOON', dutyCode: 'IDAC', shiftLabel: 'Afternoon', badgeBg: 'bg-blue-100 dark:bg-blue-950', badgeText: 'text-blue-800 dark:text-blue-300', shortName: 'IDAC-A/N', defaultMonthly: 31, perPersonBase: 'SGT_AND_BELOW' },
   { tableId: 'idac_nt', title: 'IDAC NIGHT', dutyCode: 'IDAC', shiftLabel: 'Night', badgeBg: 'bg-red-100 dark:bg-red-950', badgeText: 'text-red-800 dark:text-red-300', shortName: 'IDAC-NT', defaultMonthly: 62, perPersonBase: 'SGT_AND_BELOW' },
   { tableId: 'reception', title: 'RECEPTION', dutyCode: 'RECEPTION', badgeBg: 'bg-pink-100 dark:bg-pink-950', badgeText: 'text-pink-700 dark:text-pink-300', shortName: 'REC', defaultMonthly: 31, perPersonBase: 'SGT_AND_BELOW' },
   { tableId: 'airport_duty', title: 'AIRFIELD DUTY', dutyCode: 'AIRPORT', badgeBg: 'bg-purple-100 dark:bg-purple-950', badgeText: 'text-purple-700 dark:text-purple-300', shortName: 'AIRFIELD', defaultMonthly: 93, perPersonBase: 'SGT_AND_BELOW' },
-  { tableId: 'halishahar_duty', title: 'HALISHAHAR', dutyCode: 'HALISHAHAR', badgeBg: 'bg-teal-100 dark:bg-teal-950', badgeText: 'text-teal-700 dark:text-teal-300', shortName: 'HLSH', defaultMonthly: 0, perPersonBase: 'SGT_AND_BELOW' },
+  { tableId: 'halishahar_duty', title: 'HALISHAHAR', dutyCode: 'HALISHAHAR', badgeBg: 'bg-blue-100 dark:bg-blue-950', badgeText: 'text-blue-700 dark:text-blue-300', shortName: 'HLSH', defaultMonthly: 0, perPersonBase: 'SGT_AND_BELOW' },
 ];
 
 const FLIGHTS: FlightName[] = ['Mechanics', 'Avionics', 'GCS', 'Admin'];
@@ -279,7 +279,7 @@ export const FlightDutyRatioModal: React.FC<FlightDutyRatioModalProps> = ({
         </div>
 
         {savedMsg && (
-          <div className="flex-none p-3 mx-6 mt-4 bg-emerald-100 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-200 rounded-xl border border-emerald-300 dark:border-emerald-800 text-sm font-bold text-center">
+          <div className="flex-none p-3 mx-6 mt-4 bg-blue-100 dark:bg-blue-950/90 text-blue-900 dark:text-blue-200 rounded-xl border border-blue-300 dark:border-blue-800 text-sm font-bold text-center">
             {savedMsg}
           </div>
         )}
@@ -427,7 +427,7 @@ export const FlightDutyRatioModal: React.FC<FlightDutyRatioModalProps> = ({
                     }}
                     className="w-16 p-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-center font-bold"
                   />
-                  <button onClick={handleSaveMatrix} className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow-md flex items-center space-x-2">
+                  <button onClick={handleSaveMatrix} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold shadow-md flex items-center space-x-2">
                     <Save className="w-4 h-4"/> <span>Save Daily</span>
                   </button>
                 </div>

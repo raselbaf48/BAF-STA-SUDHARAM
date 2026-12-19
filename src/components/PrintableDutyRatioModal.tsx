@@ -60,10 +60,10 @@ const getMatrixCellBg = (rowIdx: number, dayNum: number, val?: number) => {
   const isRowAlt = rowIdx % 2 === 1;
   const isColAlt = dayNum % 2 === 0;
   if (val !== undefined && val > 0) {
-    if (isRowAlt && isColAlt) return '#bbf7d0'; // emerald-200
-    if (isRowAlt) return '#dcfce7'; // emerald-100
-    if (isColAlt) return '#d1fae5'; // emerald-100 alt
-    return '#ecfdf5'; // emerald-50
+    if (isRowAlt && isColAlt) return '#bbf7d0'; // blue-200
+    if (isRowAlt) return '#dcfce7'; // blue-100
+    if (isColAlt) return '#dbeafe'; // blue-100 alt
+    return '#eff6ff'; // blue-50
   }
   if (isRowAlt && isColAlt) return '#e2e8f0'; // row alt + col alt
   if (isRowAlt) return '#f1f5f9'; // row alt
@@ -604,7 +604,7 @@ export const PrintableDutyRatioModal: React.FC<PrintableDutyRatioModalProps> = (
                   type="button"
                   onClick={() => setCurrentGroupFilter(fl as FlightName | 'Overall')}
                   className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    currentGroupFilter === fl ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-700'
+                    currentGroupFilter === fl ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-700'
                   }`}
                 >
                   {fl}
@@ -641,7 +641,7 @@ export const PrintableDutyRatioModal: React.FC<PrintableDutyRatioModalProps> = (
             <button
               type="button"
               onClick={() => setShowExportMenu((prev) => !prev)}
-              className="flex items-center space-x-1.5 px-5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs shadow-lg shadow-emerald-900/30 transition-all cursor-pointer"
+              className="flex items-center space-x-1.5 px-5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-xs shadow-lg shadow-blue-900/30 transition-all cursor-pointer"
               title="Export PDF or Excel"
             >
               <Download className="w-4 h-4" />
@@ -654,7 +654,7 @@ export const PrintableDutyRatioModal: React.FC<PrintableDutyRatioModalProps> = (
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+                  className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer"
                 >
                   <FileText className="w-4 h-4 text-rose-500 shrink-0" />
                   <span>Pdf (.pdf)</span>
@@ -662,9 +662,9 @@ export const PrintableDutyRatioModal: React.FC<PrintableDutyRatioModalProps> = (
                 <button
                   type="button"
                   onClick={handleExportExcel}
-                  className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-700/70"
+                  className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-700/70"
                 >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <FileSpreadsheet className="w-4 h-4 text-blue-500 shrink-0" />
                   <span>Excel (.xlsx)</span>
                 </button>
               </div>

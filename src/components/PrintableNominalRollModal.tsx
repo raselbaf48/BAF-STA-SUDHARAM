@@ -113,7 +113,7 @@ export const PrintableNominalRollModal: React.FC<PrintableNominalRollModalProps>
               onClick={() => setOrientation('portrait')}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 orientation === 'portrait'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
               title="Portrait mode"
@@ -125,7 +125,7 @@ export const PrintableNominalRollModal: React.FC<PrintableNominalRollModalProps>
               onClick={() => setOrientation('landscape')}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 orientation === 'landscape'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-300 hover:text-white'
               }`}
               title="Landscape mode (Recommended for Biodata)"
@@ -143,15 +143,15 @@ export const PrintableNominalRollModal: React.FC<PrintableNominalRollModalProps>
           </button>
           <button
             onClick={handleExportExcel}
-            className="flex items-center justify-center space-x-1.5 px-3 py-2 bg-emerald-800/80 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer border border-emerald-600/40"
+            className="flex items-center justify-center space-x-1.5 px-3 py-2 bg-blue-800/80 hover:bg-blue-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer border border-blue-600/40"
             title="Export full register as formatted Excel spreadsheet"
           >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
+            <FileSpreadsheet className="w-4 h-4 text-blue-300" />
             <span className="text-center">Export Excel</span>
           </button>
           <button
             onClick={handlePrint}
-            className="flex items-center justify-center space-x-1.5 px-4 sm:px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"
+            className="flex items-center justify-center space-x-1.5 px-4 sm:px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-blue-900/20 transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4 sm:w-5 sm:h-5" />
             <span className="text-center">Official Print</span>

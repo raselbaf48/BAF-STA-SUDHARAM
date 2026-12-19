@@ -1878,7 +1878,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  {/* Top Controls Banner (Hidden during print) */}
  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 dark:border-slate-700 rounded-2xl p-5 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6 print:hidden">
  <div>
-          <div className="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
+          <div className="flex items-center space-x-2 text-blue-700 dark:text-blue-400 text-xs font-black uppercase tracking-wider">
             <Shield className="w-4 h-4" />
             <span>{activeOfficeName} • Daily {documentTitle}</span>
           </div>
@@ -1898,26 +1898,26 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  <button
  onClick={() => handleSetPreset('today')}
  className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
- activePreset === 'today' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black'
+ activePreset === 'today' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black'
  }`}
  >
  Today
  </button>
  <button
  onClick={() => handleSetPreset('7days')}
- className={`px-2.5 py-1 rounded-lg font-bold transition-all ${ activePreset === '7days' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black dark:hover:text-white' }`}
+ className={`px-2.5 py-1 rounded-lg font-bold transition-all ${ activePreset === '7days' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black dark:hover:text-white' }`}
  >
  7 Days
  </button>
  <button
  onClick={() => handleSetPreset('15days')}
- className={`px-2.5 py-1 rounded-lg font-bold transition-all ${ activePreset === '15days' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black dark:hover:text-white' }`}
+ className={`px-2.5 py-1 rounded-lg font-bold transition-all ${ activePreset === '15days' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black dark:hover:text-white' }`}
  >
  15 Days
  </button>
  <button
  onClick={() => handleSetPreset('month')}
- className={`px-2.5 py-1 rounded-lg font-bold transition-all ${ activePreset === 'month' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black dark:hover:text-white' }`}
+ className={`px-2.5 py-1 rounded-lg font-bold transition-all ${ activePreset === 'month' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white print:text-black dark:hover:text-white' }`}
  >
  Month
  </button>
@@ -1990,7 +1990,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
      className="flex items-center space-x-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-900 dark:text-white transition-colors cursor-pointer"
      title={officeHasFlights ? 'Filter by Flight' : 'Filter by Trade'}
    >
-     <Filter className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+     <Filter className="w-3.5 h-3.5 text-blue-500 shrink-0" />
      <span>{selectedFlight}</span>
      <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${showFlightMenu ? 'rotate-180' : ''}`} />
    </button>
@@ -2009,12 +2009,12 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
              }}
              className={`w-full flex items-center justify-between px-3.5 py-2 text-left text-xs font-bold transition-colors cursor-pointer ${
                isSelected
-                 ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-black'
+                 ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-black'
                  : 'text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700/70'
              }`}
            >
              <span>{grp}</span>
-             {isSelected && <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+             {isSelected && <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" />}
            </button>
          );
        })}
@@ -2026,7 +2026,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  {/* State Name Input (To the LEFT of Signatures button on Others State) */}
  {isOthersDocument && (
  <div className="flex items-center space-x-2 bg-slate-100 dark:bg-slate-800 print:bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-xs">
- <Tag className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+ <Tag className="w-3.5 h-3.5 text-blue-500 shrink-0" />
  <span className="text-slate-500 dark:text-slate-400 font-bold whitespace-nowrap">State Name:</span>
  <input
  type="text"
@@ -2063,7 +2063,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
             onClick={handleCopyStateText}
             className={`flex items-center space-x-1.5 px-4 py-2 rounded-xl font-black text-sm shadow-lg transition-all cursor-pointer ml-2 ${
               copiedText
-                ? 'bg-emerald-500 text-white'
+                ? 'bg-blue-500 text-white'
                 : 'bg-slate-700 hover:bg-slate-600 text-white border border-slate-600'
             }`}
             title="Copy State as Formatted Text"
@@ -2077,7 +2077,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
             <button
               type="button"
               onClick={() => setShowExportMenu((prev) => !prev)}
-              className="flex items-center space-x-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-sm shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"
+              className="flex items-center space-x-1.5 px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-sm shadow-lg shadow-blue-900/20 transition-all cursor-pointer"
               title={isMultiDay ? "Export PDF or Excel" : "Export PDF or Word"}
             >
               <Download className="w-4 h-4" />
@@ -2090,7 +2090,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer"
+                  className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer"
                 >
                   <FileText className="w-4 h-4 text-rose-500 shrink-0" />
                   <span>Pdf (.pdf)</span>
@@ -2099,16 +2099,16 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
                   <button
                     type="button"
                     onClick={handleExportExcel}
-                    className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-700/70"
+                    className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-700/70"
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <FileSpreadsheet className="w-4 h-4 text-blue-500 shrink-0" />
                     <span>Excel (.xlsx)</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handleExportDocx}
-                    className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-700/70"
+                    className="w-full flex items-center space-x-2.5 px-4 py-2.5 text-left text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer border-t border-slate-100 dark:border-slate-700/70"
                   >
                     <FileDown className="w-4 h-4 text-blue-500 shrink-0" />
                     <span>Word (.docx)</span>
@@ -2156,7 +2156,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  <div className="w-full print:bg-white print:text-black">
  {loading && (isMultiDay ? Object.keys(multiDayStates).length === 0 : !singleParadeData) ? (
  <div className="py-20 text-center text-slate-500">
- <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-emerald-600" />
+ <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
  <p className="text-sm font-bold text-slate-700">Loading Official Parade State...</p>
  </div>
  ) : isMultiDay ? (
@@ -2617,7 +2617,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
        {chunk.map((item, idx) => (
          <li
            key={`${item.airman.id || item.airman.bdNo || "pt"}-${start + idx}`}
-           className="whitespace-nowrap cursor-pointer hover:text-emerald-800 hover:bg-emerald-50 px-1 rounded transition-colors"
+           className="whitespace-nowrap cursor-pointer hover:text-blue-800 hover:bg-blue-50 px-1 rounded transition-colors"
            onClick={() => openEditDisposal(item.airman, 'ON_PARADE', 'On Parade')}
            title="Click to edit, change or remove disposal"
          >
@@ -2911,7 +2911,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
 
  {/* Success Message */}
  {disposalSuccessMsg && (
- <div className="p-3 bg-emerald-100 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-200 rounded-xl border border-emerald-300 dark:border-emerald-800 text-xs font-bold animate-fadeIn">
+ <div className="p-3 bg-blue-100 dark:bg-blue-950/90 text-blue-900 dark:text-blue-200 rounded-xl border border-blue-300 dark:border-blue-800 text-xs font-bold animate-fadeIn">
  {disposalSuccessMsg}
  </div>
  )}
@@ -2931,7 +2931,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  setDisposalFromDate(e.target.value);
  setDisposalToDate(e.target.value);
  }}
- className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white print:text-black outline-none focus:border-emerald-500 shadow-xs"
+ className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white print:text-black outline-none focus:border-blue-500 shadow-xs"
  required
  />
  </div>
@@ -2969,7 +2969,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  }}
  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all truncate ${isEditingDisposals ? 'pr-6 opacity-80 cursor-default bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 ' : 'cursor-pointer'} ${
  isSelected
- ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 shadow-xs'
+ ? 'ring-2 ring-blue-500 border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-xs'
  : (!isEditingDisposals ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600' : '')
  }`}
  >
@@ -3166,7 +3166,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  {/* Selection Toolbar */}
  <div className="flex items-center justify-between px-1 text-xs">
  <span className="text-slate-600 dark:text-slate-400 font-medium">
- Available: <strong className="text-emerald-700 dark:text-emerald-400 font-bold">{availableOnParade.length}</strong> / {flightAirmen.length} in {disposalFlight}
+ Available: <strong className="text-blue-700 dark:text-blue-400 font-bold">{availableOnParade.length}</strong> / {flightAirmen.length} in {disposalFlight}
  {selectedDisposalAirmenIds.length > 0 && (
  <span className="ml-2 font-bold text-purple-600 dark:text-purple-400">
  ({selectedDisposalAirmenIds.length} Selected)
@@ -3223,7 +3223,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
  <span className="font-bold text-slate-900 dark:text-white print:text-black ">{formatAirmanName(a.rank)}</span> {a.name} <span className="text-[11px] text-slate-400">({a.trade})</span>
  </span>
  </div>
- <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0 ml-2">
+ <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0 ml-2">
  On Parade
  </span>
                       </div>
@@ -3399,7 +3399,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
                           }}
                           className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all truncate ${isEditingDisposals ? 'pr-6 opacity-80 cursor-default bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'cursor-pointer'} ${
                             isSelected
-                              ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 shadow-xs'
+                              ? 'ring-2 ring-blue-500 border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-xs'
                               : (!isEditingDisposals ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600' : '')
                           }`}
                         >
@@ -3493,7 +3493,7 @@ export const ParadeStateFormattedView: React.FC<ParadeStateFormattedViewProps> =
                 type="button"
                 onClick={() => handleSaveEditDisposal()}
                 disabled={editDisposalLoading || !editDisposalCategory || (editDisposalCategory === 'OTHERS' && !editDisposalCustomTitle.trim())}
-                className="px-5 py-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-emerald-900/20 cursor-pointer"
+                className="px-5 py-2 text-xs font-black text-white bg-blue-600 hover:bg-blue-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-blue-900/20 cursor-pointer"
               >
                 {editDisposalLoading ? 'Applying...' : 'Apply Changes'}
               </button>

@@ -44,7 +44,7 @@ class TabErrorBoundary extends Component<{ children: ReactNode; tabKey: string }
           <button
             type="button"
             onClick={() => this.setState({ hasError: false })}
-            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
           >
             Retry
           </button>

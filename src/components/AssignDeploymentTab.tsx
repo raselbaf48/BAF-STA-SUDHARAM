@@ -211,7 +211,7 @@ export const AssignDeploymentTab: React.FC<AssignDeploymentTabProps> = ({
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 overflow-y-auto">
       <div className="p-4 space-y-4">
         {deploymentSuccessMsg && (
-          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl text-center">
+          <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-xl text-center">
             {deploymentSuccessMsg}
           </div>
         )}
@@ -327,7 +327,7 @@ export const AssignDeploymentTab: React.FC<AssignDeploymentTabProps> = ({
                     }}
                     className={`py-1.5 px-3 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
                       deploymentLocation === loc
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                         : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -339,7 +339,7 @@ export const AssignDeploymentTab: React.FC<AssignDeploymentTabProps> = ({
                   onClick={() => setDeploymentLocation('Custom')}
                   className={`py-1.5 px-3 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
                     deploymentLocation === 'Custom'
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                       : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                >
@@ -353,7 +353,7 @@ export const AssignDeploymentTab: React.FC<AssignDeploymentTabProps> = ({
                 value={deploymentCustomDestination}
                 onChange={(e) => setDeploymentCustomDestination(e.target.value)}
                 placeholder="Enter deployment base/location (e.g. Barishal, Bogura)"
-                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-blue-500"
                 required
               />
             )}
@@ -401,7 +401,7 @@ export const AssignDeploymentTab: React.FC<AssignDeploymentTabProps> = ({
                   onClick={() => handlePresetToggle(days)}
                   className={`py-1.5 px-2 text-xs font-black rounded-lg border transition-all cursor-pointer ${
                     selectedPresetDays === days
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs ring-1 ring-emerald-500'
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-xs ring-1 ring-blue-500'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -423,7 +423,7 @@ export const AssignDeploymentTab: React.FC<AssignDeploymentTabProps> = ({
             <button
               type="submit"
               disabled={savingDeployment || !deploymentAirmanId || !deploymentLocation || airmenDisposalMap.get(deploymentAirmanId)?.disabled}
-              className="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1.5"
+              className="px-5 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1.5"
             >
               {savingDeployment ? (
                 <>
