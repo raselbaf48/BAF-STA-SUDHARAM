@@ -1,6 +1,7 @@
 import { Airman, Rank } from '../types';
 
-export const RANK_SENIORITY: Record<Rank, number> = {
+export const RANK_SENIORITY: Record<string, number> = {
+  'Flt Lt': 0,
   MWO: 1,
   SWO: 2,
   WO: 3,
@@ -9,6 +10,10 @@ export const RANK_SENIORITY: Record<Rank, number> = {
   LAC: 6,
   "AC-1": 7,
   "AC-2": 8,
+  AC: 7,
+  SNK: 9,
+  TM: 10,
+  Civ: 11,
 };
 
 export function getCanonicalRankKey(rank?: string): string {
@@ -21,12 +26,15 @@ export function getCanonicalRankKey(rank?: string): string {
   }
   if (upper === 'SGT' || upper === 'SERGEANT') return 'Sgt';
   if (upper === 'CPL' || upper === 'CORPORAL') return 'Cpl';
+  if (upper === 'FLT LT' || upper === 'FLIGHT LIEUTENANT') return 'Flt Lt';
+  if (['MWO','SWO','WO','LAC','SNK','TM'].includes(upper)) return upper;
+  if (upper === 'CIV' || upper === 'CIVILIAN') return 'Civ';
   return String(rank || '').trim();
 }
 
 export function getRankWeight(rank?: Rank | string): number {
   const canonical = getCanonicalRankKey(rank);
-  return RANK_SENIORITY[canonical as Rank] || 99;
+  return RANK_SENIORITY[canonical] ?? 99;
 }
 
 export const JCO_RANKS: Rank[] = ['MWO', 'SWO', 'WO'];
@@ -49,10 +57,13 @@ export function compareAirmenDefaultSeniority(a: Airman, b: Airman): number {
     return rankA - rankB;
   }
 
-  // Extract numbers from BD No (e.g. BD/468582 -> 468582)
+  // BD seniority within rank: prefix group first (e.g. MES/ before MS/), then
+  // numeric BD (lower = more senior). Pure numeric BDs share the '' prefix.
+  const prefix = (v?: string) => String(v || '').replace(/^BD\//i, '').replace(/[0-9/]+$/, '').trim().toUpperCase();
+  const preA = prefix(a.bdNo), preB = prefix(b.bdNo);
+  if (preA !== preB) return preA < preB ? -1 : 1;
   const numA = parseInt((a.bdNo || '').replace(/\D/g, ''), 10) || 0;
   const numB = parseInt((b.bdNo || '').replace(/\D/g, ''), 10) || 0;
-
   if (numA !== numB) {
     return numA - numB;
   }

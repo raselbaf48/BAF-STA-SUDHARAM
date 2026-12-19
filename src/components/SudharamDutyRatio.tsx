@@ -75,7 +75,7 @@ const DEFAULT_DUTIES: Duty[] = [
 export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] }) => {
   const [tab, setTab] = useState<'duty-list' | 'distribution'>('duty-list');
   const [distSer, setDistSer] = useState<number>(1);
-  const [armorySeq, setArmorySeq] = useState<string>(() => { try { return localStorage.getItem('baf_sta_sudharam_armory_duty_sequence') || '1st-2nd-1st-S/by'; } catch { return '1st-2nd-1st-S/by'; } });
+  const [armorySeq, setArmorySeq] = useState<string>(() => { try { const saved = localStorage.getItem('baf_sta_sudharam_armory_duty_sequence'); return !saved || saved === '1st-2nd-1st-S/by' ? '1st-2nd-S/by' : saved; } catch { return '1st-2nd-S/by'; } });
   useEffect(() => { try { localStorage.setItem('baf_sta_sudharam_armory_duty_sequence', armorySeq); } catch {} }, [armorySeq]);
   const [duties, setDuties] = useState<Duty[]>(() => {
     try { const saved = JSON.parse(localStorage.getItem(DUTY_KEY) || 'null'); return Array.isArray(saved) && saved.length ? saved.map((d:any)=>({...d, eligible:{ranks:d.eligible?.ranks||[]}})) : DEFAULT_DUTIES; }
@@ -299,13 +299,13 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
               <div className="flex flex-wrap items-center justify-center gap-2 pb-3">
                 <label className="text-xs font-black">Duty Sequence
                   <select value={armorySeq} onChange={e => setArmorySeq(e.target.value)} className="ml-2 px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#083822] text-xs sm:text-sm font-black">
+                    <option value="1st-2nd-S/by">1st → 2nd → S/by (Exact)</option>
                     <option value="1st-2nd-1st-S/by">1st → 2nd → 1st → S/by</option>
-                    <option value="1st-2nd-S/by">1st → 2nd → S/by</option>
                     <option value="2nd-1st-2nd-S/by">2nd → 1st → 2nd → S/by</option>
                     <option value="1st-S/by-2nd">1st → S/by → 2nd</option>
                   </select>
                 </label>
-                <span className="text-[11px] font-bold text-slate-500">Allocate-এ এই sequence maintain হবে</span>
+                <span className="text-[11px] font-bold text-slate-500">Allocate-এ এই sequence exact maintain হবে (৩ জন MODC)</span>
               </div>
             )}
             {sel && sel.post !== 'Armory' && <div className="pb-2">{renderWeeklySummary(sel)}</div>}

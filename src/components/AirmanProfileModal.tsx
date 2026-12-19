@@ -1040,8 +1040,8 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
   const isDutyMatrixMode = historyOnly && normalizedInitialCategory && !['ALL', 'DUTY', 'LEAVE', 'TDY', 'DEPL'].includes(normalizedInitialCategory);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-xs p-0 sm:p-5">
-      <div className="bg-white dark:bg-slate-900 border-0 sm:border border-slate-200 dark:border-slate-800 rounded-none sm:rounded-3xl shadow-2xl max-w-2xl w-full h-full sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4 sm:p-5">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-2xl w-full h-auto max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="bg-gradient-to-r from-emerald-800 to-teal-800 dark:from-slate-900 dark:to-emerald-950 text-white p-5 flex items-start justify-between border-b border-emerald-900/30 dark:border-slate-800 shrink-0">
           <div className="flex items-center space-x-3.5">

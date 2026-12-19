@@ -555,3 +555,5 @@ html:not(.dark) ::placeholder { color: #64748b; }
 /* Roster tables: heading center, every cell vertical-center, Patrol center */
 .sudharam-roster-table th { text-align: center !important; vertical-align: middle !important; }
 .sudharam-roster-table td { vertical-align: middle !important; }
+.sudharam-roster-table tbody td { vertical-align: middle !important; }
+.sudharam-print-page table td, .sudharam-print-page table th { vertical-align: middle !important; }

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Airman, FlightName, Rank } from '../types';
-import { X, Check, Building2, Home, MapPin, User, Phone, Shield, AlertCircle, Mail, Trash2 } from 'lucide-react';
+import { X, Check, Building2, Home, MapPin, User, Phone, Shield, AlertCircle, Mail, Trash2, Calendar as CalendarIcon } from 'lucide-react';
+import { CalendarPickerModal } from './CalendarPickerModal';
 import { getRankSeniorityRange, resolveTargetSeniority, isJcoRank } from '../utils/seniority';
 import { INITIAL_AIRMEN } from '../data/initialAirmen';
 import { getActiveOfficeIdentity, isDefault155UasuOffice, doesOfficeHaveFlights, findActiveOtherOfficeConflict, getMasterUserId } from '../firebase';
@@ -92,6 +93,8 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
     return '';
   });
   const [validationError, setValidationError] = useState<string>('');
+  const [calTarget, setCalTarget] = useState<'joined' | 'left' | null>(null);
+  const fmtDt = (v: string) => { if (!v) return 'Select Date'; const [y,m,d]=v.split('-').map(Number); return `${String(d).padStart(2,'0')} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${String(y).slice(2)}`; };
   const [showRemoveConfirm, setShowRemoveConfirm] = useState<boolean>(false);
 
   const canRemoveAirman = Boolean(
@@ -255,17 +258,6 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
       return setValidationError('Mobile Number must be 11 digits and start with 01');
     }
 
-    if (!livingType) return setValidationError('Please select Living Status (L/In or L/Out)');
-    if (livingType === 'L_OUT') {
-      if (livingOutType === 'QUARTER' && !svcQtrNo.trim()) return setValidationError('Please enter Service Quarter Number');
-      if (livingOutType === 'OUTSIDE_BASE' && !outsideAddress.trim()) return setValidationError('Please enter Outside Base Address');
-    }
-
-    if (dateLeft) {
-      if (!leaveReason) return setValidationError('Please select a Reason for leaving the unit');
-      if (leaveReason === 'Custom' && !customLeaveReason.trim()) return setValidationError('Please enter a custom reason');
-    }
-
     // 1. Cross-Office Active Member BD Number Uniqueness Check:
     // Except Master Admin, an active member can NEVER belong to 2 offices simultaneously (allowed only if Posted Out in previous office).
     const oldCleanBd = (airmanToEdit?.bdNo || '').trim().replace(/^BD\/?/i, '').replace(/\s+/g, '');
@@ -305,8 +297,8 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
 
     const finalAddress = computeFinalAddress();
     const finalLeaveReason = dateLeft
-      ? (leaveReason === 'Custom' ? customLeaveReason.trim() : leaveReason)
-      : (wasAlreadyInactive ? (airmanToEdit?.leaveReason || 'Posted Out') : undefined);
+      ? (airmanToEdit?.leaveReason || '')
+      : (wasAlreadyInactive ? (airmanToEdit?.leaveReason || '') : undefined);
 
     onSave({
       fullName: fullName.trim(),
@@ -589,29 +581,18 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
             </div>
           </div>
 
-          {/* Gmail Address field */}
-          <div className="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
-                <Mail className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span>Email Address / ইমেইল এড্রেস</span>
-              </label>
-              <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">
-                Contact Info
-              </span>
-            </div>
-            <div className="relative flex items-center">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="airman.name@gmail.com"
-                className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 placeholder:text-slate-400 placeholder:font-normal font-mono"
-              />
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-              সদস্যের অফিসিয়াল বা ব্যক্তিগত যোগাযোগের ইমেইল ঠিকানা।
-            </p>
+          {/* Appointment (optional, blank allowed) */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+              Appointment <span className="text-slate-400 font-normal">(Optional)</span>
+            </label>
+            <input
+              type="text"
+              value={remarks}
+              onChange={(e) => setRemarks(e.target.value)}
+              placeholder="e.g. Adjutant / SSO"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+            />
           </div>
 
           {/* Blood Group */}
@@ -719,153 +700,14 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
             </div>
           )}
 
-          {/* Address Configuration (L/In vs L/Out) */}
-          <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center space-x-1.5">
-                <MapPin className="w-3.5 h-3.5 text-emerald-500" />
-                <span>{variant === 'biodata' ? 'Living Status & Present Address' : 'Living Status & Address'}</span>
-              </label>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Official Accommodation</span>
-            </div>
-
-            {/* Living Type Buttons: L/In vs L/Out */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setLivingType('L_IN');
-                  if (/qtr|quarter/i.test(blockNo) || /^[.\-\s]+$/.test(blockNo)) {
-                    setBlockNo('');
-                  }
-                }}
-                className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
-                  livingType === 'L_IN'
-                    ? 'bg-emerald-600 text-white shadow-xs border-transparent'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/70'
-                }`}
-              >
-                <Building2 className="w-3.5 h-3.5" />
-                <span>Living In (L/In)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLivingType('L_OUT')}
-                className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
-                  livingType === 'L_OUT'
-                    ? 'bg-emerald-600 text-white shadow-xs border-transparent'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/70'
-                }`}
-              >
-                <Home className="w-3.5 h-3.5" />
-                <span>Living Out (L/Out)</span>
-              </button>
-            </div>
-
-            {/* Sub-inputs based on living type */}
-            {livingType === 'L_IN' ? (
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    {isSgtOrAbove(rank) ? "Sgt's Mess" : "Airmen's Mess"}{' '}
-                    <span className="text-[10px] font-normal text-slate-400">
-                      (Leave blank for "{isSgtOrAbove(rank) ? "Sgt's Mess" : "Airmen's Mess"}" only)
-                    </span>
-                  </label>
-                  <div className="flex items-center w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl focus-within:ring-2 focus-within:ring-emerald-500">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-2 whitespace-nowrap">Block No:</span>
-                    <input
-                      type="text"
-                      value={blockNo}
-                      onChange={(e) => {
-                        setBlockNo(e.target.value);
-                        if (validationError) setValidationError('');
-                      }}
-                      placeholder={isSgtOrAbove(rank) ? "Optional (Blank = Sgt's Mess)" : "Optional"}
-                      className="flex-1 bg-transparent text-xs font-semibold text-slate-900 dark:text-white focus:outline-hidden"
-                    />
-                  </div>
-                </div>
-              </div>
-            ) : livingType === 'L_OUT' ? (
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
-                <div className="flex items-center space-x-4">
-                  <label className="flex items-center space-x-1.5 text-xs text-slate-700 dark:text-slate-300 font-semibold cursor-pointer">
-                    <input
-                      type="radio"
-                      name="livingOutType"
-                      checked={livingOutType === 'QUARTER'}
-                      onChange={() => setLivingOutType('QUARTER')}
-                      className="text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Service Quarter (Inside Base)</span>
-                  </label>
-
-                  <label className="flex items-center space-x-1.5 text-xs text-slate-700 dark:text-slate-300 font-semibold cursor-pointer">
-                    <input
-                      type="radio"
-                      name="livingOutType"
-                      checked={livingOutType === 'OUTSIDE_BASE'}
-                      onChange={() => setLivingOutType('OUTSIDE_BASE')}
-                      className="text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <span>Outside Base</span>
-                  </label>
-                </div>
-
-                {livingOutType === 'QUARTER' ? (
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Quarter No: <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={svcQtrNo}
-                      onChange={(e) => {
-                        setSvcQtrNo(e.target.value);
-                        if (validationError) setValidationError('');
-                      }}
-                      placeholder="e.g. 12 or 35/07"
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                ) : (
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Outside Residence Address / Location <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={outsideAddress}
-                      onChange={(e) => {
-                        setOutsideAddress(e.target.value);
-                        if (validationError) setValidationError('');
-                      }}
-                      placeholder=""
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                )}
-              </div>
-            ) : null}
-          </div>
-
           {/* Unit Joining & Posting Out Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                {variant === 'biodata' ? 'Dt of Posting' : 'Date Joined Unit'} <span className="text-slate-400 font-normal">(Optional)</span>
+                {variant === 'biodata' ? 'Dt of Posting' : 'Date Joined Station'} <span className="text-slate-400 font-normal">(Optional)</span>
               </label>
               <div className="relative flex items-center">
-                <input
-                  type="date"
-                  value={dateJoined}
-                  onChange={(e) => setDateJoined(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 pr-10"
-                />
+                <button type="button" onClick={() => setCalTarget('joined')} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 pr-10 flex items-center gap-2 cursor-pointer text-left"><CalendarIcon className="w-4 h-4 text-emerald-600" />{fmtDt(dateJoined)}</button>
                 {dateJoined && (
                   <button
                     type="button"
@@ -883,17 +725,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                 {variant === 'biodata' ? 'Dt of Leaving' : 'Date Left Unit'} <span className="text-slate-400 font-normal">(Optional)</span>
               </label>
               <div className="relative flex items-center">
-                <input
-                  type="date"
-                  value={dateLeft}
-                  onChange={(e) => {
-                    setDateLeft(e.target.value);
-                    if (e.target.value && !leaveReason) {
-                      setLeaveReason('Posted Out'); // Default selection
-                    }
-                  }}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 pr-10"
-                />
+                <button type="button" onClick={() => setCalTarget('left')} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 pr-10 flex items-center gap-2 cursor-pointer text-left"><CalendarIcon className="w-4 h-4 text-emerald-600" />{fmtDt(dateLeft)}</button>
                 {dateLeft && (
                   <button
                     type="button"
@@ -906,45 +738,6 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                 )}
               </div>
             </div>
-            {dateLeft && (
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Reason <span className="text-red-500">*</span>
-                </label>
-                <div className="space-y-2">
-                  <select
-                    value={leaveReason === 'Custom' || (leaveReason && !['Posted Out', 'Retired', 'Dismissed'].includes(leaveReason)) ? 'Custom' : leaveReason}
-                    onChange={(e) => {
-                      setLeaveReason(e.target.value);
-                      if (e.target.value !== 'Custom') {
-                        setCustomLeaveReason('');
-                      }
-                      if (validationError) setValidationError('');
-                    }}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
-                  >
-                    <option value="" disabled>Select Reason</option>
-                    <option value="Posted Out">Posted Out</option>
-                    <option value="Retired">Retired</option>
-                    <option value="Dismissed">Dismissed</option>
-                    <option value="Custom">Custom...</option>
-                  </select>
-                  
-                  {(leaveReason === 'Custom' || (leaveReason && !['Posted Out', 'Retired', 'Dismissed'].includes(leaveReason) && leaveReason !== 'Custom')) && (
-                    <input
-                      type="text"
-                      placeholder=""
-                      value={customLeaveReason}
-                      onChange={(e) => {
-                        setCustomLeaveReason(e.target.value);
-                        if (validationError) setValidationError('');
-                      }}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
-                    />
-                  )}
-                </div>
-              </div>
-            )}
           </div>
 
           
@@ -983,6 +776,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
         </form>
       </div>
 
+      <CalendarPickerModal isOpen={calTarget !== null} onClose={() => setCalTarget(null)} value={calTarget === 'left' ? dateLeft : dateJoined} onChange={(d: string) => { if (calTarget === 'left') setDateLeft(d); else setDateJoined(d); setCalTarget(null); }} />
       {/* Remove Confirmation Popup Modal */}
       {showRemoveConfirm && airmanToEdit && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4 animate-fadeIn">
