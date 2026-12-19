@@ -1153,6 +1153,10 @@ export default function App() {
             userFlight={userSession?.flightName}
             onRefresh={fetchAirmen}
             onSyncGoogleSheet={handleSyncGoogleSheet}
+            onAddAirman={() => {
+              setAirmanToEdit(null);
+              setIsAddEditOpen(true);
+            }}
             onEditAirman={(a) => {
               if (a) {
                 setAirmanToEdit(a);
@@ -1160,7 +1164,7 @@ export default function App() {
               }
             }}
             onDeleteAirman={handleDeleteAirman}
-            onViewProfile={(a, config) => setSelectedAirmanProfile({ airman: a, allowEditDelete: false, ...config })}
+            onViewProfile={(a, config) => setSelectedAirmanProfile({ airman: a, allowEditDelete: true, ...config })}
           />
         );
       case "duty-roster":

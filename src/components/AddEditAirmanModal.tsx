@@ -203,7 +203,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
     return ['MWO', 'SWO', 'WO', 'Sgt'].includes(r);
   };
 
-  const ranksList: Rank[] = ['MWO', 'SWO', 'WO', 'Sgt', 'Cpl', 'LAC', 'AC-1', 'AC-2'];
+  const ranksList: Rank[] = ['Flt Lt', 'MWO', 'SWO', 'WO', 'Sgt', 'Cpl', 'LAC', 'AC-1', 'AC', 'SNK', 'TM', 'Civ'] as Rank[]; // CAFE-UAV rank list order (Flt Lt, WO, ... AC-1, SNK, Civ) + existing AC/TM
 
   const computeFinalAddress = (): string => {
     if (livingType === 'L_IN') {

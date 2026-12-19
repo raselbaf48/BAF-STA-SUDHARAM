@@ -170,10 +170,10 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
   const showBdNoCol = columnCheckSource.length === 0 || columnCheckSource.some((a) => !isBlankCell(a.bdNo));
   const showRankCol = columnCheckSource.length === 0 || columnCheckSource.some((a) => !isBlankCell(a.rank));
   const showTradeCol = columnCheckSource.some((a) => !isBlankCell(a.trade));
-  const showFlightCol = officeHasFlights && columnCheckSource.some((a) => !isBlankCell(getResolvedFlight(a)));
+  const showFlightCol = false; // Flight/Wing column removed (user direction)
   const showBloodGroupCol = variant === 'biodata' && columnCheckSource.some((a) => !isBlankCell(getResolvedBloodGroup(a)));
   const showGmailCol = variant === 'biodata' && columnCheckSource.some((a) => !isBlankCell(getResolvedEmail(a)));
-  const showPresentAddressCol = columnCheckSource.some((a) => !isBlankCell(a.addressBlock));
+  const showPresentAddressCol = false; // Wing column removed (user direction)
   const showPermanentAddressCol = variant === 'biodata' && columnCheckSource.some((a) => !isBlankCell(a.permanentAddress));
   const showContactCol = columnCheckSource.some((a) => !isBlankCell(a.mobileNo));
   const showPostingDateCol =
@@ -205,7 +205,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
           <button
             type="button"
             onClick={() => setIsPrintModalOpen(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white dark:border-transparent rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
             title="Print Preview / Export"
           >
             <Printer className="w-4 h-4" />
@@ -227,10 +227,10 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
               <button
                 type="button"
                 onClick={() => setIsBiodataImportHistoryOpen(true)}
-                className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer border border-emerald-500/30"
+                className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-emerald-500/30 rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
                 title="View Biodata Excel Import History & Remove Mistaken Imports"
               >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Import History</span>
                 {biodataImportHistoryCount > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
@@ -243,29 +243,29 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
 
           <button
             onClick={() => setIsHistoryModalOpen(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-xl font-bold text-xs shadow-xs transition-colors"
+            className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-transparent rounded-xl font-bold text-xs shadow-xs transition-colors"
             title="View Activity History"
           >
-            <History className="w-4 h-4 text-emerald-400" />
+            <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>History</span>
           </button>
 
-          {variant === 'biodata' && onAddAirman && (role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER') && (
+          {onAddAirman && (role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner') && (
             <button
               onClick={onAddAirman}
               className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
-              <span>Add Airman</span>
+              <span>Add Member</span>
             </button>
           )}
         </div>
       </div>
 
       {syncStatus && (
-        <div className="bg-emerald-950/80 border border-emerald-800 text-emerald-300 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between shadow-xs animate-fadeIn">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950/80 dark:border-emerald-800 dark:text-emerald-300 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between shadow-xs animate-fadeIn">
           <span className="font-semibold">{syncStatus}</span>
-          <span className="font-mono text-[10px] text-emerald-400 opacity-80">{getActiveOfficeIdentity().officeName} Sheet Connected</span>
+          <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 opacity-80">{getActiveOfficeIdentity().officeName} Sheet Connected</span>
         </div>
       )}
 
@@ -275,7 +275,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
           <input
             type="text"
-            placeholder={officeHasFlights ? "Search Name, BD No, Trade, Flight..." : "Search Name, BD No, Trade..."}
+            placeholder="Search Name, BD No, Trade..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 font-medium"
@@ -372,6 +372,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                 {showContactCol && <th className="py-3 px-4">Contact</th>}
                 {showPostingDateCol && <th className="py-3 px-4 text-center">Dt of Posting</th>}
                 {variant === 'biodata' && <th className="py-3 px-4 text-center">Status</th>}
+                <th className="py-3 px-4 text-center">Appointment</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -652,6 +653,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                     </span>
                   </td>
                   )}
+                  <td className="py-3 px-4 text-center font-bold text-slate-700 dark:text-slate-200">{airman.remarks || '-'}</td>
                 </tr>
               ))}
             </tbody>
