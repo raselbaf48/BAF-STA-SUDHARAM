@@ -1112,7 +1112,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
               }}
               className={`truncate group flex items-center justify-between ${
                 true
-                  ? 'cursor-pointer hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 px-1 rounded transition-colors'
+                  ? 'cursor-pointer hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50/80 dark:hover:bg-blue-950/40 px-1 rounded transition-colors'
                   : ''
               }`}
               title={true ? 'Click to edit, change or remove disposal' : undefined}
@@ -1126,7 +1126,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                 ) : null}
               </span>
               {true && (
-                <span className="opacity-0 group-hover:opacity-100 text-[10px] text-emerald-600 font-bold ml-1 shrink-0 print:hidden">
+                <span className="opacity-0 group-hover:opacity-100 text-[10px] text-blue-600 font-bold ml-1 shrink-0 print:hidden">
                   ✏️
                 </span>
               )}
@@ -1171,7 +1171,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
       {/* Top Controls Banner (Hidden during print) */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4 print:hidden">
         <div>
-          <div className="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
+          <div className="flex items-center space-x-2 text-blue-700 dark:text-blue-400 text-xs font-black uppercase tracking-wider">
             <Shield className="w-4 h-4" />
             <span>{activeOfficeName} • Daily Night Count State</span>
           </div>
@@ -1273,13 +1273,13 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
       <div className="flex space-x-2 mb-4 no-print">
         <button
           onClick={() => setActiveTab('155 UASU BAF')}
-          className={`px-4 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === '155 UASU BAF' ? 'bg-emerald-600 text-white shadow-md' : 'bg-slate-200 dark:bg-slate-800 print:bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'}`}
+          className={`px-4 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === '155 UASU BAF' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-200 dark:bg-slate-800 print:bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'}`}
         >
           {activeOfficeName}
         </button>
         <button
           onClick={() => setActiveTab('Flying Wing')}
-          className={`px-4 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'Flying Wing' ? 'bg-emerald-600 text-white shadow-md' : 'bg-slate-200 dark:bg-slate-800 print:bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'}`}
+          className={`px-4 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'Flying Wing' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-200 dark:bg-slate-800 print:bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'}`}
         >
           Flying Wing
         </button>
@@ -1314,7 +1314,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
         <PrintConfidentialShell showOnScreen>
         {loading && (isMultiDay ? Object.keys(multiDayStates).length === 0 : !singleParadeData) ? (
           <div className="py-20 text-center text-slate-400">
-            <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-emerald-500" />
+            <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-500" />
             <p className="text-sm font-bold">Loading Official Parade State...</p>
           </div>
         ) : isMultiDay ? (
@@ -1625,7 +1625,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                       {/* Left side: 1 to 15 */}
                       <ol className="space-y-0.5 font-normal leading-tight">
                         {onPtList.slice(0, 15).map((item, idx) => (
-                      <li key={`${item.airman.id || item.airman.bdNo || "pt"}-${idx}`} className="whitespace-nowrap cursor-pointer hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 px-1 rounded transition-colors" onClick={() => openEditDisposal(item.airman, 'ON_PARADE', 'On Parade')} title="Click to edit, change or remove disposal">
+                      <li key={`${item.airman.id || item.airman.bdNo || "pt"}-${idx}`} className="whitespace-nowrap cursor-pointer hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50/80 dark:hover:bg-blue-950/40 px-1 rounded transition-colors" onClick={() => openEditDisposal(item.airman, 'ON_PARADE', 'On Parade')} title="Click to edit, change or remove disposal">
                             {idx + 1}. {formatAirmanName(item.airman.rank)} {formatAirmanName(item.airman.name)}
                             {item.note && <span className="text-slate-800 dark:text-slate-200 font-medium ml-1">- {item.note}</span>}
                           </li>
@@ -1636,7 +1636,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                       {onPtList.length > 15 && (
                         <ol className="space-y-0.5 font-normal leading-tight">
                           {onPtList.slice(15, 30).map((item, idx) => (
-                      <li key={`${item.airman.id || item.airman.bdNo || "pt"}-${16 + idx}`} className="whitespace-nowrap cursor-pointer hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 px-1 rounded transition-colors" onClick={() => openEditDisposal(item.airman, 'ON_PARADE', 'On Parade')} title="Click to edit, change or remove disposal">
+                      <li key={`${item.airman.id || item.airman.bdNo || "pt"}-${16 + idx}`} className="whitespace-nowrap cursor-pointer hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50/80 dark:hover:bg-blue-950/40 px-1 rounded transition-colors" onClick={() => openEditDisposal(item.airman, 'ON_PARADE', 'On Parade')} title="Click to edit, change or remove disposal">
                               {16 + idx}. {formatAirmanName(item.airman.rank)} {formatAirmanName(item.airman.name)}
                               {item.note && <span className="text-slate-800 dark:text-slate-200 font-medium ml-1">- {item.note}</span>}
                             </li>
@@ -1648,7 +1648,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                       {onPtList.length > 30 && (
                         <ol className="space-y-0.5 font-normal leading-tight">
                           {onPtList.slice(30).map((item, idx) => (
-                      <li key={`${item.airman.id || item.airman.bdNo || "pt"}-${31 + idx}`} className="whitespace-nowrap cursor-pointer hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50/80 dark:hover:bg-emerald-950/40 px-1 rounded transition-colors" onClick={() => openEditDisposal(item.airman, 'ON_PARADE', 'On Parade')} title="Click to edit, change or remove disposal">
+                      <li key={`${item.airman.id || item.airman.bdNo || "pt"}-${31 + idx}`} className="whitespace-nowrap cursor-pointer hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50/80 dark:hover:bg-blue-950/40 px-1 rounded transition-colors" onClick={() => openEditDisposal(item.airman, 'ON_PARADE', 'On Parade')} title="Click to edit, change or remove disposal">
                               {31 + idx}. {formatAirmanName(item.airman.rank)} {formatAirmanName(item.airman.name)}
                               {item.note && <span className="text-slate-800 dark:text-slate-200 font-medium ml-1">- {item.note}</span>}
                             </li>
@@ -1875,7 +1875,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3 shrink-0">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+                <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
                   <UserPlus className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <div>
@@ -1898,7 +1898,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
 
             {/* Success Message */}
             {disposalSuccessMsg && (
-              <div className="p-2.5 bg-emerald-100 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-200 rounded-xl border border-emerald-300 dark:border-emerald-800 text-xs font-bold animate-fadeIn shrink-0">
+              <div className="p-2.5 bg-blue-100 dark:bg-blue-950/90 text-blue-900 dark:text-blue-200 rounded-xl border border-blue-300 dark:border-blue-800 text-xs font-bold animate-fadeIn shrink-0">
                 {disposalSuccessMsg}
               </div>
             )}
@@ -1915,7 +1915,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                     setDisposalFromDate(e.target.value);
                     setDisposalToDate(e.target.value);
                   }}
-                  className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white print:text-black outline-none focus:border-emerald-500 shadow-xs"
+                  className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white print:text-black outline-none focus:border-blue-500 shadow-xs"
                   required
                 />
               </div>
@@ -2119,7 +2119,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                       Living In (Cpl &amp; Below): <strong className="text-slate-900 dark:text-white font-bold">{flightAirmen.length}</strong> personnel in {disposalFlight === 'All' ? 'All Flights' : `${disposalFlight} Flight`}
                     </span>
                     <div className="flex items-center space-x-3 text-[11px] font-semibold">
-                      <span className="text-emerald-700 dark:text-emerald-400">
+                      <span className="text-blue-700 dark:text-blue-400">
                         On Parade: <strong>{onParadeCount}</strong>
                       </span>
                       <span className="text-slate-300 dark:text-slate-600">|</span>
@@ -2177,7 +2177,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                                     onClick={() => openEditDisposal(a, statusInfo.dutyCode, statusInfo.dutyName, statusInfo.notes)}
                                     className={`inline-flex items-center justify-between gap-1.5 px-2.5 py-1 text-xs font-bold rounded-lg border transition-all cursor-pointer shadow-2xs hover:scale-[1.02] ${
                                       isOnParade
-                                        ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                                        ? 'bg-blue-50 hover:bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 dark:text-blue-300 border-blue-300 dark:border-blue-700'
                                         : 'bg-amber-50 hover:bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:hover:bg-amber-900/70 dark:text-amber-200 border-amber-300 dark:border-amber-700'
                                     }`}
                                     title="Click to view all disposals and edit/change"
@@ -2237,9 +2237,9 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
 
             <div className="flex-1 overflow-y-auto space-y-4 text-xs pr-1">
               {/* Current Status Info & Quick Clear Button */}
-              <div className="bg-emerald-50 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="bg-blue-50 dark:bg-blue-950/20 p-3 rounded-xl border border-blue-200 dark:border-blue-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold block">Current Assignment:</span>
+                  <span className="text-[11px] text-blue-700 dark:text-blue-400 font-semibold block">Current Assignment:</span>
                   <span className="font-bold text-slate-900 dark:text-white print:text-black text-xs">
                     {editDisposalModal.currentDutyName || editDisposalModal.currentDutyCode}
                     {editDisposalModal.notes && <span className="text-slate-500 ml-1">({editDisposalModal.notes})</span>}
@@ -2249,7 +2249,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                   type="button"
                   onClick={() => handleSaveEditDisposal('ON_PARADE')}
                   disabled={editDisposalLoading}
-                  className="px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/60 dark:hover:bg-emerald-800 rounded-lg border border-emerald-300 dark:border-emerald-700 transition-colors cursor-pointer flex items-center justify-center space-x-1"
+                  className="px-3 py-1.5 text-xs font-bold text-blue-800 dark:text-blue-200 bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/60 dark:hover:bg-blue-800 rounded-lg border border-blue-300 dark:border-blue-700 transition-colors cursor-pointer flex items-center justify-center space-x-1"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Clear Disposal (Set On Parade)</span>
@@ -2265,7 +2265,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                   <DateNavigator
                     value={editDisposalFromDate}
                     onChange={(e) => setEditDisposalFromDate(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white print:text-black outline-none focus:border-emerald-500 shadow-xs"
+                    className="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white print:text-black outline-none focus:border-blue-500 shadow-xs"
                   />
                 </div>
                 <div>
@@ -2276,7 +2276,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                     value={editDisposalToDate}
                     min={editDisposalFromDate}
                     onChange={(e) => setEditDisposalToDate(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white print:text-black outline-none focus:border-emerald-500 shadow-xs"
+                    className="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white print:text-black outline-none focus:border-blue-500 shadow-xs"
                   />
                 </div>
               </div>
@@ -2299,7 +2299,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                     value={editDisposalFilterText}
                     onChange={(e) => setEditDisposalFilterText(e.target.value)}
                     placeholder="Search disposal (e.g. Leave, CMH, SY, BTF)..."
-                    className="w-full pl-8 pr-7 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-emerald-500 shadow-2xs"
+                    className="w-full pl-8 pr-7 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-blue-500 shadow-2xs"
                   />
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   {editDisposalFilterText && (
@@ -2394,13 +2394,13 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                               }}
                               className={`w-full py-2.5 px-3.5 text-xs font-bold rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
                                 isSel
-                                  ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-100 shadow-xs ring-1 ring-emerald-500/30'
+                                  ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-900 dark:text-blue-100 shadow-xs ring-1 ring-blue-500/30'
                                   : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600'
                               }`}
                             >
                               <div className="flex items-center space-x-2.5 min-w-0">
                                 <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                                  item.color === 'emerald' ? 'bg-emerald-500' :
+                                  item.color === 'emerald' ? 'bg-blue-500' :
                                   item.color === 'blue' ? 'bg-blue-500' :
                                   item.color === 'rose' ? 'bg-rose-500' :
                                   item.color === 'purple' ? 'bg-purple-500' :
@@ -2412,7 +2412,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                                 <span className="truncate">{item.label}</span>
                               </div>
                               {isSel ? (
-                                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center space-x-1 shrink-0 ml-2">
+                                <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 flex items-center space-x-1 shrink-0 ml-2">
                                   <Check className="w-3.5 h-3.5" />
                                   <span>Active</span>
                                 </span>
@@ -2472,7 +2472,7 @@ export const NightCountStateView: React.FC<NightCountStateViewProps> = ({
                 type="button"
                 onClick={() => handleSaveEditDisposal()}
                 disabled={editDisposalLoading || !editDisposalCategory || (editDisposalCategory === 'OTHERS' && !editDisposalCustomTitle.trim())}
-                className="px-5 py-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-emerald-900/20 cursor-pointer"
+                className="px-5 py-2 text-xs font-black text-white bg-blue-600 hover:bg-blue-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-blue-900/20 cursor-pointer"
               >
                 {editDisposalLoading ? 'Applying...' : 'Apply Changes'}
               </button>

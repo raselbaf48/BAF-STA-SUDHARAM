@@ -555,7 +555,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
           </button>
 
           <div className="flex items-center space-x-2 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -583,7 +583,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
           {/* Active Export Filters (Editable right here on mobile) */}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
             <div className="flex items-center space-x-2 text-xs font-bold text-slate-300">
-              <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Filter className="w-3.5 h-3.5 text-blue-400 shrink-0" />
               <span>Export Scope Filters</span>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -594,7 +594,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                 <select
                   value={selectedFlight}
                   onChange={(e) => setSelectedFlight(e.target.value)}
-                  className="w-full bg-slate-950 text-xs font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
+                  className="w-full bg-slate-950 text-xs font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-blue-500 cursor-pointer"
                 >
                   <option value="All">{officeHasFlights ? 'All Flights' : 'All Trades'}</option>
                   {officeHasFlights ? (
@@ -618,7 +618,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                 <select
                   value={selectedRank}
                   onChange={(e) => setSelectedRank(e.target.value)}
-                  className="w-full bg-slate-950 text-xs font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
+                  className="w-full bg-slate-950 text-xs font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-blue-500 cursor-pointer"
                 >
                   <option value="All">All Ranks</option>
                   {availableRanks.map((rk) => (
@@ -635,7 +635,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
                   <Calendar className="w-4 h-4" />
                 </div>
                 <div>
@@ -643,7 +643,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                   <p className="text-xs text-slate-400">Single sheet • {monthName}</p>
                 </div>
               </div>
-              <span className="text-[11px] font-black px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              <span className="text-[11px] font-black px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-500/30 shrink-0">
                 1 Sheet
               </span>
             </div>
@@ -651,7 +651,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
               type="button"
               onClick={handleExportCurrentMonthExcel}
               disabled={isExportingExcel}
-              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md disabled:opacity-50"
+              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md disabled:opacity-50"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Export {monthName}</span>
@@ -716,7 +716,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                   <select
                     value={rangeFromMonth}
                     onChange={(e) => setRangeFromMonth(Number(e.target.value))}
-                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
+                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-blue-500 cursor-pointer"
                   >
                     {MONTH_LABELS.map((mName, idx) => (
                       <option key={mName} value={idx + 1}>{mName}</option>
@@ -725,7 +725,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                   <select
                     value={rangeFromYear}
                     onChange={(e) => setRangeFromYear(Number(e.target.value))}
-                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
+                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-blue-500 cursor-pointer"
                   >
                     {yearOptions.map((y) => (
                       <option key={y} value={y}>{y}</option>
@@ -740,7 +740,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                   <select
                     value={rangeToMonth}
                     onChange={(e) => setRangeToMonth(Number(e.target.value))}
-                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
+                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-blue-500 cursor-pointer"
                   >
                     {MONTH_LABELS.map((mName, idx) => (
                       <option key={mName} value={idx + 1}>{mName}</option>
@@ -749,7 +749,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                   <select
                     value={rangeToYear}
                     onChange={(e) => setRangeToYear(Number(e.target.value))}
-                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
+                    className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-blue-500 cursor-pointer"
                   >
                     {yearOptions.map((y) => (
                       <option key={y} value={y}>{y}</option>
@@ -764,7 +764,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                 "From Month" must be earlier than or equal to "To Month".
               </div>
             ) : (
-              <div className="text-xs font-semibold text-emerald-300 bg-emerald-950/40 border border-emerald-800/50 rounded-xl px-3 py-2 flex items-center justify-between">
+              <div className="text-xs font-semibold text-blue-300 bg-blue-950/40 border border-blue-800/50 rounded-xl px-3 py-2 flex items-center justify-between">
                 <span>
                   {SHORT_MONTH_LABELS[computedRangeMonths[0].month - 1]} {computedRangeMonths[0].year}
                   {computedRangeMonths.length > 1
@@ -781,7 +781,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
               type="button"
               onClick={handleExportMonthRangeExcel}
               disabled={isExportingExcel || computedRangeMonths.length === 0}
-              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isExportingExcel ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
               <span>
@@ -800,7 +800,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
       {/* Top action toolbar (hidden on print) */}
       <div className="w-full max-w-[1350px] bg-slate-900 border border-slate-700/80 rounded-2xl px-3 sm:px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 text-white shadow-2xl shrink-0 print:hidden">
         <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold shrink-0">
             <Printer className="w-5 h-5" />
           </div>
           <div>
@@ -816,7 +816,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
         {/* Filter Controls: Month Navigator with Left/Right Arrows (Pic 2 style) + Flight & Rank */}
         <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-800/80 p-2 px-3 rounded-xl border border-slate-700">
           <div className="flex items-center space-x-1.5 text-xs text-slate-300">
-            <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <Filter className="w-3.5 h-3.5 text-blue-400 shrink-0" />
             <span className="font-semibold hidden lg:inline">Filters:</span>
           </div>
 
@@ -849,7 +849,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
             <select
               value={selectedFlight}
               onChange={(e) => setSelectedFlight(e.target.value)}
-              className="bg-slate-900 text-xs font-bold text-white border border-slate-600 rounded-lg px-2 py-1 outline-hidden focus:border-emerald-500 cursor-pointer"
+              className="bg-slate-900 text-xs font-bold text-white border border-slate-600 rounded-lg px-2 py-1 outline-hidden focus:border-blue-500 cursor-pointer"
             >
               <option value="All">{officeHasFlights ? 'All Flights' : 'All Trades'}</option>
               {officeHasFlights ? (
@@ -875,7 +875,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
             <select
               value={selectedRank}
               onChange={(e) => setSelectedRank(e.target.value)}
-              className="bg-slate-900 text-xs font-bold text-white border border-slate-600 rounded-lg px-2 py-1 outline-hidden focus:border-emerald-500 cursor-pointer"
+              className="bg-slate-900 text-xs font-bold text-white border border-slate-600 rounded-lg px-2 py-1 outline-hidden focus:border-blue-500 cursor-pointer"
             >
               <option value="All">All Ranks</option>
               {availableRanks.map((rk) => (
@@ -893,10 +893,10 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
             type="button"
             onClick={() => setShowExcelMenu(true)}
             disabled={isExportingExcel}
-            className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-500/50 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md disabled:opacity-60"
+            className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3.5 py-2 bg-blue-700 hover:bg-blue-600 text-white border border-blue-500/50 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md disabled:opacity-60"
             title="Open Excel Export Options (.xlsx)"
           >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-200" />
+            <FileSpreadsheet className="w-4 h-4 text-blue-200" />
             <span>Export Excel</span>
           </button>
 

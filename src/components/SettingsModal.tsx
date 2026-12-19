@@ -120,7 +120,7 @@ const Countdown = ({ endTime }: { endTime: string }) => {
   return () => clearInterval(interval);
   }, [endTime]);
 
-  return <span className="ml-2 font-mono bg-emerald-200 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded text-[10px] text-emerald-800 dark:text-emerald-300">Remaining: {timeLeft || '...'}</span>;
+  return <span className="ml-2 font-mono bg-blue-200 dark:bg-blue-900/60 px-1.5 py-0.5 rounded text-[10px] text-blue-800 dark:text-blue-300">Remaining: {timeLeft || '...'}</span>;
 };
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -774,7 +774,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       label: 'Office Profile',
       description: 'Unit name, crest logo, slogan & base details',
       icon: <Building2 className="w-5 h-5" />,
-      color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-950/80 dark:text-emerald-400',
+      color: 'text-blue-600 bg-blue-100 dark:bg-blue-950/80 dark:text-blue-400',
     },
     {
       id: 'appTheme',
@@ -836,7 +836,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex-1 w-full h-full flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-900">
             <div className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 border-b border-slate-200 dark:border-slate-700/60 bg-white dark:bg-[#1e293b] shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                   <Settings className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -870,20 +870,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         setActiveSection(sec.id);
                       }
                     }}
-                    className="group w-full flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#1e293b] hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/70 hover:border-emerald-400/70 dark:hover:border-emerald-500/50 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer text-left active:scale-[0.99] touch-manipulation"
+                    className="group w-full flex items-center gap-4 p-4 rounded-2xl bg-white dark:bg-[#1e293b] hover:bg-slate-50 dark:hover:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/70 hover:border-blue-400/70 dark:hover:border-blue-500/50 shadow-sm hover:shadow-md transition-all duration-150 cursor-pointer text-left active:scale-[0.99] touch-manipulation"
                   >
                     <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${sec.color}`}>
                       {sec.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <div className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                         {sec.label}
                       </div>
                       <div className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
                         {sec.description}
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0" />
                   </button>
                 ))}
               </div>
@@ -991,7 +991,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 }}
                                 className={`flex flex-col items-start gap-3 p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                                   isSelected
-                                    ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-md shadow-emerald-500/10'
+                                    ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 shadow-md shadow-blue-500/10'
                                     : 'border-slate-200 dark:border-slate-700/70 bg-white dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-600'
                                 }`}
                               >
@@ -999,14 +999,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   <div
                                     className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                                       isSelected
-                                        ? 'bg-emerald-600 text-white shadow-sm'
+                                        ? 'bg-blue-600 text-white shadow-sm'
                                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                                     }`}
                                   >
                                     <Icon className="w-5 h-5" />
                                   </div>
                                   {isSelected && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                                       <Check className="w-3 h-3" /> Active
                                     </span>
                                   )}
@@ -1031,9 +1031,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {displayedSection === 'officeProfile' && (
                     <form onSubmit={handleSaveOfficeProfile} className="space-y-6 animate-fadeIn">
                       {/* Live Identity Preview Card */}
-                      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 border border-slate-700/80 rounded-2xl p-6 text-white shadow-xl">
+                      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 border border-slate-700/80 rounded-2xl p-6 text-white shadow-xl">
                         <div className="flex flex-col sm:flex-row items-center gap-5">
-                          <div className="w-20 h-20 rounded-2xl bg-slate-800/90 border border-emerald-500/40 p-2 flex items-center justify-center shrink-0 shadow-lg">
+                          <div className="w-20 h-20 rounded-2xl bg-slate-800/90 border border-blue-500/40 p-2 flex items-center justify-center shrink-0 shadow-lg">
                             <img
                               src={profileLogo || '/baf-logo.png'}
                               alt="Office Crest"
@@ -1044,7 +1044,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             />
                           </div>
                           <div className="text-center sm:text-left flex-1 min-w-0">
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-black uppercase tracking-widest mb-1.5">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[10px] font-black uppercase tracking-widest mb-1.5">
                               <Building2 className="w-3 h-3" />
                               <span>{profileBase || 'BAF BASE ZHR'}</span>
                             </div>
@@ -1052,7 +1052,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               {profileUnitName || 'BAF STA SUDHARAM'}
                             </h4>
                             {profileSlogan.trim() ? (
-                              <p className="text-xs font-semibold text-emerald-400 tracking-wider uppercase mt-0.5">
+                              <p className="text-xs font-semibold text-blue-400 tracking-wider uppercase mt-0.5">
                                 {profileSlogan}
                               </p>
                             ) : null}
@@ -1061,8 +1061,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       </div>
 
                       {profileSavedMsg && (
-                        <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-2.5">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-200 text-xs font-bold flex items-center gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                           <span>{profileSavedMsg}</span>
                         </div>
                       )}
@@ -1081,7 +1081,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               placeholder="e.g. BAF STA SUDHARAM"
                               disabled={!isAdminRole}
                               required
-                              className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 disabled:opacity-60"
+                              className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 disabled:opacity-60"
                             />
                             <p className="text-[11px] text-slate-500 dark:text-slate-400">
                               Updates unit name across Sidebar, Login, Parade State, Night Count, Roster & Print/DOCX exports.
@@ -1100,7 +1100,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               placeholder="e.g. BAF BASE ZHR"
                               disabled={!isAdminRole}
                               required
-                              className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 disabled:opacity-60"
+                              className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 disabled:opacity-60"
                             />
                             <div className="flex flex-wrap gap-1 pt-0.5">
                               {['BAF BASE ZHR', 'BAF BASE BSR', 'BAF BASE AKR', 'BAF BASE MTR', 'BAF BASE PKP', 'BAF BASE CXB', 'AIR HQ'].map((b) => (
@@ -1111,8 +1111,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   onClick={() => setProfileBase(b)}
                                   className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors cursor-pointer disabled:opacity-50 ${
                                     profileBase.trim().toUpperCase() === b
-                                      ? 'bg-emerald-600 text-white border-emerald-500'
-                                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'
+                                      ? 'bg-blue-600 text-white border-blue-500'
+                                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500/50'
                                   }`}
                                 >
                                   {b}
@@ -1133,7 +1133,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             onChange={(e) => setProfileSlogan(e.target.value)}
                             placeholder="e.g. Intel • Surveillance • Strike"
                             disabled={!isAdminRole}
-                            className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 disabled:opacity-60"
+                            className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 disabled:opacity-60"
                           />
                           <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             Displayed under the unit name in the Sidebar, Navbar, and Login/Register portals.
@@ -1158,7 +1158,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               }}
                               placeholder="Upload image or paste Logo URL"
                               disabled={!isAdminRole}
-                              className="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 disabled:opacity-60"
+                              className="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 disabled:opacity-60"
                             />
                             <input
                               ref={profileLogoFileRef}
@@ -1172,7 +1172,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 type="button"
                                 disabled={!isAdminRole}
                                 onClick={() => profileLogoFileRef.current?.click()}
-                                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                                className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                               >
                                 <Upload className="w-4 h-4" />
                                 <span>Upload Logo</span>
@@ -1201,7 +1201,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <div className="pt-2 flex justify-end">
                             <button
                               type="submit"
-                              className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-600/20 cursor-pointer transition-all active:scale-95"
+                              className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-blue-600/20 cursor-pointer transition-all active:scale-95"
                             >
                               <Save className="w-4 h-4" />
                               <span>Save Office Profile</span>
@@ -1223,13 +1223,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="flex items-center space-x-3.5">
-                            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
                               <Download className="w-6 h-6" />
                             </div>
                             <div>
                               <h4 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                                 <span>ইন-অ্যাপ সফটওয়্যার আপডেট</span>
-                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
                                   Native APK Release
                                 </span>
                               </h4>
@@ -1243,7 +1243,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             type="button"
                             disabled={isCheckingUpdate}
                             onClick={loadAppUpdateInfo}
-                            className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-900/30 transition-all cursor-pointer self-start sm:self-auto disabled:opacity-50"
+                            className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-900/30 transition-all cursor-pointer self-start sm:self-auto disabled:opacity-50"
                           >
                             <RefreshCw className={`w-4 h-4 ${isCheckingUpdate ? 'animate-spin' : ''}`} />
                             <span>{isCheckingUpdate ? 'চেক হচ্ছে...' : 'আপডেট চেক করুন'}</span>
@@ -1262,7 +1262,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <div className="text-left sm:text-right">
                             <span className="text-[10px] uppercase font-bold text-slate-400 block">লেটেস্ট রিলিজ:</span>
                             {latestRemoteVersion ? (
-                              <span className="font-mono font-bold text-emerald-500 dark:text-emerald-400 text-sm">
+                              <span className="font-mono font-bold text-blue-500 dark:text-blue-400 text-sm">
                                 v{latestRemoteVersion.version_name} (code: {latestRemoteVersion.version_code})
                               </span>
                             ) : (
@@ -1273,7 +1273,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                         {updateStatusMessage && (
                           <div className="mt-3 text-xs font-medium text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                            <Info className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                            <Info className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                             <span>{updateStatusMessage}</span>
                           </div>
                         )}
@@ -1284,7 +1284,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4">
                           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
                             <div className="flex items-center space-x-2">
-                              <ShieldCheck className="w-5 h-5 text-emerald-500" />
+                              <ShieldCheck className="w-5 h-5 text-blue-500" />
                               <h5 className="font-bold text-sm text-slate-900 dark:text-white">
                                 সফটওয়্যার রিলিজ রেকর্ড
                               </h5>
@@ -1329,7 +1329,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <button
                               type="button"
                               onClick={() => downloadAppUpdate(latestRemoteVersion.apk_url)}
-                              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer shrink-0"
+                              className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-600 hover:from-blue-500 hover:to-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer shrink-0"
                             >
                               <Download className="w-3.5 h-3.5" />
                               <span>Capacitor Browser দিয়ে ওপেন</span>
@@ -1343,7 +1343,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4">
                           <div className="border-b border-slate-200 dark:border-slate-700 pb-3">
                             <h5 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                              <Upload className="w-4 h-4 text-emerald-500" />
+                              <Upload className="w-4 h-4 text-blue-500" />
                               <span>নতুন ভার্সন প্রকাশ করুন (Publish to app_versions)</span>
                             </h5>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1354,7 +1354,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           {publishMessage && (
                             <div className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
                               publishMessage.type === 'success'
-                                ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                                ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800'
                                 : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
                             }`}>
                               {publishMessage.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
@@ -1375,7 +1375,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   value={publishDraft.version_code}
                                   onChange={(e) => setPublishDraft({ ...publishDraft, version_code: e.target.value })}
                                   placeholder="e.g. 2"
-                                  className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono font-bold outline-none focus:ring-2 focus:ring-emerald-500"
+                                  className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono font-bold outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                               </div>
 
@@ -1389,7 +1389,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   value={publishDraft.version_name}
                                   onChange={(e) => setPublishDraft({ ...publishDraft, version_name: e.target.value })}
                                   placeholder="e.g. 1.0.1"
-                                  className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono font-bold outline-none focus:ring-2 focus:ring-emerald-500"
+                                  className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono font-bold outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                               </div>
                             </div>
@@ -1404,7 +1404,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 value={publishDraft.apk_url}
                                 onChange={(e) => setPublishDraft({ ...publishDraft, apk_url: e.target.value })}
                                 placeholder="https://example.com/app-release.apk"
-                                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono outline-none focus:ring-2 focus:ring-emerald-500"
+                                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white font-mono outline-none focus:ring-2 focus:ring-blue-500"
                               />
                             </div>
 
@@ -1417,14 +1417,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 value={publishDraft.release_notes}
                                 onChange={(e) => setPublishDraft({ ...publishDraft, release_notes: e.target.value })}
                                 placeholder="• নতুন ডিউটি রোটেশন ফিচার যুক্ত করা হয়েছে&#10;• নিরাপত্তা ত্রুটি সমাধান করা হয়েছে"
-                                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                                className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                               />
                             </div>
 
                             <button
                               type="submit"
                               disabled={isPublishingVersion}
-                              className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
                             >
                               <Upload className="w-4 h-4" />
                               <span>{isPublishingVersion ? 'পাবলিশ হচ্ছে...' : 'রিলিজ হিসেবে প্রকাশ করুন'}</span>
@@ -1446,7 +1446,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">Notice is Currently Live</span>
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">
                                 Active
                               </span>
                               {appConfig.notice.isScheduled && appConfig.notice.endTime && (
@@ -1483,17 +1483,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       
                       <div className="space-y-1.5">
                         <label className="text-xs font-bold text-slate-500">Notice Heading</label>
-                        <input type="text" value={noticeDraft.heading} onChange={(e) => setNoticeDraft({...noticeDraft, heading: e.target.value})} placeholder="e.g. Scheduled Maintenance" className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white" />
+                        <input type="text" value={noticeDraft.heading} onChange={(e) => setNoticeDraft({...noticeDraft, heading: e.target.value})} placeholder="e.g. Scheduled Maintenance" className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white" />
                       </div>
                       
                       <div className="space-y-1.5">
                         <label className="text-xs font-bold text-slate-500">Notice Message <span className="text-rose-500">*</span></label>
-                        <textarea value={noticeDraft.message} onChange={(e) => setNoticeDraft({...noticeDraft, message: e.target.value})} placeholder="Enter the detailed notice message here..." rows={4} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white resize-none" />
+                        <textarea value={noticeDraft.message} onChange={(e) => setNoticeDraft({...noticeDraft, message: e.target.value})} placeholder="Enter the detailed notice message here..." rows={4} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white resize-none" />
                       </div>
 
                       <div className="pt-2">
                         <label className="flex items-center gap-3 cursor-pointer">
-                          <input type="checkbox" checked={noticeDraft.isScheduled} onChange={(e) => setNoticeDraft({...noticeDraft, isScheduled: e.target.checked})} className="w-5 h-5 text-emerald-600 rounded-md border-slate-300 focus:ring-emerald-500 dark:border-slate-600 dark:bg-slate-900" />
+                          <input type="checkbox" checked={noticeDraft.isScheduled} onChange={(e) => setNoticeDraft({...noticeDraft, isScheduled: e.target.checked})} className="w-5 h-5 text-blue-600 rounded-md border-slate-300 focus:ring-blue-500 dark:border-slate-600 dark:bg-slate-900" />
                           <span className="text-sm font-bold text-slate-700 dark:text-slate-300">Schedule this notice (auto-expire)</span>
                         </label>
                       </div>
@@ -1502,17 +1502,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                            <div className="space-y-1.5">
                               <label className="text-xs font-bold text-slate-500">Start Time</label>
-                              <input type="datetime-local" value={noticeDraft.startTime} onChange={(e) => setNoticeDraft({...noticeDraft, startTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white" />
+                              <input type="datetime-local" value={noticeDraft.startTime} onChange={(e) => setNoticeDraft({...noticeDraft, startTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white" />
                            </div>
                            <div className="space-y-1.5">
                               <label className="text-xs font-bold text-slate-500">End Time</label>
-                              <input type="datetime-local" value={noticeDraft.endTime} onChange={(e) => setNoticeDraft({...noticeDraft, endTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white" />
+                              <input type="datetime-local" value={noticeDraft.endTime} onChange={(e) => setNoticeDraft({...noticeDraft, endTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white" />
                            </div>
                         </div>
                       )}
 
                       <div className="pt-4 flex justify-end">
-                        <button disabled={!noticeDraft.message.trim()} onClick={handleSaveNotice} className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold transition-colors flex items-center gap-2">
+                        <button disabled={!noticeDraft.message.trim()} onClick={handleSaveNotice} className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold transition-colors flex items-center gap-2">
                           <Megaphone className="w-4 h-4" /> Publish Notice
                         </button>
                       </div>
@@ -1571,7 +1571,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <input type="password" placeholder="New Password" value={newPasscode} onChange={e => setNewPasscode(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm dark:text-white" />
                           <input type="password" placeholder="Confirm Password" value={confirmPasscode} onChange={e => setConfirmPasscode(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm dark:text-white" />
                           {passcodeError && <span className="text-rose-500 text-xs">{passcodeError}</span>}
-                          {passcodeSuccess && <span className="text-emerald-500 text-xs">{passcodeSuccess}</span>}
+                          {passcodeSuccess && <span className="text-blue-500 text-xs">{passcodeSuccess}</span>}
                           <div className="flex gap-2">
                             <button type="submit" disabled={isUpdatingPasscode} className="flex-1 bg-amber-500 hover:bg-amber-600 text-white rounded-lg py-1.5 text-sm font-bold transition-colors disabled:opacity-50">Save</button>
                             <button type="button" onClick={() => setEditingPasswordType(null)} className="flex-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg py-1.5 text-sm font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">Cancel</button>
@@ -1602,7 +1602,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <input type="password" placeholder="New Admin PIN" value={adminNewPasscode} onChange={e => setAdminNewPasscode(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm dark:text-white" />
                             <input type="password" placeholder="Confirm Admin PIN" value={adminConfirmPasscode} onChange={e => setAdminConfirmPasscode(e.target.value)} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm dark:text-white" />
                             {adminPasscodeError && <span className="text-rose-500 text-xs">{adminPasscodeError}</span>}
-                            {adminPasscodeSuccess && <span className="text-emerald-500 text-xs">{adminPasscodeSuccess}</span>}
+                            {adminPasscodeSuccess && <span className="text-blue-500 text-xs">{adminPasscodeSuccess}</span>}
                             <div className="flex gap-2">
                               <button type="submit" disabled={isUpdatingAdminPasscode} className="flex-1 bg-rose-500 hover:bg-rose-600 text-white rounded-lg py-1.5 text-sm font-bold transition-colors disabled:opacity-50">Save</button>
                               <button type="button" onClick={() => setEditingPasswordType(null)} className="flex-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg py-1.5 text-sm font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">Cancel</button>
@@ -1661,7 +1661,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 text-sm dark:text-white"
                             />
                             {masterCredError && <span className="text-rose-500 text-xs">{masterCredError}</span>}
-                            {masterCredSuccess && <span className="text-emerald-500 text-xs">{masterCredSuccess}</span>}
+                            {masterCredSuccess && <span className="text-blue-500 text-xs">{masterCredSuccess}</span>}
                             <div className="flex gap-2">
                               <button type="submit" disabled={isUpdatingMasterCreds} className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg py-1.5 text-sm font-bold transition-colors disabled:opacity-50">Save</button>
                               <button type="button" onClick={() => setEditingPasswordType(null)} className="flex-1 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg py-1.5 text-sm font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors">Cancel</button>
@@ -1704,8 +1704,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div className="flex items-center gap-4 mb-8 p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl">
-                    <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center">
-                      <ShieldCheck className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
+                      <ShieldCheck className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div>
                       <div className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -1714,7 +1714,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           {selectedHistoryUser.role === 'OWNER' ? 'Owner' : selectedHistoryUser.role === 'SUPER_ADMIN' ? 'Super Admin' : selectedHistoryUser.role === 'ADMIN' ? 'Admin' : 'User'}
                         </span>
                       </div>
-                      <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+                      <div className="text-xs font-mono text-blue-600 dark:text-blue-400 mt-0.5">
                         {selectedHistoryUser.bdNo} • {selectedHistoryUser.flightName || 'Flight'}
                       </div>
                       {selectedHistoryUser.deviceInfo && (
@@ -1730,8 +1730,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     Activity Timeline
                   </h4>
                   <div className="space-y-6">
-                    <div className="relative pl-6 border-l-2 border-emerald-200 dark:border-emerald-900/50">
-                      <div className="absolute w-3 h-3 bg-emerald-500 rounded-full -left-[7px] top-1 border-2 border-white dark:border-slate-800"></div>
+                    <div className="relative pl-6 border-l-2 border-blue-200 dark:border-blue-900/50">
+                      <div className="absolute w-3 h-3 bg-blue-500 rounded-full -left-[7px] top-1 border-2 border-white dark:border-slate-800"></div>
                       <p className="text-sm font-black text-slate-900 dark:text-white">Logged In</p>
                       <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">Authenticated to UASU Portal</p>
                       <p className="text-xs font-medium text-slate-400 dark:text-slate-500 mt-0.5">
@@ -1754,11 +1754,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-4">
                     <div className="flex items-center justify-between mb-3 gap-2">
                       <h3 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
                         Currently Active ({activeUsers.filter(u => !isMasterProtectedUser(u.bdNo, u.role)).length})
                       </h3>
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
                         Realtime • {getActiveOfficeIdentity().officeName}
                       </span>
                     </div>
@@ -1767,8 +1767,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <span className="text-xs text-slate-500 italic">No other active users</span>
                       ) : (
                         activeUsers.filter(u => !isMasterProtectedUser(u.bdNo, u.role)).map(u => (
-                          <div key={u.bdNo} className="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg flex items-center gap-2">
-                            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                          <div key={u.bdNo} className="px-3 py-1.5 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg flex items-center gap-2">
+                            <span className="text-xs font-bold text-blue-700 dark:text-blue-400">
                               {formatAirmanName(u.rank)} {u.name} - ({u.page || 'Dashboard'}) - {u.role === 'OWNER' ? 'Owner' : u.role === 'SUPER_ADMIN' ? 'Super Admin' : u.role === 'ADMIN' ? 'Admin' : 'User'}
                             </span>
                           </div>
@@ -1878,7 +1878,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                              <div className="text-xs font-mono font-bold text-blue-600 dark:text-blue-400 mt-1">
                                 {log.bdNo} • {log.flightName || 'Flight'}
                               </div>
                               <div className="text-[10px] text-slate-400 mt-1 font-medium">

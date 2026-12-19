@@ -226,7 +226,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
         {/* Header */}
         <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Shield className="w-4 h-4" />
             </div>
             <div>
@@ -248,7 +248,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
 
         {/* Status Toast */}
         {statusMessage && (
-          <div className="mx-6 mt-4 p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-2xl text-center">
+          <div className="mx-6 mt-4 p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-2xl text-center">
             {statusMessage}
           </div>
         )}
@@ -275,7 +275,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
                   
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-teal-500"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
                 <select
                   value={shift}
                   onChange={(e) => setShift(e.target.value as IDAShift)}
-                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-teal-500 cursor-pointer"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-blue-500 cursor-pointer"
                 >
                   <option value="" disabled>Select Shift</option>
                   {(['Morning', 'Afternoon', 'Night'] as IDAShift[]).map((s) => {
@@ -316,7 +316,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
                     disabled={availableFlights.length > 0 && !availableFlights.includes(flt)}
                     className={`py-1.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                       selectedFlight === flt
-                        ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                         : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
@@ -334,7 +334,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
               <select
                 value={selectedAirmanId}
                 onChange={(e) => setSelectedAirmanId(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-teal-500 cursor-pointer"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-blue-500 cursor-pointer"
               >
                 {flightAirmen.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -354,7 +354,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. IDA Standby & Power Check"
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-teal-500"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-blue-500"
               />
             </div>
 
@@ -362,7 +362,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-black flex items-center space-x-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-black flex items-center space-x-1.5 cursor-pointer shadow-xs disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
                 <span>{isSubmitting ? 'Saving...' : 'Assign Shift'}</span>

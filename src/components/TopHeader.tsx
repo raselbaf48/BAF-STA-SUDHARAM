@@ -53,7 +53,7 @@ const CloudSyncButton = () => {
     backupStale = !last || Date.now() - new Date(last).getTime() > 7 * 24 * 60 * 60 * 1000;
   } catch {}
 
-  let iconColorClass = 'text-emerald-500 dark:text-emerald-400';
+  let iconColorClass = 'text-blue-500 dark:text-blue-400';
   let tooltip = 'Firebase Cloud Synced (সব ডাটা আপডেটেড) — ক্লিক করে Local ও Firebase Cloud ব্যাকআপ, রিস্টোর ও লগ দেখুন';
   let IconComponent: any = Cloud;
 
@@ -202,7 +202,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 exit={{ opacity: 0, x: 12 }}
                 transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="flex items-center space-x-2 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider min-w-0">
+                <div className="flex items-center space-x-2 text-[11px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider min-w-0">
                   <span className="truncate">{officeIdentity.officeName}</span>
                   {officeIdentity.officeBase && (
                     <>
@@ -225,14 +225,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {/* User Session Info Badge */}
           {userSession && (
             <div className="hidden sm:flex items-center space-x-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 px-2.5 py-1.5 rounded-xl">
-              <div className="w-6 h-6 rounded-lg bg-emerald-600/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-[10px]">
+              <div className="w-6 h-6 rounded-lg bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-[10px]">
                 <User className="w-3.5 h-3.5" />
               </div>
               <div className="text-left text-xs leading-tight">
                 <div className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[130px]">
                   {userSession.rank} {userSession.name}
                 </div>
-                <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
+                <div className="text-[10px] font-mono text-blue-600 dark:text-blue-400 font-semibold">
                   {userSession.bdNo}
                 </div>
               </div>
@@ -260,14 +260,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   onClick={onOpenAdminLogin}
                   className="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl shadow-xs transition-colors cursor-pointer"
                >
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   <span className="text-xs font-bold hidden sm:inline">Admin Login</span>
                </button>
             )
           ) : (
-            <div className="flex items-center space-x-1.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 rounded-xl shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-xs font-black text-emerald-800 dark:text-emerald-200">
+            <div className="flex items-center space-x-1.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800 px-3 py-1.5 rounded-xl shadow-xs">
+              <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <span className="text-xs font-black text-blue-800 dark:text-blue-200">
                 {role === 'OWNER' || role === 'master_owner'
                   ? 'Owner Active'
                   : role === 'SUPER_ADMIN'
@@ -278,7 +278,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <button
                   type="button"
                   onClick={onLogoutAdmin}
-                  className="ml-2 p-0.5 text-emerald-600/70 hover:text-rose-500 rounded transition-colors cursor-pointer"
+                  className="ml-2 p-0.5 text-blue-600/70 hover:text-rose-500 rounded transition-colors cursor-pointer"
                   title="Logout Admin Mode"
                 >
                   <LogOut className="w-3.5 h-3.5" />

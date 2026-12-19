@@ -198,7 +198,7 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
             <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
               {getActiveOfficeIdentity().officeName}
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">
               Active Unit
             </span>
           </div>
@@ -242,7 +242,7 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
               className="flex items-center space-x-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 transition-all shadow-xs"
               title="View Last 10 Entries, undo wrong entries, or edit assignments"
             >
-              <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <History className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>History</span>
             </button>
           )}
@@ -254,7 +254,7 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
               className={`flex items-center space-x-1.5 font-black text-xs px-3.5 py-2 rounded-lg shadow-xs transition-all ${
                 assignDraftCount > 0
                   ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-blue-600 hover:bg-blue-700 text-white'
               }`}
               title="Assign or update duty (GD, Halishahar, Taskforce, etc.)"
             >
@@ -275,7 +275,7 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
             className="p-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg transition-colors"
             title="Refresh"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-500' : ''}`} />
           </button>
         </div>
       </div>
@@ -323,21 +323,21 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
               color: 'emerald',
             });
           }}
-          className="bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/50 hover:border-emerald-500 rounded-xl p-3.5 shadow-xs cursor-pointer hover:shadow-md transition-all group active:scale-[0.98]"
+          className="bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-blue-900/50 hover:border-blue-500 rounded-xl p-3.5 shadow-xs cursor-pointer hover:shadow-md transition-all group active:scale-[0.98]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-bold tracking-wider">
+            <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 font-bold tracking-wider">
               On Parade
             </span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-200 transition-colors">
+            <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:bg-blue-200 transition-colors">
               <ShieldCheck className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-2xl font-black text-blue-600 dark:text-blue-400">
               {data?.summary?.onParade ?? data?.personnelStatusList?.filter((p) => p.statusCategory === 'PARADE').length ?? 0}
             </span>
-            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center space-x-0.5">
+            <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 flex items-center space-x-0.5">
               <span>Available</span>
               <span>→</span>
             </span>
@@ -427,7 +427,7 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
               red: { border: 'border-red-200/80 dark:border-red-900/50 hover:border-red-500', text: 'text-red-600 dark:text-red-400', bg: 'bg-red-100 dark:bg-red-950/60 group-hover:bg-red-200' },
               orange: { border: 'border-orange-200/80 dark:border-orange-900/50 hover:border-orange-500', text: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-100 dark:bg-orange-950/60 group-hover:bg-orange-200' },
               blue: { border: 'border-blue-200/80 dark:border-blue-900/50 hover:border-blue-500', text: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-950/60 group-hover:bg-blue-200' },
-              teal: { border: 'border-teal-200/80 dark:border-teal-900/50 hover:border-teal-500', text: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-100 dark:bg-teal-950/60 group-hover:bg-teal-200' },
+              teal: { border: 'border-blue-200/80 dark:border-blue-900/50 hover:border-blue-500', text: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-950/60 group-hover:bg-blue-200' },
               slate: { border: 'border-slate-200/80 dark:border-slate-800/50 hover:border-slate-500', text: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-100 dark:bg-slate-800/60 group-hover:bg-slate-200' },
             };
             const theme = colors[disp.color] || colors.slate;
@@ -472,11 +472,11 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-slate-900 rounded-xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
           <div className="flex items-center space-x-2 text-slate-900 dark:text-slate-100 font-bold text-sm mb-3">
-            <Activity className="w-4 h-4 text-emerald-600" />
+            <Activity className="w-4 h-4 text-blue-600" />
             <span>Unit Availability Summary</span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Total unit personnel on parade today: <strong className="text-emerald-600 dark:text-emerald-400">{data?.summary?.onParade || 0}</strong> out of <strong className="text-slate-900 dark:text-slate-100">{data?.summary?.totalStrength || 0}</strong> airmen.
+            Total unit personnel on parade today: <strong className="text-blue-600 dark:text-blue-400">{data?.summary?.onParade || 0}</strong> out of <strong className="text-slate-900 dark:text-slate-100">{data?.summary?.totalStrength || 0}</strong> airmen.
             Currently <strong className="text-amber-600 dark:text-amber-400">{data?.personnelStatusList?.filter(p => ['GD', 'BTF', 'NTF', 'HALISHAHAR', 'AIRPORT'].includes(p.dutyCode) || ((p.dutyCode === 'IDAC' || p.dutyCode === 'IDA') && p.idaShift !== 'Night')).length || data?.summary?.onDuty || 0}</strong> personnel are deployed on base guard duties, IDAC operations, and Halishahar shifts.
           </p>
         </div>
@@ -562,7 +562,7 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
                 placeholder="Search by Rank, Name, Trade, or BD Number..."
                 value={modalSearchQuery}
                 onChange={(e) => setModalSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
+                className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
               />
             </div>
 
@@ -655,7 +655,7 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
                                   : item.dutyCode === 'DUTY_OFF' || item.statusCategory === 'OFF'
                                   ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800'
                                   : item.statusCategory === 'PARADE'
-                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800'
+                                  ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800'
                                   : item.statusCategory === 'DUTY'
                                   ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800'
                                   : item.statusCategory === 'LEAVE'

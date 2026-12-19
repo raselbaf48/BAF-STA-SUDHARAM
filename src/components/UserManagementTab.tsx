@@ -299,7 +299,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
             </div>
             {!isEditingProfile && (
               <div className="flex items-center gap-2">
-                <button onClick={() => setIsEditingProfile(true)} className="px-4 py-2 bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 rounded-xl text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
+                <button onClick={() => setIsEditingProfile(true)} className="px-4 py-2 bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400 rounded-xl text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
                   <Settings className="w-4 h-4" /> Edit Profile
                 </button>
                 <button 
@@ -323,7 +323,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   </div>
                 )}
                 <h3 className="text-xl font-black text-slate-900 dark:text-white mb-6 flex items-center gap-3">
-                  <UserCog className="w-6 h-6 text-emerald-500" />
+                  <UserCog className="w-6 h-6 text-blue-500" />
                   Profile Details
                 </h3>
               
@@ -426,7 +426,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                 {isEditingProfile ? (
                   <>
                     <button onClick={() => setIsEditingProfile(false)} className="px-6 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300">Cancel</button>
-                    <button onClick={saveProfile} className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center gap-2">
+                    <button onClick={saveProfile} className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center gap-2">
                       <Save className="w-4 h-4" /> Save Changes
                     </button>
                   </>
@@ -500,7 +500,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   placeholder="Search by User ID or Name..." 
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-emerald-500 outline-none text-slate-900 dark:text-white"
+                  className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:border-blue-500 outline-none text-slate-900 dark:text-white"
                 />
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -508,7 +508,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   <select 
                     value={flightFilter} 
                     onChange={(e) => setFlightFilter(e.target.value)} 
-                    className="flex-1 sm:w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 outline-none h-10"
+                    className="flex-1 sm:w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none h-10"
                   >
                     <option value="ALL">All Flights</option>
                     <option value="Mechanics">Mechanics</option>
@@ -520,7 +520,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   <select 
                     value={tradeFilter} 
                     onChange={(e) => setTradeFilter(e.target.value)} 
-                    className="flex-1 sm:w-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 outline-none h-10"
+                    className="flex-1 sm:w-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none h-10"
                   >
                     <option value="ALL">All Trades</option>
                     {tradesList.map((tr) => (
@@ -531,7 +531,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                 <select 
                   value={roleFilter} 
                   onChange={(e) => setRoleFilter(e.target.value as any)} 
-                  className="flex-1 sm:w-32 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 outline-none h-10"
+                  className="flex-1 sm:w-32 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-blue-500 outline-none h-10"
                 >
                   <option value="ALL">All Roles</option>
                   <option value="USER">User</option>
@@ -539,7 +539,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   <option value="SUPER_ADMIN">Super Admin</option>
                 </select>
               </div>
-              <button onClick={() => { setUserFormError(''); setIsAddingUser(true); }} className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-colors whitespace-nowrap">
+              <button onClick={() => { setUserFormError(''); setIsAddingUser(true); }} className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors whitespace-nowrap">
                 Add New User
               </button>
             </div>
@@ -573,7 +573,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm">
-                        <span className={`px-2 py-1 rounded text-[10px] font-bold ${user.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'}`}>
+                        <span className={`px-2 py-1 rounded text-[10px] font-bold ${user.status === 'ACTIVE' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300'}`}>
                           {user.status}
                         </span>
                       </td>
@@ -604,20 +604,20 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
               </div>
             )}
             <div className="space-y-4">
-              <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="User ID (Only numbers)" value={newUser.bdNo} onChange={e => { setUserFormError(''); setNewUser({...newUser, bdNo: e.target.value.replace(/[^0-9]/g, '')}); }} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500 font-mono" />
-              <input type="text" placeholder="Name" value={newUser.name} onChange={e => setNewUser({...newUser, name: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
-              <input type="text" placeholder="Rank" value={newUser.rank} onChange={e => setNewUser({...newUser, rank: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
-              <input type="text" placeholder="Mobile No" value={newUser.mobileNo} onChange={e => setNewUser({...newUser, mobileNo: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
-              <select value={newUser.role} onChange={e => setNewUser({...newUser, role: e.target.value as any})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500">
+              <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="User ID (Only numbers)" value={newUser.bdNo} onChange={e => { setUserFormError(''); setNewUser({...newUser, bdNo: e.target.value.replace(/[^0-9]/g, '')}); }} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-blue-500 font-mono" />
+              <input type="text" placeholder="Name" value={newUser.name} onChange={e => setNewUser({...newUser, name: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-blue-500" />
+              <input type="text" placeholder="Rank" value={newUser.rank} onChange={e => setNewUser({...newUser, rank: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-blue-500" />
+              <input type="text" placeholder="Mobile No" value={newUser.mobileNo} onChange={e => setNewUser({...newUser, mobileNo: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-blue-500" />
+              <select value={newUser.role} onChange={e => setNewUser({...newUser, role: e.target.value as any})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-blue-500">
                 <option value="USER">User</option>
                 <option value="ADMIN">Admin</option>
                 <option value="SUPER_ADMIN">Super Admin</option>
               </select>
-              <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="User Login Portal PIN (Optional, only numbers)" value={newUser.password} onChange={e => setNewUser({...newUser, password: e.target.value.replace(/[^0-9]/g, '')})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500 font-mono" />
+              <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="User Login Portal PIN (Optional, only numbers)" value={newUser.password} onChange={e => setNewUser({...newUser, password: e.target.value.replace(/[^0-9]/g, '')})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-blue-500 font-mono" />
             </div>
             <div className="flex justify-end gap-3 mt-6">
               <button onClick={() => { setUserFormError(''); setIsAddingUser(false); }} className="px-4 py-2 text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors">Cancel</button>
-              <button onClick={handleAddUser} disabled={!newUser.bdNo || !newUser.name} className="px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl disabled:opacity-50 transition-colors">Add User</button>
+              <button onClick={handleAddUser} disabled={!newUser.bdNo || !newUser.name} className="px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl disabled:opacity-50 transition-colors">Add User</button>
             </div>
           </div>
         </div>

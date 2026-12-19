@@ -192,7 +192,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
         <div>
           <h1 className="text-xl font-black text-slate-900 dark:text-slate-100 flex items-center space-x-2">
             <span>{variant === 'biodata' ? 'Biodata Register' : 'Nominal Roll'}</span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 dark:bg-emerald-950/80 dark:text-emerald-300">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-blue-100 text-blue-900 dark:bg-blue-950/80 dark:text-blue-300">
               {filteredAirmen.length} Airmen{variant === 'biodata' ? ' (Seniority Order)' : ''}
             </span>
           </h1>
@@ -205,7 +205,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
           <button
             type="button"
             onClick={() => setIsPrintModalOpen(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white dark:border-transparent rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white dark:border-transparent rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
             title="Print Preview / Export"
           >
             <Printer className="w-4 h-4" />
@@ -217,7 +217,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
               <button
                 type="button"
                 onClick={() => setIsBulkImportOpen(true)}
-                className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-blue-700 hover:bg-blue-600 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
                 title="Import Airmen via Excel (.xlsx)"
               >
                 <Upload className="w-4 h-4" />
@@ -227,13 +227,13 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
               <button
                 type="button"
                 onClick={() => setIsBiodataImportHistoryOpen(true)}
-                className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-emerald-500/30 rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-blue-500/30 rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
                 title="View Biodata Excel Import History & Remove Mistaken Imports"
               >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <FileSpreadsheet className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span>Import History</span>
                 {biodataImportHistoryCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-blue-500/20 text-blue-300 border border-blue-500/40">
                     {biodataImportHistoryCount}
                   </span>
                 )}
@@ -246,14 +246,14 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
             className="flex items-center space-x-1.5 px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-transparent rounded-xl font-bold text-xs shadow-xs transition-colors"
             title="View Activity History"
           >
-            <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <History className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <span>History</span>
           </button>
 
           {onAddAirman && (role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner') && (
             <button
               onClick={onAddAirman}
-              className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
+              className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Add Member</span>
@@ -263,9 +263,9 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
       </div>
 
       {syncStatus && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950/80 dark:border-emerald-800 dark:text-emerald-300 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between shadow-xs animate-fadeIn">
+        <div className="bg-blue-50 border border-blue-200 text-blue-800 dark:bg-blue-950/80 dark:border-blue-800 dark:text-blue-300 text-xs px-4 py-2.5 rounded-xl flex items-center justify-between shadow-xs animate-fadeIn">
           <span className="font-semibold">{syncStatus}</span>
-          <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400 opacity-80">{getActiveOfficeIdentity().officeName} Sheet Connected</span>
+          <span className="font-mono text-[10px] text-blue-600 dark:text-blue-400 opacity-80">{getActiveOfficeIdentity().officeName} Sheet Connected</span>
         </div>
       )}
 
@@ -278,7 +278,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
             placeholder="Search Name, BD No, Trade..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 font-medium"
+            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 font-medium"
           />
         </div>
 
@@ -387,7 +387,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                     }
                   }}
                   title={variant === 'biodata' ? "Click to Edit Airman Details" : "Click to View Profile"}
-                  className="hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors even:bg-slate-50 odd:bg-white dark:even:bg-slate-800/20 dark:odd:bg-slate-900 cursor-pointer group/row"
+                  className="hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors even:bg-slate-50 odd:bg-white dark:even:bg-slate-800/20 dark:odd:bg-slate-900 cursor-pointer group/row"
                 >
                   <td className="py-3 px-4 font-mono font-bold text-slate-400 text-center">
                     {String(idx + 1).padStart(2, '0')}
@@ -424,7 +424,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                             e.stopPropagation();
                             onViewProfile(airman);
                           }}
-                          className="opacity-0 group-hover/row:opacity-100 p-1 hover:bg-emerald-100 dark:hover:bg-slate-700 rounded-md text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-all cursor-pointer"
+                          className="opacity-0 group-hover/row:opacity-100 p-1 hover:bg-blue-100 dark:hover:bg-slate-700 rounded-md text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 transition-all cursor-pointer"
                           title="View Full Profile & Duty History"
                         >
                           <User className="w-3.5 h-3.5" />
@@ -443,7 +443,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                         const fl = getResolvedFlight(airman);
                         if (fl) {
                           return (
-                            <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                               {fl}
                             </span>
                           );
@@ -544,7 +544,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                   {showContactCol && (
                     <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-400 relative">
                       <div 
-                        className="flex items-center space-x-1 cursor-pointer hover:text-emerald-600 transition-colors py-1"
+                        className="flex items-center space-x-1 cursor-pointer hover:text-blue-600 transition-colors py-1"
                         onClick={(e) => {
                           e.stopPropagation();
                           setActiveContactMenu(activeContactMenu === airman.id ? null : airman.id);
@@ -563,16 +563,16 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                             className="w-10 h-10 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 transition-colors"
                             title="Normal Call"
                           >
-                            <Phone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                            <Phone className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           </a>
                           <a 
                             href={`https://wa.me/88${airman.mobileNo.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-10 h-10 flex items-center justify-center rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 transition-colors"
+                            className="w-10 h-10 flex items-center justify-center rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 transition-colors"
                             title="WhatsApp"
                           >
-                            <svg className="w-5 h-5 text-green-500" viewBox="0 0 24 24" fill="currentColor">
+                            <svg className="w-5 h-5 text-blue-500" viewBox="0 0 24 24" fill="currentColor">
                               <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.878-.788-1.47-1.761-1.643-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
                             </svg>
                           </a>
@@ -625,12 +625,12 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                                 setEditingDateAirmanId(null);
                               }
                             }}
-                            className="px-2 py-1 bg-white dark:bg-slate-800 border-2 border-emerald-500 rounded-lg text-xs font-semibold text-slate-900 dark:text-white shadow-md focus:outline-hidden"
+                            className="px-2 py-1 bg-white dark:bg-slate-800 border-2 border-blue-500 rounded-lg text-xs font-semibold text-slate-900 dark:text-white shadow-md focus:outline-hidden"
                           />
                         </div>
                       ) : (
                         <div 
-                          className="group/date inline-flex items-center justify-center space-x-1.5 cursor-pointer py-1 px-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-800 transition-all select-none"
+                          className="group/date inline-flex items-center justify-center space-x-1.5 cursor-pointer py-1 px-2.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-transparent hover:border-blue-200 dark:hover:border-blue-800 transition-all select-none"
                           title="Double-click to open calendar & edit date"
                           onDoubleClick={(e) => {
                             e.stopPropagation();
@@ -638,17 +638,17 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                             setEditingDateValue(airman.dateJoined ? normalizeDateToISO(airman.dateJoined) : '');
                           }}
                         >
-                          <span className="font-mono text-slate-700 dark:text-slate-200 group-hover/date:text-emerald-700 dark:group-hover/date:text-emerald-300 font-bold transition-colors">
+                          <span className="font-mono text-slate-700 dark:text-slate-200 group-hover/date:text-blue-700 dark:group-hover/date:text-blue-300 font-bold transition-colors">
                             {formatShortDate(airman.dateJoined)}
                           </span>
-                          <Calendar className="w-3.5 h-3.5 text-slate-400 group-hover/date:text-emerald-600 dark:group-hover/date:text-emerald-400 transition-colors shrink-0" />
+                          <Calendar className="w-3.5 h-3.5 text-slate-400 group-hover/date:text-blue-600 dark:group-hover/date:text-blue-400 transition-colors shrink-0" />
                         </div>
                       )}
                     </td>
                   )}
                   {variant === 'biodata' && (
                   <td className="py-3 px-4 text-center">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black ${airman.active !== false ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300'}`}>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black ${airman.active !== false ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300'}`}>
                       {airman.active !== false ? 'Active' : (airman.leaveReason || 'Inactive')}
                     </span>
                   </td>

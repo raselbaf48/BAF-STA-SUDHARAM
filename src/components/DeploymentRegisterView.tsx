@@ -365,10 +365,10 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
   return (
     <div className="duty-register-print space-y-6">
       {/* Top Banner / Header Card */}
-      <div className="bg-linear-to-r from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-slate-700/50">
+      <div className="bg-linear-to-r from-slate-900 via-slate-800 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-slate-700/50">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center space-x-2 text-emerald-400 font-bold text-xs uppercase tracking-wider">
+            <div className="flex items-center space-x-2 text-blue-400 font-bold text-xs uppercase tracking-wider">
               <MapPin className="w-4 h-4" />
               <span>Temporary Duty (Deployment) Tracking</span>
               <span>•</span>
@@ -399,7 +399,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
               className="flex items-center space-x-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer backdrop-blur-xs"
               title="View all recorded duty and Deployment entry history"
             >
-              <History className="w-4 h-4 text-emerald-300" />
+              <History className="w-4 h-4 text-blue-300" />
               <span>Deployment History</span>
             </button>
 
@@ -409,7 +409,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                   setAttAirmanId('');
                   setShowGrantAttModal(true);
                 }}
-                className="flex items-center space-x-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg shadow-emerald-900/30 transition-all cursor-pointer transform hover:scale-[1.02]"
+                className="flex items-center space-x-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg shadow-blue-900/30 transition-all cursor-pointer transform hover:scale-[1.02]"
               >
                 <Plus className="w-4 h-4" />
                 <span>Grant / Record Deployment</span>
@@ -426,7 +426,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
           return (
             <div 
           onClick={() => setSummaryFilter(summaryFilter === 'OnAtt' ? null : 'OnAtt')}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs flex flex-col h-full max-h-[140px] cursor-pointer transition-all ${summaryFilter === 'OnAtt' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs flex flex-col h-full max-h-[140px] cursor-pointer transition-all ${summaryFilter === 'OnAtt' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
               <div className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-2 shrink-0 flex justify-between">
                 <span>Currently On Deployment</span>
                 
@@ -445,7 +445,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'TotalAtt' ? null : 'TotalAtt')}
-          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'TotalAtt' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'TotalAtt' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Deployment Days ({selectedYear})</p>
             <h4 className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalAttDaysAll} Days</h4>
@@ -458,11 +458,11 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'Available' ? null : 'Available')}
-          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'Available' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all ${summaryFilter === 'Available' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Available Personnel</p>
             <h4 className="text-2xl font-black text-slate-900 dark:text-white mt-1">{airmen.length - activeAttCount} Airmen</h4>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">At Base Location</p>
+            <p className="text-[11px] text-blue-600 font-semibold mt-0.5">At Base Location</p>
           </div>
           <div className="p-3 bg-indigo-50 dark:bg-indigo-950/60 rounded-xl text-indigo-600 dark:text-indigo-400">
             <ShieldCheck className="w-6 h-6" />
@@ -484,7 +484,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                 className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all shrink-0 ${
                   isDisabledFlt ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600' :
                   selectedFlight === fl
-                    ? 'bg-emerald-600 text-white shadow-xs cursor-pointer'
+                    ? 'bg-blue-600 text-white shadow-xs cursor-pointer'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer'
                 }`}
               >
@@ -517,7 +517,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
             placeholder="Search by name, BD, rank..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-blue-500"
           />
         </div>
       </div>
@@ -534,7 +534,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                 <th className="py-3 px-4">Name</th>
                 {hasFlights && <th className="py-3 px-4">Flight</th>}
                 <th className="py-3 px-4">Trade</th>
-                <th className="py-3 px-3 text-center bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-300 font-black">
+                <th className="py-3 px-3 text-center bg-blue-50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-300 font-black">
                   Total Deployment Days ({selectedYear})
                 </th>
                 <th className="py-3 px-4 text-center">Destination</th>
@@ -546,7 +546,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
               {loading ? (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-slate-400">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-500" />
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-blue-500" />
                     Loading Deployment Register...
                   </td>
                 </tr>
@@ -588,7 +588,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                             e.stopPropagation();
                             if (onViewProfile) onViewProfile(airman, { initialTab: 'history', initialCategory: 'DEPL', historyOnly: true, allowEditDelete: role !== 'USER', initialYear: Number(selectedYear) });
                           }}
-                          className="hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline text-left cursor-pointer"
+                          className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline text-left cursor-pointer"
                           title="Click to view & edit Deployment history"
                         >
                           {airman.name}
@@ -602,9 +602,9 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                       <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
                         {airman.trade}
                       </td>
-                      <td className="py-3 px-3 text-center font-mono font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/20">
+                      <td className="py-3 px-3 text-center font-mono font-black text-blue-700 dark:text-blue-300 bg-blue-50/50 dark:bg-blue-950/20">
                         {rec.totalAttDays > 0 ? (
-                          <span className="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-900/70 rounded-full font-black text-xs">
+                          <span className="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/70 rounded-full font-black text-xs">
                             {rec.totalAttDays} Days
                           </span>
                         ) : (
@@ -620,7 +620,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                             On Deployment ({rec.currentAttLocation || 'Outstation'})
                           </span>
                         ) : (
-                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
                             At Base
                           </span>
                         )}
@@ -641,7 +641,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold">
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
@@ -660,7 +660,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
             </div>
 
             {attSuccessMsg && (
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl text-center">
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-xl text-center">
                 {attSuccessMsg}
               </div>
             )}
@@ -776,7 +776,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                       }}
                       className={`py-1.5 px-3 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
                         attDestination === dest
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                           : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
@@ -788,7 +788,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                     onClick={() => setAttDestination('Custom')}
                     className={`py-1.5 px-3 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
                       attDestination === 'Custom'
-                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                         : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -802,7 +802,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                     onChange={(e) => setAttCustomDestination(e.target.value)}
                     placeholder="Enter custom destination..."
                     className={`w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer ${
-                      !attCustomDestination ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700 focus:border-emerald-500'
+                      !attCustomDestination ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700 focus:border-blue-500'
                     }`}
                     required
                   />
@@ -862,8 +862,8 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                       key={days}
                       type="button"
                       onClick={() => applyPresetDays(days)}
-                      className={`py-1.5 px-1 bg-white dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-black text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-2xs text-center ${
-                        selectedPresetDays === days ? 'ring-2 ring-emerald-500 bg-emerald-50 text-emerald-800' : ''
+                      className={`py-1.5 px-1 bg-white dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-black text-slate-700 dark:text-slate-200 transition-all cursor-pointer shadow-2xs text-center ${
+                        selectedPresetDays === days ? 'ring-2 ring-blue-500 bg-blue-50 text-blue-800' : ''
                       }`}
                     >
                       {days} Days
@@ -875,7 +875,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
               {/* Total Duration Summary */}
               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-600 dark:text-slate-400">Total Deployment Span:</span>
-                <span className="font-black text-emerald-600 dark:text-emerald-400 text-sm">
+                <span className="font-black text-blue-600 dark:text-blue-400 text-sm">
                   {attDurationDays} Calendar Day{attDurationDays > 1 ? 's' : ''}
                 </span>
               </div>
@@ -892,7 +892,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                 <button
                   type="submit"
                   disabled={savingAtt}
-                  className="px-5 py-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-md shadow-emerald-900/20 transition-all cursor-pointer flex items-center space-x-1.5"
+                  className="px-5 py-2 text-xs font-black text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-xl shadow-md shadow-blue-900/20 transition-all cursor-pointer flex items-center space-x-1.5"
                 >
                   {savingAtt ? (
                     <>

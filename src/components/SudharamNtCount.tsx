@@ -17,7 +17,7 @@ export const SudharamNtCount: React.FC<any> = ({ airmen = [], selectedDate, setS
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-black text-slate-900 dark:text-white">Nt Count State</h1>
-        <label className="text-[11px] font-bold">Date<input type="date" value={date} onChange={e => { setDate(e.target.value); setSelectedDate?.(e.target.value); }} className="block mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold" /></label>
+        <label className="text-[11px] font-bold">Date<input type="date" value={date} onChange={e => { setDate(e.target.value); setSelectedDate?.(e.target.value); }} className="block mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold" /></label>
       </div>
       <div className="overflow-x-auto rounded-xl shadow" style={{ background: '#fff', padding: '8mm 10mm', fontFamily: 'Arial, Helvetica, sans-serif', color: '#000' }}>
         <div style={{ textAlign: 'center', fontWeight: 700, letterSpacing: '2px' }}>CONFIDENTIAL</div>
