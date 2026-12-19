@@ -557,3 +557,6 @@ html:not(.dark) ::placeholder { color: #64748b; }
 .sudharam-roster-table td { vertical-align: middle !important; }
 .sudharam-roster-table tbody td { vertical-align: middle !important; }
 .sudharam-print-page table td, .sudharam-print-page table th { vertical-align: middle !important; }
+/* Roster cells: symmetric padding + line-height 1 keeps glyphs truly centered in preview, print and html2canvas PDF */
+.sudharam-roster-table td { line-height: 1 !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+.sudharam-roster-table th { line-height: 1.12 !important; padding-top: 4px !important; padding-bottom: 4px !important; }

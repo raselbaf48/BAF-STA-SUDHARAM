@@ -107,9 +107,9 @@ const POST_PEOPLE: Record<string, Person[]> = {
     { name: 'AC Masum', bd: '477017', interval: 2, seq: ['2nd', '1st', '2nd'] },
   ],
   'Armory': [
-    { name: 'SNK Jayanta', bd: '502744', interval: 1, seq: ['1st', '2nd', 'S/by'] },
-    { name: 'SNK Hedayet', bd: '502929', interval: 1, seq: ['1st', '2nd', 'S/by'] },
-    { name: 'SNK Jihad', bd: '503167', interval: 1, seq: ['1st', '2nd', 'S/by'] },
+    { name: 'SNK Jayanta', bd: '502744', interval: 1, seq: ['2nd', '1st', 'S/by'] },
+    { name: 'SNK Hedayet', bd: '502929', interval: 1, seq: ['2nd', '1st', 'S/by'] },
+    { name: 'SNK Jihad', bd: '503167', interval: 1, seq: ['2nd', '1st', 'S/by'] },
   ],
   'Main Gate': [
     { name: 'Civ Jakir', bd: '', interval: 1, seq: ['1st', '2nd'] },
@@ -121,9 +121,9 @@ const POST_PEOPLE: Record<string, Person[]> = {
 const allocatePost = (post: string, pattern: Row[], from: string, to: string, firstName: string, secondName: string): Row[] => {
   const days = gen(pattern, from, to); // dates only
   if (!days.length) return [];
-  // Armory Duty Sequence option (Distribution-এর উপরে): default exact 1st-2nd-S/by (3 MODC). Old 4-step default migrates to exact.
+  // Armory Duty Sequence option (Distribution-এর উপরে): default exact 2nd-1st-S/by (3 MODC). Old defaults migrate to it.
   const armorySeq = post === 'Armory'
-    ? (() => { try { const saved = localStorage.getItem('baf_sta_sudharam_armory_duty_sequence'); return (!saved || saved === '1st-2nd-1st-S/by' ? '1st-2nd-S/by' : saved).split('-').map(x => x.trim()).filter(Boolean); } catch { return ['1st', '2nd', 'S/by']; } })()
+    ? (() => { try { const saved = localStorage.getItem('baf_sta_sudharam_armory_duty_sequence'); return (!saved || saved === '1st-2nd-1st-S/by' || saved === '1st-2nd-S/by' ? '2nd-1st-S/by' : saved).split('-').map(x => x.trim()).filter(Boolean); } catch { return ['2nd', '1st', 'S/by']; } })()
     : null;
   // Exact pair exists in the settled cycle -> rotate it (all rules proven).
   // Armory follows the selected Duty Sequence instead of the settled cycle.
@@ -180,7 +180,7 @@ const allocatePost = (post: string, pattern: Row[], from: string, to: string, fi
 };
 
 // Print font: Arial 12 by default (settable in Page Setup above preview).
-const makeCell = (fontSize: number): React.CSSProperties => ({ border: '1px solid #000', padding: '2px 5px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, lineHeight: 1.2, color: '#000', background: '#fff', whiteSpace: 'nowrap', verticalAlign: 'middle', boxSizing: 'border-box' });
+const makeCell = (fontSize: number): React.CSSProperties => ({ border: '1px solid #000', padding: '4px 4px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, lineHeight: 1, color: '#000', background: '#fff', whiteSpace: 'nowrap', verticalAlign: 'middle', boxSizing: 'border-box' });
 // Only 1st/2nd Shift name cells (and the long Rmks note) may wrap.
 const wrapCell = (fontSize: number): React.CSSProperties => ({ ...makeCell(fontSize), whiteSpace: 'normal', wordBreak: 'normal', overflowWrap: 'break-word' });
 // Header as two clean lines: "1st Shift Duty" / "(1800-0000)"
@@ -192,18 +192,20 @@ type Chunk = Section & { cont: boolean };
 // Column autofit: widths proportional to longest content in each column
 // across ALL sections (so Main Gate stays inline with MT/Armory), filling
 // exactly 100% of page width — no extra blank space in any column.
+const textEm = (t: string): number => [...(t || '')].reduce((a, ch) => a + (/[0-9]/.test(ch) ? 0.556 : ch === ' ' ? 0.28 : /[A-Z]/.test(ch) ? 0.72 : /[iljtf.,'/()]/.test(ch) ? 0.32 : /[mwMW]/.test(ch) ? 0.88 : 0.52), 0);
 const autofitWidths = (sections: Section[]): number[] => {
-  const heads = ['Date', 'BD NO', '1st Shift Duty', 'BD NO', '2nd Shift Duty', 'S/by', 'Duty Offr', '01xRifle (BD 08)'];
-  const max = heads.map(h => h.length);
+  const heads = ['Date', 'BD NO', '1st Shift Duty', 'BD NO', '2nd Shift Duty', 'S/by', 'Duty Offr', '02xRds Blank Cart'];
+  const max = heads.map(h => textEm(h));
   for (const sec of sections) for (const r of sec.rows) {
-    const vals = [r.date, r.bd1, r.first, r.bd2, r.second, r.sby, 'WO Mehedee', 'with 08xRds Live &'];
-    vals.forEach((v, i) => { max[i] = Math.max(max[i], (v || '').length); });
+    const vals = [r.date, r.bd1, r.first, r.bd2, r.second, r.sby, 'Mehedee', '02xRds Blank Cart'];
+    vals.forEach((v, i) => { max[i] = Math.max(max[i], textEm(v || '')); });
   }
-  const weights = max.map(m => m + 1.5);
+  // + padding/border allowance in em; BD NO columns get extra so 6 digits never clip.
+  const weights = max.map((m, i) => m + (i === 1 || i === 3 ? 0.95 : 0.65));
   const total = weights.reduce((a, b) => a + b, 0);
   return weights.map(w => (w / total) * 100);
 };
-const PrintTable: React.FC<{ chunk: Chunk; fontSize: number; colWidths: number[] }> = ({ chunk, fontSize, colWidths }) => { const cell = makeCell(fontSize); const wrap = wrapCell(fontSize); const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.25 };
+const PrintTable: React.FC<{ chunk: Chunk; fontSize: number; colWidths: number[] }> = ({ chunk, fontSize, colWidths }) => { const cell = makeCell(fontSize); const wrap = wrapCell(fontSize); const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.12 };
   // Duty Offr / Rmks look vertically merged, but are rendered as one cell per
   // row (no rowSpan): html2canvas (PDF export) drops rowSpan text and its
   // right/bottom borders, leaving a blank faint area. Per-row cells with only
@@ -235,15 +237,15 @@ const PrintTable: React.FC<{ chunk: Chunk; fontSize: number; colWidths: number[]
       </tr></thead>
       <tbody>
         {chunk.rows.map((r, i) => (
-          <tr key={r.date + i} style={{ height: `${fontSize * 1.6}pt` }}>
+          <tr key={r.date + i}>
             <td style={cell}>{r.date}</td>
-            {chunk.showBd && <td style={cell}>{r.bd1}</td>}
+            {chunk.showBd && <td style={{ ...cell, textAlign: 'center' }}>{r.bd1}</td>}
             <td style={wrap} colSpan={chunk.showBd ? 1 : 2}>{r.first}</td>
-            {chunk.showBd && <td style={cell}>{r.bd2}</td>}
+            {chunk.showBd && <td style={{ ...cell, textAlign: 'center' }}>{r.bd2}</td>}
             <td style={wrap} colSpan={chunk.showBd ? 1 : 2}>{r.second}</td>
             <td style={cell}>{r.sby}</td>
-            <td style={mergedCell(i, { fontWeight: 700, whiteSpace: 'nowrap', padding: '2px 4px' })}>{i === mid ? 'WO Mehedee' : ''}</td>
-            <td style={mergedCell(i, { whiteSpace: 'nowrap', padding: '2px 4px' })}>{rmksLines[i - rmksStart] || ''}</td>
+            <td style={mergedCell(i, { fontWeight: 700, whiteSpace: 'normal', padding: '4px 2px' })}>{i === mid ? 'WO' : i === mid + 1 ? 'Mehedee' : ''}</td>
+            <td style={mergedCell(i, { whiteSpace: 'normal', padding: '4px 2px' })}>{rmksLines[i - rmksStart] || ''}</td>
           </tr>
         ))}
       </tbody>
@@ -259,7 +261,7 @@ const paginate = (sections: Section[], patrol: boolean, capMm: number, fontSize:
   const HEADER = 5, FOOTER = 5;
   let used = HEADER + 22; // header + title block on page 1
   const CAP = capMm - FOOTER;
-  const ROW = fontSize * 0.3528 * 1.6 + 0.4; // fixed compact equal row height (1.6 x font) + border, mm
+  const ROW = (fontSize * 1.3333 + 9) / 3.7795; // line-height 1 + 4px top/bottom padding + border, mm
   for (const sec of sections) {
     let rows = sec.rows; let cont = false;
     while (rows.length) {
@@ -356,7 +358,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const exportWord = () => {
     setExportOpen(false);
     const pagesHtml = Array.from(document.querySelectorAll('.sudharam-print-page')).map(el => (el as HTMLElement).outerHTML).join('<br clear="all" style="page-break-before:always"/>');
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:${pageW}mm ${pageH}mm;margin:${marginMm}mm}body{font-family:Arial;font-size:${fontSize}pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:2px 5px;font-family:Arial;white-space:nowrap;vertical-align:middle;font-size:${fontSize}pt}</style></head><body>${pagesHtml}</body></html>`;
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:${pageW}mm ${pageH}mm;margin:${marginMm}mm}body{font-family:Arial;font-size:${fontSize}pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;font-family:Arial;white-space:nowrap;vertical-align:middle;line-height:1;font-size:${fontSize}pt}</style></head><body>${pagesHtml}</body></html>`;
     triggerFileDownload(new Blob(['\ufeff' + html], { type: 'application/msword' }), fileBase + '.doc');
   };
   useEffect(() => {
@@ -488,7 +490,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
                       <table className="sudharam-roster-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: '1mm' }}>
                         <colgroup><col style={{ width: `${((fmtDt(from) + ' to ' + fmtDt(to)).length + 1.5) / ((fmtDt(from) + ' to ' + fmtDt(to)).length + 'Flt Lt Ahsan/WO Mehedee/Sgt Yusuf'.length + 3) * 100}%` }} /><col /></colgroup>
                         <thead><tr><th style={{ ...headCell, textAlign: 'center', verticalAlign: 'middle' }}>Date</th><th style={{ ...headCell, textAlign: 'center', verticalAlign: 'middle' }}>Duty Pers</th></tr></thead>
-                        <tbody><tr style={{ height: `${fontSize * 1.6}pt` }}><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>{fmtDt(from)} to {fmtDt(to)}</td><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>Flt Lt Ahsan/WO Mehedee/Sgt Yusuf</td></tr></tbody>
+                        <tbody><tr><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>{fmtDt(from)} to {fmtDt(to)}</td><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>Flt Lt Ahsan/WO Mehedee/Sgt Yusuf</td></tr></tbody>
                       </table>
                     </div>
                   )}
