@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileText, FileType, Printer } from 'lucide-react';
+import { Download, FileText, FileType, Printer, Calendar as CalendarIcon, X } from 'lucide-react';
+import { CalendarPickerModal } from './CalendarPickerModal';
 import { PageSetupBar } from './PageSetupBar';
 import type { PageSetupConfig } from '../utils/pageSetup';
 import { triggerFileDownload } from '../utils/nativeBridge';
@@ -90,6 +91,94 @@ const gen = (pattern: Row[], from: string, to: string): Row[] => {
   return rows;
 };
 
+
+// ---- Allocate: user sets 1st day 1st & 2nd shift per post; remaining dates
+// auto-allocate maintaining Days Interval / shift sequence / gaps / S/by rules.
+type Person = { name: string; bd: string; interval: number; seq: string[] };
+const POST_PEOPLE: Record<string, Person[]> = {
+  'MT Garage': [
+    { name: 'Sgt Halim', bd: '469278', interval: 6, seq: ['1st'] },
+    { name: 'Cpl Masum', bd: '472602', interval: 6, seq: ['1st'] },
+    { name: 'LAC Rasel', bd: '474455', interval: 3, seq: ['1st', '2nd'] },
+    { name: 'LAC Shohel', bd: '474533', interval: 6, seq: ['2nd'] },
+    { name: 'LAC Asadullah', bd: '475117', interval: 6, seq: ['2nd'] },
+    { name: 'LAC Touhidul', bd: '475708', interval: 3, seq: ['1st', '2nd'] },
+    { name: 'LAC Nur Nabi', bd: '476404', interval: 2, seq: ['1st', '2nd', '1st'] },
+    { name: 'AC Masum', bd: '477017', interval: 2, seq: ['2nd', '1st', '2nd'] },
+  ],
+  'Armory': [
+    { name: 'SNK Jayanta', bd: '502744', interval: 1, seq: ['1st', '2nd', '1st', 'S/by'] },
+    { name: 'SNK Hedayet', bd: '502929', interval: 1, seq: ['1st', '2nd', '1st', 'S/by'] },
+    { name: 'SNK Jihad', bd: '503167', interval: 1, seq: ['1st', '2nd', '1st', 'S/by'] },
+  ],
+  'Main Gate': [
+    { name: 'Civ Jakir', bd: '', interval: 1, seq: ['1st', '2nd'] },
+    { name: 'Civ Anwar', bd: '', interval: 1, seq: ['1st', '2nd'] },
+    { name: 'TM Sajjad', bd: '', interval: 1, seq: ['1st', '2nd'] },
+    { name: 'Civ Rahmatullah', bd: '', interval: 1, seq: ['1st', '2nd'] },
+  ],
+};
+const allocatePost = (post: string, pattern: Row[], from: string, to: string, firstName: string, secondName: string): Row[] => {
+  const days = gen(pattern, from, to); // dates only
+  if (!days.length) return [];
+  // Armory Duty Sequence option (Distribution-এর উপরে): default 1st-2nd-1st-S/by.
+  const armorySeq = post === 'Armory'
+    ? (() => { try { return (localStorage.getItem('baf_sta_sudharam_armory_duty_sequence') || '1st-2nd-1st-S/by').split('-').map(x => x.trim()).filter(Boolean); } catch { return ['1st', '2nd', '1st', 'S/by']; } })()
+    : null;
+  // Exact pair exists in the settled cycle -> rotate it (all rules proven).
+  // Armory follows the selected Duty Sequence instead of the settled cycle.
+  const startIdx = pattern.findIndex(r => r.first === firstName && r.second === secondName);
+  if (!armorySeq && startIdx >= 0) return days.map((d, i) => ({ ...pattern[(startIdx + i) % pattern.length], date: d.date }));
+  // Greedy fallback respecting interval, shift sequence and S/by rule.
+  const people = armorySeq ? POST_PEOPLE[post].map(x => ({ ...x, seq: armorySeq })) : POST_PEOPLE[post];
+  const lastDuty = new Map<string, number>(); const dutyCount = new Map<string, number>();
+  const seqIdx = new Map<string, number>(); const sbyCount = new Map<string, number>();
+  const rows: Row[] = [];
+  const pick = (shift: string, day: number, exclude: string[]): Person => {
+    let best: Person | null = null; let bestScore = Infinity;
+    for (const person of people) {
+      if (exclude.includes(person.name)) continue;
+      const expected = person.seq[(seqIdx.get(person.name) || 0) % person.seq.length];
+      const gap = lastDuty.has(person.name) ? day - (lastDuty.get(person.name) as number) - 1 : 99;
+      let score = (dutyCount.get(person.name) || 0) * 10;
+      if (expected !== shift) score += 50;
+      if (gap < person.interval) score += (person.interval - gap) * 20;
+      if (score < bestScore) { bestScore = score; best = person; }
+    }
+    return best as Person;
+  };
+  const book = (person: Person, day: number) => { lastDuty.set(person.name, day); dutyCount.set(person.name, (dutyCount.get(person.name) || 0) + 1); seqIdx.set(person.name, (seqIdx.get(person.name) || 0) + 1); };
+  days.forEach((d, day) => {
+    let first: Person; let second: Person;
+    if (day === 0) {
+      first = people.find(x => x.name === firstName) || people[0];
+      second = people.find(x => x.name === secondName && x.name !== first.name) || people[1];
+      if (armorySeq) {
+        seqIdx.set(first.name, Math.max(0, armorySeq.indexOf('1st')));
+        seqIdx.set(second.name, Math.max(0, armorySeq.indexOf('2nd')));
+        const rest = people.find(x => x.name !== first.name && x.name !== second.name);
+        if (rest) seqIdx.set(rest.name, Math.max(0, armorySeq.indexOf('S/by')));
+      }
+    } else {
+      first = pick('1st', day, []);
+      second = pick('2nd', day, [first.name]);
+    }
+    book(first, day); book(second, day);
+    let sby = '-';
+    if (post === 'Armory') {
+      const rest = people.find(x => x.name !== first.name && x.name !== second.name);
+      sby = rest ? rest.name : '-';
+      if (rest) seqIdx.set(rest.name, (seqIdx.get(rest.name) || 0) + 1); // S/by-ও sequence-এর অংশ
+    } else if (post === 'MT Garage') {
+      const cands = people.filter(x => x.seq.length === 1 && x.name !== first.name && x.name !== second.name && lastDuty.get(x.name) !== day - 1);
+      cands.sort((a, b) => (sbyCount.get(a.name) || 0) - (sbyCount.get(b.name) || 0));
+      if (cands[0]) { sby = cands[0].name; sbyCount.set(sby, (sbyCount.get(sby) || 0) + 1); }
+    }
+    rows.push({ date: d.date, bd1: first.bd, first: first.name, bd2: second.bd, second: second.name, sby });
+  });
+  return rows;
+};
+
 // Print font: Arial 12 by default (settable in Page Setup above preview).
 const makeCell = (fontSize: number): React.CSSProperties => ({ border: '1px solid #000', padding: '3.5px 6px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, lineHeight: 1.3, color: '#000', background: '#fff', whiteSpace: 'nowrap', verticalAlign: 'middle', boxSizing: 'border-box' });
 // Only 1st/2nd Shift name cells (and the long Rmks note) may wrap.
@@ -100,10 +189,27 @@ const ShiftHead: React.FC<{ label: string }> = ({ label }) => { const m = label.
 type Section = { title: string; rows: Row[]; firstLabel: string; secondLabel: string; rmks: string; showBd: boolean };
 type Chunk = Section & { cont: boolean };
 
-const PrintTable: React.FC<{ chunk: Chunk; fontSize: number }> = ({ chunk, fontSize }) => { const cell = makeCell(fontSize); const wrap = wrapCell(fontSize); const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center', lineHeight: 1.25 }; return (
+const PrintTable: React.FC<{ chunk: Chunk; fontSize: number }> = ({ chunk, fontSize }) => { const cell = makeCell(fontSize); const wrap = wrapCell(fontSize); const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.25 };
+  // Duty Offr / Rmks look vertically merged, but are rendered as one cell per
+  // row (no rowSpan): html2canvas (PDF export) drops rowSpan text and its
+  // right/bottom borders, leaving a blank faint area. Per-row cells with only
+  // the outer border drawn render identically in preview, print, PDF & Word.
+  const n = chunk.rows.length;
+  const mid = Math.floor((n - 1) / 2);
+  const rmksLines = chunk.rmks === '-' ? ['-'] : ['01xRifle (BD 08) with', '08xRds Live & 02xRds', 'Blank Cart for', 'each shift'];
+  const rmksStart = Math.max(0, mid - Math.floor((rmksLines.length - 1) / 2));
+  const mergedCell = (i: number, extra: React.CSSProperties = {}): React.CSSProperties => ({
+    ...cell, textAlign: 'center', verticalAlign: 'middle', color: '#000', background: '#fff', opacity: 1,
+    borderLeft: '1px solid #000', borderRight: '1px solid #000',
+    borderTop: i === 0 ? '1px solid #000' : '1px solid transparent',
+    borderBottom: i === n - 1 ? '1px solid #000' : '1px solid transparent',
+    ...extra,
+  });
+  return (
   <div style={{ marginTop: '2.5mm' }}>
     <div style={{ fontWeight: 700, fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, color: '#000', whiteSpace: 'nowrap' }}>Duty Post: {chunk.title}{chunk.cont ? ' (Contd)' : ''}</div>
-    <table className="sudharam-roster-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'auto', marginTop: '1mm' }}>
+    <table className="sudharam-roster-table" style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #000', tableLayout: 'fixed', marginTop: '1mm', background: '#fff', color: '#000' }}>
+      <colgroup><col style={{ width: '11%' }} /><col style={{ width: '9%' }} /><col style={{ width: '17%' }} /><col style={{ width: '9%' }} /><col style={{ width: '17%' }} /><col style={{ width: '13%' }} /><col style={{ width: '10%' }} /><col style={{ width: '14%' }} /></colgroup>
       <thead><tr>
         <th style={headCell}>Date</th>
         {chunk.showBd && <th style={headCell}>BD NO</th>}
@@ -122,8 +228,8 @@ const PrintTable: React.FC<{ chunk: Chunk; fontSize: number }> = ({ chunk, fontS
             {chunk.showBd && <td style={cell}>{r.bd2}</td>}
             <td style={wrap} colSpan={chunk.showBd ? 1 : 2}>{r.second}</td>
             <td style={cell}>{r.sby}</td>
-            {i === 0 && <td rowSpan={chunk.rows.length} style={{ ...cell, textAlign: 'center', fontWeight: 700 }}>WO Mehedee</td>}
-            {i === 0 && <td rowSpan={chunk.rows.length} style={wrap}>{chunk.rmks}</td>}
+            <td style={mergedCell(i, { fontWeight: 700, width: '26mm', whiteSpace: 'normal' })}>{i === mid ? 'WO Mehedee' : ''}</td>
+            <td style={mergedCell(i, { width: '44mm', whiteSpace: 'normal' })}>{rmksLines[i - rmksStart] || ''}</td>
           </tr>
         ))}
       </tbody>
@@ -136,7 +242,7 @@ const paginate = (sections: Section[], patrol: boolean, capMm: number, fontSize:
   const pages: { chunks: Chunk[]; patrol: boolean }[] = [];
   let page: { chunks: Chunk[]; patrol: boolean } = { chunks: [], patrol: false };
   // CONFIDENTIAL header (top) + footer (bottom) on EVERY page: reserve space.
-  const HEADER = 7, FOOTER = 7;
+  const HEADER = 5, FOOTER = 5;
   let used = HEADER + 22; // header + title block on page 1
   const CAP = capMm - FOOTER;
   const ROW = fontSize * 0.3528 * 1.3 + 2.6; // Arial line + 7px padding + border, mm (rows never cut)
@@ -166,6 +272,26 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [exportOpen, setExportOpen] = useState(false);
+  const [calTarget, setCalTarget] = useState<null | 'from' | 'to'>(null);
+  const [allocOpen, setAllocOpen] = useState(false);
+  const [allocMsg, setAllocMsg] = useState('');
+  const [allocSel, setAllocSel] = useState<Record<string, [string, string]>>({ 'MT Garage': ['LAC Rasel', 'AC Masum'], 'Armory': ['SNK Jayanta', 'SNK Jihad'], 'Main Gate': ['Civ Jakir', 'Civ Anwar'] });
+  const [allocRows, setAllocRows] = useState<Record<string, Row[]> | null>(null);
+  const runAllocate = () => {
+    setAllocRows({
+      'MT Garage': allocatePost('MT Garage', MT, from, to, allocSel['MT Garage'][0], allocSel['MT Garage'][1]),
+      'Armory': allocatePost('Armory', ARMORY, from, to, allocSel['Armory'][0], allocSel['Armory'][1]),
+      'Main Gate': allocatePost('Main Gate', GATE, from, to, allocSel['Main Gate'][0], allocSel['Main Gate'][1]),
+    });
+    setAllocMsg('Allocation Successful');
+    setAllocOpen(false); // close window, back to preview with allocation applied
+  };
+  const rowsFor = (post: string, pattern: Row[]): Row[] => {
+    const days = gen(pattern, from, to);
+    const alloc = allocRows && allocRows[post];
+    return alloc && alloc.length === days.length ? alloc.map((r, i) => ({ ...r, date: days[i].date })) : days;
+  };
+  const setPreset = (days: number) => { const d = new Date(from + 'T00:00:00'); d.setDate(d.getDate() + days - 1); setTo(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`); };
   const [pageSetup, setPageSetup] = useState<PageSetupConfig>(() => {
     try { return { paperSize: 'a4', orientation: 'landscape', margin: 'narrow', ...JSON.parse(localStorage.getItem('baf_sta_sudharam_roster_page_setup') || '{}') }; }
     catch { return { paperSize: 'a4', orientation: 'landscape', margin: 'narrow' }; }
@@ -182,7 +308,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const pageH = pageSetup.orientation === 'portrait' ? longMm : shortMm;
   const marginMm = pageSetup.margin === 'normal' ? 15 : 8;
   const cell = makeCell(fontSize);
-  const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center' };
+  const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center', verticalAlign: 'middle' };
   const fileBase = `Security Duty Roster ${fmtDt(from)} to ${fmtDt(to)}`;
   const buildPdfBlob = async (): Promise<Blob> => {
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
@@ -235,10 +361,10 @@ export const SudharamDutyRoster: React.FC<any> = () => {
     } catch { return fallback; }
   };
   const pages = useMemo(() => paginate([
-    { title: 'MT Garage', rows: gen(MT, from, to), firstLabel: shiftLabel('MT Garage', '1st Shift', '1st Shift Duty (1800-0000)'), secondLabel: shiftLabel('MT Garage', '2nd Shift', '2nd Shift Duty (0001-0600)'), rmks: rifle, showBd: true },
-    { title: 'Armory', rows: gen(ARMORY, from, to), firstLabel: shiftLabel('Armory', '1st Shift', '1st Shift Duty (1800-0000)'), secondLabel: shiftLabel('Armory', '2nd Shift', '2nd Shift Duty (0001-0600)'), rmks: rifle, showBd: true },
-    { title: 'Main Gate', rows: gen(GATE, from, to), firstLabel: shiftLabel('Main Gate', '1st Shift', '1st Shift Duty (0630-1300)'), secondLabel: shiftLabel('Main Gate', '2nd Shift', '2nd Shift Duty (1300-2000)'), rmks: '-', showBd: false },
-  ], true, pageH - marginMm * 2, fontSize), [from, to, pageH, marginMm, fontSize]);
+    { title: 'MT Garage', rows: rowsFor('MT Garage', MT), firstLabel: shiftLabel('MT Garage', '1st Shift', '1st Shift Duty (1800-0000)'), secondLabel: shiftLabel('MT Garage', '2nd Shift', '2nd Shift Duty (0001-0600)'), rmks: rifle, showBd: true },
+    { title: 'Armory', rows: rowsFor('Armory', ARMORY), firstLabel: shiftLabel('Armory', '1st Shift', '1st Shift Duty (1800-0000)'), secondLabel: shiftLabel('Armory', '2nd Shift', '2nd Shift Duty (0001-0600)'), rmks: rifle, showBd: true },
+    { title: 'Main Gate', rows: rowsFor('Main Gate', GATE), firstLabel: shiftLabel('Main Gate', '1st Shift', '1st Shift Duty (0630-1300)'), secondLabel: shiftLabel('Main Gate', '2nd Shift', '2nd Shift Duty (1300-2000)'), rmks: '-', showBd: false },
+  ], true, pageH - marginMm * 2, fontSize), [from, to, pageH, marginMm, fontSize, allocRows]);
   return (
     <div className="space-y-4">
       <style>{`
@@ -259,8 +385,12 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-xl font-black text-slate-900 dark:text-white">Duty Roster</h1>
         <div className="flex items-end gap-2">
-          <label className="text-[11px] font-bold">From<input type="date" value={from} onChange={e => setFrom(e.target.value)} className="block mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold" /></label>
-          <label className="text-[11px] font-bold">To<input type="date" value={to} onChange={e => setTo(e.target.value)} className="block mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold" /></label>
+          <label className="text-[11px] font-bold">From<button type="button" onClick={() => setCalTarget('from')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(from)}</button></label>
+          <label className="text-[11px] font-bold">To<button type="button" onClick={() => setCalTarget('to')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(to)}</button></label>
+          <div className="flex gap-1.5 pb-0.5">
+            <button type="button" onClick={() => setPreset(7)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer">7 Days</button>
+            <button type="button" onClick={() => setPreset(15)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer">15 Days</button>
+          </div>
           <div className="relative">
             <button type="button" onClick={() => setExportOpen(o => !o)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"><Download className="w-4 h-4" /> Export</button>
             {exportOpen && (
@@ -277,6 +407,44 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       <div className="print:hidden">
         <PageSetupBar value={pageSetup} onChange={setPageSetup} showMargin fontSize={fontSize} onFontSizeChange={setFontSize} defaultLabel="Default: A4 Landscape • Narrow Margin • Arial 12" />
       </div>
+      {/* Allocate — button above preview; options open in a separate window */}
+      <div className="print:hidden flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => setAllocOpen(true)} className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Allocate</button>
+        {allocMsg && <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{allocMsg}</span>}
+      </div>
+      {allocOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 print:hidden" onClick={() => setAllocOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Allocate Duty" onClick={e => e.stopPropagation()}
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#d6eadf] dark:border-[#0d5635]">
+              <h2 className="text-sm font-black text-slate-900 dark:text-white">Allocate Duty</h2>
+              <button type="button" aria-label="Close" onClick={() => setAllocOpen(false)} className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-[#0c4e2f] cursor-pointer"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="p-4 space-y-3">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-emerald-300/80">1st day ({fmtDt(from)}) 1st &amp; 2nd Shift select kore Allocate dile baki date gular duty rules maintain kore auto allocate hoye jbe.</div>
+              {Object.keys(POST_PEOPLE).map(post => (
+                <div key={post} className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-black w-24">{post}</span>
+                  {[0, 1].map(idx => (
+                    <label key={idx} className="text-[11px] font-bold">{idx === 0 ? '1st Shift' : '2nd Shift'}
+                      <select value={allocSel[post][idx]} onChange={e => setAllocSel(prev => ({ ...prev, [post]: idx === 0 ? [e.target.value, prev[post][1]] : [prev[post][0], e.target.value] as [string, string] }))}
+                        className="block mt-1 px-2 py-1.5 rounded-lg border border-[#d6eadf] dark:border-[#0d5635] bg-white dark:bg-[#083822] text-xs font-bold">
+                        {POST_PEOPLE[post].map(person => <option key={person.name} value={person.name}>{person.name}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-t border-[#d6eadf] dark:border-[#0d5635]">
+              <button type="button" onClick={runAllocate} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Allocate Now</button>
+              {allocRows && <button type="button" onClick={() => { setAllocRows(null); setAllocMsg(''); setAllocOpen(false); }} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#0d5635] text-xs font-bold cursor-pointer">Reset</button>}
+              <button type="button" onClick={() => setAllocOpen(false)} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#0d5635] text-xs font-bold cursor-pointer ml-auto">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+      <CalendarPickerModal isOpen={calTarget !== null} onClose={() => setCalTarget(null)} value={calTarget === 'to' ? to : from} onChange={(d: string) => { if (calTarget === 'to') setTo(d); else setFrom(d); setCalTarget(null); }} />
       <div ref={wrapRef} className="w-full">
         <div className="sudharam-print-pages">
           {pages.map((page, pi) => (
@@ -284,18 +452,18 @@ export const SudharamDutyRoster: React.FC<any> = () => {
               <div className="sudharam-page-label text-xs font-bold text-slate-500 dark:text-emerald-300/80 mb-1 print:hidden">Page {pi + 1} of {pages.length}</div>
               <div style={{ height: `${pageH * 3.7795 * scale}px`, marginBottom: '16px' }} className="overflow-hidden print:overflow-visible print:h-auto">
                 <div className="sudharam-print-page" style={{
-                  width: `${pageW}mm`, height: `${pageH}mm`, padding: `${marginMm}mm`, boxSizing: 'border-box',
+                  width: `${pageW}mm`, height: `${pageH}mm`, padding: `${Math.max(3, marginMm / 2)}mm ${marginMm}mm`, boxSizing: 'border-box',
                   background: '#fff', color: '#000', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`,
                   transform: `scale(${scale})`, transformOrigin: 'top left',
                   boxShadow: '0 4px 24px rgba(0,0,0,0.25)',
                   display: 'flex', flexDirection: 'column',
                 }}>
-                  <div data-conf-header="true" style={{ textAlign: 'center', fontWeight: 700, fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, letterSpacing: '2px', color: '#808080', flexShrink: 0 }}>CONFIDENTIAL</div>
+                  <div data-conf-header="true" style={{ textAlign: 'center', fontWeight: 700, fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, letterSpacing: '2px', color: '#808080', flexShrink: 0, lineHeight: 1.1 }}>CONFIDENTIAL</div>
                   <div style={{ flex: 1 }}>
                   {pi === 0 && (<>
-                    <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '16pt', textDecoration: 'underline', marginTop: '1mm' }}>SECURITY DUTY ROSTER</div>
+                    <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '16pt', textDecoration: 'underline', marginTop: '0.5mm' }}>SECURITY DUTY ROSTER</div>
                     <div style={{ textAlign: 'center', fontWeight: 700, fontSize: `${fontSize}pt` }}>BAF STA SUDHARAM</div>
-                    <div style={{ fontWeight: 700, fontSize: `${fontSize}pt`, marginTop: '2mm' }}>DT: {fmtDt(from)} TO {fmtDt(to)}</div>
+                    <div style={{ fontWeight: 700, fontSize: `${fontSize}pt`, marginTop: '1mm', textAlign: 'center' }}>DT: {fmtDt(from)} TO {fmtDt(to)}</div>
                   </>)}
                   {page.chunks.map((chunk, ci) => <PrintTable key={ci} chunk={chunk} fontSize={fontSize} />)}
                   {page.patrol && (
@@ -303,13 +471,13 @@ export const SudharamDutyRoster: React.FC<any> = () => {
                       <div style={{ fontWeight: 700, fontSize: `${fontSize}pt` }}>Patrol Duty</div>
                       <table className="sudharam-roster-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: '1mm' }}>
                         <colgroup><col style={{ width: '22%' }} /><col style={{ width: '78%' }} /></colgroup>
-                        <thead><tr><th style={{ ...headCell, textAlign: 'left' }}>Date</th><th style={{ ...headCell, textAlign: 'left' }}>Duty Pers</th></tr></thead>
-                        <tbody><tr><td style={cell}>{fmtDt(from)} to {fmtDt(to)}</td><td style={cell}>Flt Lt Ahsan/WO Mehedee/Sgt Yusuf</td></tr></tbody>
+                        <thead><tr><th style={{ ...headCell, textAlign: 'center', verticalAlign: 'middle' }}>Date</th><th style={{ ...headCell, textAlign: 'center', verticalAlign: 'middle' }}>Duty Pers</th></tr></thead>
+                        <tbody><tr><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>{fmtDt(from)} to {fmtDt(to)}</td><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>Flt Lt Ahsan/WO Mehedee/Sgt Yusuf</td></tr></tbody>
                       </table>
                     </div>
                   )}
                   </div>
-                  <div data-conf-footer="true" style={{ textAlign: 'center', fontWeight: 700, fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, letterSpacing: '2px', color: '#808080', flexShrink: 0, marginTop: '2mm' }}>CONFIDENTIAL</div>
+                  <div data-conf-footer="true" style={{ textAlign: 'center', fontWeight: 700, fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, letterSpacing: '2px', color: '#808080', flexShrink: 0, marginTop: '0.5mm', lineHeight: 1.1 }}>CONFIDENTIAL</div>
                 </div>
               </div>
             </div>

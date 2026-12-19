@@ -75,6 +75,8 @@ const DEFAULT_DUTIES: Duty[] = [
 export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] }) => {
   const [tab, setTab] = useState<'duty-list' | 'distribution'>('duty-list');
   const [distSer, setDistSer] = useState<number>(1);
+  const [armorySeq, setArmorySeq] = useState<string>(() => { try { return localStorage.getItem('baf_sta_sudharam_armory_duty_sequence') || '1st-2nd-1st-S/by'; } catch { return '1st-2nd-1st-S/by'; } });
+  useEffect(() => { try { localStorage.setItem('baf_sta_sudharam_armory_duty_sequence', armorySeq); } catch {} }, [armorySeq]);
   const [duties, setDuties] = useState<Duty[]>(() => {
     try { const saved = JSON.parse(localStorage.getItem(DUTY_KEY) || 'null'); return Array.isArray(saved) && saved.length ? saved.map((d:any)=>({...d, eligible:{ranks:d.eligible?.ranks||[]}})) : DEFAULT_DUTIES; }
     catch { return DEFAULT_DUTIES; }
@@ -123,7 +125,11 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
       return { ...prev, [bdNo]: next };
     });
 
-  const allRanks = useMemo(() => [...new Set(rows.map(a => a.rank).filter(Boolean))], [rows]);
+  const allRanks = useMemo(() => {
+    const cafeOrder = ['Flt Lt', 'MWO', 'SWO', 'WO', 'Sgt', 'Cpl', 'LAC', 'AC-1', 'AC', 'SNK', 'TM', 'Civ'];
+    const present = [...new Set(rows.map(a => a.rank).filter(Boolean))];
+    return [...cafeOrder.filter(r => present.includes(r)), ...present.filter(r => !cafeOrder.includes(r))];
+  }, [rows]);
   const eligibleCount = (d: Duty) => rows.filter(a => d.eligible.ranks.includes(a.rank)).length;
   const eligibleSummary = (d: Duty) => d.eligible.ranks.length ? d.eligible.ranks.join(', ') : 'All Ranks';
   const updateDuty = (serNo: number, fn: (d: Duty) => Duty) =>
@@ -288,8 +294,21 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                 </button>
               ))}
             </div>
-            <p className="pb-2 text-center text-[11px] font-bold text-slate-500">{sel?.name} — Eligible Rank ({sel?.eligible.ranks.join(', ')}) অনুযায়ী Nominal Roll • Days Interval = এক duty-র পর পরের duty পর্যন্ত gap দিন</p>
-            {sel && <div className="pb-2">{renderWeeklySummary(sel)}</div>}
+            <p className="pb-2 text-center text-[11px] font-bold text-slate-500">{sel?.name} — Eligible Rank ({sel?.eligible.ranks.join(', ')}) অনুযায়ী Nominal Roll{sel?.post !== 'Armory' && ' • Days Interval = এক duty-র পর পরের duty পর্যন্ত gap দিন'}</p>
+            {sel?.post === 'Armory' && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pb-3">
+                <label className="text-xs font-black">Duty Sequence
+                  <select value={armorySeq} onChange={e => setArmorySeq(e.target.value)} className="ml-2 px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#083822] text-xs sm:text-sm font-black">
+                    <option value="1st-2nd-1st-S/by">1st → 2nd → 1st → S/by</option>
+                    <option value="1st-2nd-S/by">1st → 2nd → S/by</option>
+                    <option value="2nd-1st-2nd-S/by">2nd → 1st → 2nd → S/by</option>
+                    <option value="1st-S/by-2nd">1st → S/by → 2nd</option>
+                  </select>
+                </label>
+                <span className="text-[11px] font-bold text-slate-500">Allocate-এ এই sequence maintain হবে</span>
+              </div>
+            )}
+            {sel && sel.post !== 'Armory' && <div className="pb-2">{renderWeeklySummary(sel)}</div>}
             <div className="overflow-x-auto">
             <table className="w-full text-xs" style={{ borderCollapse: 'collapse' }}>
               <thead>
@@ -299,9 +318,11 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                   <th className="px-2 py-2 text-left font-black">Rank</th>
                   <th className="px-2 py-2 text-left font-black">Name</th>
                   <th className="px-2 py-2 text-left font-black">Br/Trade</th>
+                  {sel?.post !== 'Armory' && <>
                   <th className="px-2 py-2 text-center font-black">Days Interval</th>
                   <th className="px-2 py-2 text-center font-black">Duty/Week</th>
                   <th className="px-2 py-2 text-center font-black">Shift</th>
+                  </>}
                 </tr>
               </thead>
               <tbody>
@@ -312,6 +333,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                     <td className="px-2 py-1.5 font-bold">{a.rank}</td>
                     <td className="px-2 py-1.5 font-bold">{a.fullName || a.name}</td>
                     <td className="px-2 py-1.5 font-bold">{a.trade}</td>
+                    {sel?.post !== 'Armory' && <>
                     <td className="px-2 py-1.5 text-center">
                       <input type="number" min="0" max="30" value={dist[a.bdNo]?.interval ?? ''}
                         onChange={e => setField(a.bdNo, 'interval', e.target.value)} className={inputCls} />
@@ -325,6 +347,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                         {SHIFT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
                       </select>
                     </td>
+                    </>}
                   </tr>
                 ))}
               </tbody>

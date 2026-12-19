@@ -543,3 +543,15 @@ html:not(.dark) ::placeholder { color: #64748b; }
   background-color: #ffffff !important;
   color: #000000 !important;
 }
+
+/* Roster print tables: complete outer borders on every page (preview=print=PDF) */
+.sudharam-roster-table { border: 1px solid #000 !important; border-collapse: collapse !important; }
+.sudharam-roster-table th, .sudharam-roster-table td { opacity: 1 !important; }
+@media print {
+  .sudharam-roster-table { border: 1px solid #000 !important; }
+  .sudharam-print-page td, .sudharam-print-page th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Roster tables: heading center, every cell vertical-center, Patrol center */
+.sudharam-roster-table th { text-align: center !important; vertical-align: middle !important; }
+.sudharam-roster-table td { vertical-align: middle !important; }
