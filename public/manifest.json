@@ -1,0 +1,54 @@
+{
+  "id": "/",
+  "short_name": "BAF STA SUDHARAM",
+  "name": "BAF STA SUDHARAM",
+  "description": "BAF STA SUDHARAM \u2014 Dashboard, Parade State, PT State, Nt Count State, Nominal Roll and Duty Roster.",
+  "icons": [
+    {
+      "src": "/pwa-192x192-trans.png?v=26",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512-trans.png?v=26",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192-full.png?v=26",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa-512x512-full.png?v=26",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "background_color": "#020617",
+  "display": "standalone",
+  "theme_color": "#020617",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "baf.stasudharam.app",
+      "url": "https://play.google.com/store/apps/details?id=baf.stasudharam.app"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://baf-stn-sudharam.pages.dev/manifest.json"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://baf-stn-sudharam.pages.dev/api/pwa-manifest"
+    }
+  ]
+}

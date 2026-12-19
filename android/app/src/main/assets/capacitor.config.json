@@ -1,0 +1,13 @@
+{
+  "appId": "baf.stasudharam.app",
+  "appName": "BAF STA SUDHARAM",
+  "webDir": "dist",
+  "server": {
+    "url": "https://baf-stn-sudharam.pages.dev",
+    "cleartext": false
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#020617"
+  }
+}

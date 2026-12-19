@@ -1,0 +1,1 @@
+[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "baf.stasudharam.app", "sha256_cert_fingerprints": ["0E:46:7B:0D:8A:E9:7F:F4:8B:99:1E:37:2F:89:DD:03:AC:1F:83:06:66:27:2D:C5:4C:73:DC:2D:20:C9:5F:7C"]}}]
