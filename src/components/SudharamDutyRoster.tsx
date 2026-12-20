@@ -414,16 +414,16 @@ export const SudharamDutyRoster: React.FC<any> = () => {
           <label className="text-[11px] font-bold">From<button type="button" onClick={() => setCalTarget('from')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(from)}</button></label>
           <label className="text-[11px] font-bold">To<button type="button" onClick={() => setCalTarget('to')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(to)}</button></label>
           <div className="flex gap-1.5 pb-0.5">
-            <button type="button" onClick={() => setPreset(7)} className="px-2.5 py-1.5 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer">7 Days</button>
-            <button type="button" onClick={() => setPreset(15)} className="px-2.5 py-1.5 rounded-lg border border-blue-600 text-blue-700 dark:text-blue-300 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer">15 Days</button>
+            <button type="button" onClick={() => setPreset(7)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer">7 Days</button>
+            <button type="button" onClick={() => setPreset(15)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer">15 Days</button>
           </div>
           <div className="relative">
-            <button type="button" onClick={() => setExportOpen(o => !o)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"><Download className="w-4 h-4" /> Export</button>
+            <button type="button" onClick={() => setExportOpen(o => !o)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"><Download className="w-4 h-4" /> Export</button>
             {exportOpen && (
               <div className="absolute right-0 top-full mt-1 z-50 w-40 rounded-xl border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] shadow-xl overflow-hidden">
-                <button type="button" onClick={exportPdf} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><FileText className="w-4 h-4" /> PDF</button>
-                <button type="button" onClick={exportWord} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><FileType className="w-4 h-4" /> Word</button>
-                <button type="button" onClick={exportPrint} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><Printer className="w-4 h-4" /> Print</button>
+                <button type="button" onClick={exportPdf} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><FileText className="w-4 h-4" /> PDF</button>
+                <button type="button" onClick={exportWord} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><FileType className="w-4 h-4" /> Word</button>
+                <button type="button" onClick={exportPrint} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><Printer className="w-4 h-4" /> Print</button>
               </div>
             )}
           </div>
@@ -435,8 +435,8 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       </div>
       {/* Allocate — button above preview; options open in a separate window */}
       <div className="print:hidden flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setAllocOpen(true)} className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">Allocate</button>
-        {allocMsg && <span className="text-xs font-bold text-blue-700 dark:text-blue-300">{allocMsg}</span>}
+        <button type="button" onClick={() => setAllocOpen(true)} className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Allocate</button>
+        {allocMsg && <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{allocMsg}</span>}
       </div>
       {allocOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 print:hidden" onClick={() => setAllocOpen(false)}>
@@ -444,10 +444,10 @@ export const SudharamDutyRoster: React.FC<any> = () => {
             className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] shadow-2xl">
             <div className="flex items-center justify-between px-4 py-3 border-b border-[#e2e8f0] dark:border-[#334155]">
               <h2 className="text-sm font-black text-slate-900 dark:text-white">Allocate Duty</h2>
-              <button type="button" aria-label="Close" onClick={() => setAllocOpen(false)} className="p-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-[#1e3a5f] cursor-pointer"><X className="w-4 h-4" /></button>
+              <button type="button" aria-label="Close" onClick={() => setAllocOpen(false)} className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><X className="w-4 h-4" /></button>
             </div>
             <div className="p-4 space-y-3">
-              <div className="text-[11px] font-bold text-slate-500 dark:text-blue-300/80">1st day ({fmtDt(from)}) 1st &amp; 2nd Shift select kore Allocate dile baki date gular duty rules maintain kore auto allocate hoye jbe.</div>
+              <div className="text-[11px] font-bold text-slate-500 dark:text-emerald-300/80">1st day ({fmtDt(from)}) 1st &amp; 2nd Shift select kore Allocate dile baki date gular duty rules maintain kore auto allocate hoye jbe.</div>
               {Object.keys(POST_PEOPLE).map(post => (
                 <div key={post} className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-black w-24">{post}</span>
@@ -463,7 +463,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-t border-[#e2e8f0] dark:border-[#334155]">
-              <button type="button" onClick={runAllocate} className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">Allocate Now</button>
+              <button type="button" onClick={runAllocate} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Allocate Now</button>
               {allocRows && <button type="button" onClick={() => { setAllocRows(null); setAllocMsg(''); setAllocOpen(false); }} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] text-xs font-bold cursor-pointer">Reset</button>}
               <button type="button" onClick={() => setAllocOpen(false)} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] text-xs font-bold cursor-pointer ml-auto">Cancel</button>
             </div>
@@ -475,7 +475,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
         <div className="sudharam-print-pages">
           {pages.map((page, pi) => (
             <div key={pi}>
-              <div className="sudharam-page-label text-xs font-bold text-slate-500 dark:text-blue-300/80 mb-1 print:hidden">Page {pi + 1} of {pages.length}</div>
+              <div className="sudharam-page-label text-xs font-bold text-slate-500 dark:text-emerald-300/80 mb-1 print:hidden">Page {pi + 1} of {pages.length}</div>
               <div style={{ height: `${pageH * 3.7795 * scale}px`, marginBottom: '16px' }} className="overflow-hidden print:overflow-visible print:h-auto">
                 <div className="sudharam-print-page" style={{
                   width: `${pageW}mm`, height: `${pageH}mm`, padding: `${Math.max(3, marginMm / 2)}mm ${marginMm}mm`, boxSizing: 'border-box',

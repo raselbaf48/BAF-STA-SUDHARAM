@@ -298,7 +298,7 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
                     isBeforeMin
                       ? 'opacity-35 cursor-not-allowed text-slate-400 dark:text-slate-600'
                       : isMultiSelected
-                      ? 'bg-blue-600 text-white shadow-md ring-2 ring-blue-400/50 scale-105 cursor-pointer font-black'
+                      ? 'bg-emerald-600 text-white shadow-md ring-2 ring-emerald-400/50 scale-105 cursor-pointer font-black'
                       : isSelected
                       ? 'bg-indigo-600 text-white shadow-md scale-105 cursor-pointer'
                       : isToday
@@ -340,7 +340,7 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
                       key={dStr}
                       onClick={() => setSelectedDates((prev) => prev.filter((x) => x !== dStr))}
                       title="Click to remove date"
-                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-bold cursor-pointer hover:bg-rose-600 transition-colors"
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold cursor-pointer hover:bg-rose-600 transition-colors"
                     >
                       <span>{formatShortDateChip(dStr)}</span>
                       <X className="w-2.5 h-2.5" />
@@ -378,7 +378,7 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
                 onClick={handleApplyMultiDates}
                 className={`flex items-center space-x-1 px-3.5 py-1.5 text-xs font-black rounded-lg transition-all shadow-xs ${
                   selectedDates.length > 0
-                    ? 'bg-blue-600 hover:bg-blue-700 text-white cursor-pointer'
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
                     : 'bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed'
                 }`}
               >

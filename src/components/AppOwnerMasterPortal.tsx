@@ -1402,7 +1402,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
 
           {/* Header Titles — Same Typography & Pill Style as Normal Login Portal */}
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[10px] font-bold uppercase tracking-widest">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
               <Shield className="w-3 h-3" />
               <span>MASTER CONTROL PORTAL</span>
             </div>
@@ -1425,7 +1425,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                 <UserCheck
                   className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10 transition-colors duration-200 ${
                     isMasterIdFocused || masterUserId.trim().length > 0
-                      ? 'text-blue-500'
+                      ? 'text-emerald-500'
                       : 'text-slate-400'
                   }`}
                 />
@@ -1445,14 +1445,14 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     setAuthError('');
                   }}
                   placeholder=" "
-                  className="w-full pl-10 pr-4 pt-4 pb-2 bg-slate-50 dark:bg-[#090f1d] border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-full pl-10 pr-4 pt-4 pb-2 bg-slate-50 dark:bg-[#090f1d] border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
                   autoFocus
                 />
                 <label
                   htmlFor="master-portal-userid-input"
                   className={`absolute pointer-events-none uppercase tracking-wider font-bold transition-all duration-200 px-1.5 rounded ${
                     isMasterIdFocused || masterUserId.trim().length > 0
-                      ? '-top-2 left-8 text-[10px] bg-white dark:bg-[#0d1526] text-blue-600 dark:text-blue-400'
+                      ? '-top-2 left-8 text-[10px] bg-white dark:bg-[#0d1526] text-emerald-600 dark:text-emerald-400'
                       : 'top-1/2 -translate-y-1/2 left-9 text-xs text-slate-400 dark:text-slate-500 bg-transparent'
                   }`}
                 >
@@ -1467,7 +1467,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                 <Lock
                   className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10 transition-colors duration-200 ${
                     isMasterPinFocused || masterPin.trim().length > 0
-                      ? 'text-blue-500'
+                      ? 'text-emerald-500'
                       : 'text-slate-400'
                   }`}
                 />
@@ -1492,13 +1492,13 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                       WebkitTextSecurity: showMasterPin ? 'none' : 'disc',
                     } as React.CSSProperties
                   }
-                  className="w-full pl-10 pr-10 pt-4 pb-2 bg-slate-50 dark:bg-[#090f1d] border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-full pl-10 pr-10 pt-4 pb-2 bg-slate-50 dark:bg-[#090f1d] border border-slate-300 dark:border-slate-700/80 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 />
                 <label
                   htmlFor="master-portal-pin-input"
                   className={`absolute pointer-events-none uppercase tracking-wider font-bold transition-all duration-200 px-1.5 rounded ${
                     isMasterPinFocused || masterPin.trim().length > 0
-                      ? '-top-2 left-8 text-[10px] bg-white dark:bg-[#0d1526] text-blue-600 dark:text-blue-400'
+                      ? '-top-2 left-8 text-[10px] bg-white dark:bg-[#0d1526] text-emerald-600 dark:text-emerald-400'
                       : 'top-1/2 -translate-y-1/2 left-9 text-xs text-slate-400 dark:text-slate-500 bg-transparent'
                   }`}
                 >
@@ -1518,7 +1518,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-900/30 cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/30 cursor-pointer disabled:opacity-50"
             >
               {isLoggingIn ? (
                 <>
@@ -1538,12 +1538,12 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
         /* PROFESSIONAL APP-STYLE MASTER CONTROL CENTER (2-COLUMN SIDEBAR + WORKSPACE LAYOUT) */
         <div className="w-full h-full bg-slate-50 dark:bg-slate-900 overflow-hidden text-slate-900 dark:text-white flex flex-col relative">
           {/* Mobile Top Bar (matches main app TopHeader pattern) */}
-          <div className="lg:hidden flex items-center justify-between gap-2 px-4 py-3 bg-[#eff6ff] dark:bg-[#0f172a] border-b border-[#dbeafe] dark:border-[#1e3a5f] shrink-0">
+          <div className="lg:hidden flex items-center justify-between gap-2 px-4 py-3 bg-[#ecfdf5] dark:bg-[#0f172a] border-b border-[#d1fae5] dark:border-[#064e3b] shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
-                className="p-2 rounded-xl text-slate-700 dark:text-blue-100 hover:bg-white/70 dark:hover:bg-slate-800 cursor-pointer"
+                className="p-2 rounded-xl text-slate-700 dark:text-emerald-100 hover:bg-white/70 dark:hover:bg-slate-800 cursor-pointer"
                 title="Open Menu"
               >
                 <Menu className="w-5 h-5" />
@@ -1596,9 +1596,9 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
           >
             <div>
               {/* Brand Header */}
-              <div className="px-4 py-4 bg-[#eff6ff] dark:bg-[#0f172a] border-b border-[#dbeafe] dark:border-[#1e3a5f] flex items-center gap-3">
+              <div className="px-4 py-4 bg-[#ecfdf5] dark:bg-[#0f172a] border-b border-[#d1fae5] dark:border-[#064e3b] flex items-center gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/10 border border-blue-500/30 flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-sm">
                     <img
                       src="/155-uasu-baf-logo.png"
                       alt="Master Control Emblem"
@@ -1612,7 +1612,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     <h1 className="text-sm font-black tracking-tight text-slate-900 dark:text-white truncate">
                       Master Control Center
                     </h1>
-                    <p className="text-[11px] font-bold text-blue-700 dark:text-blue-400 truncate">
+                    <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 truncate">
                       {currentMasterCreds.masterRank || 'MWO'} {currentMasterCreds.masterName || 'Master Owner'}
                     </p>
                     <p className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 truncate">
@@ -1646,7 +1646,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === 'offices'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1673,7 +1673,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === 'approvals'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1704,7 +1704,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === 'cloud_pool'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1731,7 +1731,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === 'cloud_quota'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1747,7 +1747,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         ? 'bg-rose-500 text-white animate-pulse'
                         : quotaTelemetry.overallPercent >= 70
                         ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                        : 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30'
+                        : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                     }`}
                   >
                     {quotaTelemetry.overallPercent.toFixed(1)}%
@@ -1762,7 +1762,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === 'maintenance'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1793,7 +1793,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === 'settings'
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -1808,11 +1808,11 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
 
             {/* Sidebar Bottom Footer */}
             <div className="mt-auto flex flex-col gap-3 p-4 border-t border-slate-200 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/40">
-              <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
+                <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   <span>System Status</span>
                   <span className="inline-flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                     ONLINE
                   </span>
                 </div>
@@ -1825,7 +1825,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               <button
                 type="button"
                 onClick={() => loadMasterData(true)}
-                className="w-full py-2.5 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+                className="w-full py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
               >
                 <RefreshCw className={`w-4 h-4 ${isSyncingBackground ? 'animate-spin' : ''}`} />
                 <span>Sync Now</span>
@@ -1870,7 +1870,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                       ? 'Global System Maintenance Mode'
                       : 'Master Profile, Security & Credentials'}
                   </h2>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                     <ShieldCheck className="w-3 h-3" />
                     Pre-Loaded Realtime
                   </span>
@@ -1897,7 +1897,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors border border-slate-200/80 dark:border-slate-700"
                 >
                   <RefreshCw
-                    className={`w-3.5 h-3.5 text-blue-500 ${
+                    className={`w-3.5 h-3.5 text-emerald-500 ${
                       isSyncingBackground ? 'animate-spin' : ''
                     }`}
                   />
@@ -1920,7 +1920,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div
                   onClick={() => setActiveTab('offices')}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:border-blue-500/40 transition-all cursor-pointer flex items-center justify-between"
+                  className="p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:border-emerald-500/40 transition-all cursor-pointer flex items-center justify-between"
                 >
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -1929,11 +1929,11 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     <p className="text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white mt-1">
                       {totalOffices}
                     </p>
-                    <p className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 mt-0.5">
+                    <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
                       Total Configured Units
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Building2 className="w-5 h-5" />
                   </div>
                 </div>
@@ -1980,14 +1980,14 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                       Active Offices
                     </p>
-                    <p className="text-2xl font-black font-mono tabular-nums text-blue-600 dark:text-blue-400 mt-1">
+                    <p className="text-2xl font-black font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
                       {activeOfficesCount}
                     </p>
                     <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
                       Enabled & Operational
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                     <Activity className="w-5 h-5" />
                   </div>
                 </div>
@@ -1995,15 +1995,15 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
 
               {/* Auto-Dismissing Action Feedback Banner (Disappears after 5 seconds) */}
               {approvalBanner && (
-                <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/80 border border-blue-300 dark:border-blue-800 flex items-center justify-between gap-3 text-xs text-blue-800 dark:text-blue-200 shadow-sm animate-fadeIn">
+                <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-800 flex items-center justify-between gap-3 text-xs text-emerald-800 dark:text-emerald-200 shadow-sm animate-fadeIn">
                   <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span className="font-bold">{approvalBanner}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setApprovalBanner('')}
-                    className="text-blue-600/70 hover:text-blue-800 dark:text-blue-300 dark:hover:text-white cursor-pointer p-1"
+                    className="text-emerald-600/70 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-white cursor-pointer p-1"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -2022,7 +2022,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search registered office by unit name, base, or office code..."
-                        className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                     <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2">
@@ -2075,7 +2075,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                             className={`rounded-2xl border transition-all flex flex-col justify-between p-5 shadow-sm ${
                               isDisabled
                                 ? 'bg-slate-100/70 dark:bg-slate-950/50 border-rose-500/30 opacity-85'
-                                : 'bg-white dark:bg-slate-950 border-slate-200/90 dark:border-slate-800 hover:border-blue-500/40'
+                                : 'bg-white dark:bg-slate-950 border-slate-200/90 dark:border-slate-800 hover:border-emerald-500/40'
                             }`}
                           >
                             <div>
@@ -2122,7 +2122,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                     </div>
                                     <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
                                       <span className="inline-flex items-center gap-1">
-                                        <MapPin className="w-3 h-3 text-blue-500" />
+                                        <MapPin className="w-3 h-3 text-emerald-500" />
                                         {baseName}
                                       </span>
                                       {sloganText ? (
@@ -2139,7 +2139,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                   className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider shrink-0 border ${
                                     isDisabled
                                       ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                                      : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30'
+                                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                                   }`}
                                 >
                                   {isDisabled ? 'DISABLED' : 'ACTIVE'}
@@ -2153,7 +2153,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                     <p className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                       Office Code
                                     </p>
-                                    <p className="font-mono font-bold text-blue-600 dark:text-blue-400 truncate mt-0.5">
+                                    <p className="font-mono font-bold text-emerald-600 dark:text-emerald-400 truncate mt-0.5">
                                       {code}
                                     </p>
                                   </div>
@@ -2259,8 +2259,8 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                 >
                                   {isCopied ? (
                                     <>
-                                      <Check className="w-3.5 h-3.5 text-blue-500" />
-                                      <span className="text-blue-600 dark:text-blue-400">
+                                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                                      <span className="text-emerald-600 dark:text-emerald-400">
                                         Copied
                                       </span>
                                     </>
@@ -2285,7 +2285,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                       }
                                       className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors border ${
                                         isDisabled
-                                          ? 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30'
+                                          ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                                           : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
                                       }`}
                                     >
@@ -2323,7 +2323,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                 type="button"
                                 onClick={() => handleEnterOfficeAsMaster(office)}
                                 disabled={isEntering}
-                                className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors disabled:opacity-50"
+                                className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors disabled:opacity-50"
                               >
                                 {isEntering ? (
                                   <>
@@ -2367,7 +2367,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         return (
                           <div
                             key={req.id}
-                            className="p-3.5 rounded-2xl border bg-white dark:bg-slate-950 border-amber-500/40 hover:border-blue-500/50 transition-all shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3"
+                            className="p-3.5 rounded-2xl border bg-white dark:bg-slate-950 border-amber-500/40 hover:border-emerald-500/50 transition-all shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3"
                           >
                             {/* Left: Office Identity */}
                             <div className="flex items-center gap-3 min-w-[210px] max-w-[260px] shrink-0">
@@ -2387,7 +2387,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                   <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">
                                     {req.officeName}
                                   </h3>
-                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-100 dark:bg-slate-900 text-blue-600 dark:text-blue-400 border border-slate-200 dark:border-slate-800">
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-100 dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-800">
                                     {req.officeCode}
                                   </span>
                                 </div>
@@ -2403,7 +2403,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                 <p className="text-[9px] font-bold uppercase text-slate-400">
                                   USER ID (BD NO)
                                 </p>
-                                <p className="font-mono font-black text-blue-600 dark:text-blue-400 truncate">
+                                <p className="font-mono font-black text-emerald-600 dark:text-emerald-400 truncate">
                                   BD/{req.bdNo}
                                 </p>
                               </div>
@@ -2483,7 +2483,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                 type="button"
                                 disabled={isProcessing}
                                 onClick={() => handleInstantApproveRequest(req)}
-                                className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-colors disabled:opacity-50"
+                                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-colors disabled:opacity-50"
                               >
                                 {isProcessing ? (
                                   <>
@@ -2521,7 +2521,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                             <h3 className="text-sm font-black text-slate-900 dark:text-white">
                               Primary Default Cloud
                             </h3>
-                            <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                            <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                               ACTIVE HQ
                             </span>
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
@@ -2652,7 +2652,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                   className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border shrink-0 ${
                                     isPaused
                                       ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                                      : 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30'
+                                      : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                                   }`}
                                 >
                                   {shard.status}
@@ -2676,7 +2676,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                 <div
                                   className={`p-2 rounded-lg text-[11px] font-semibold border ${
                                     testRes.ok && testRes.rulesReady !== false
-                                      ? 'bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-300'
+                                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                                       : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
                                   }`}
                                 >
@@ -2705,7 +2705,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                     onClick={() => handleTogglePoolShardStatus(shard)}
                                     className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                                       isPaused
-                                        ? 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30'
+                                        ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                                         : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
                                     }`}
                                   >
@@ -2745,7 +2745,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4 max-w-3xl"
                   >
                     <div className="flex items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-3">
-                      <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                         <Plus className="w-4 h-4" />
                       </div>
                       <div>
@@ -2766,8 +2766,8 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     )}
 
                     {poolFormSuccess && (
-                      <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-xs font-bold text-blue-700 dark:text-blue-200 flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                      <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-700 dark:text-emerald-200 flex items-start gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         <span>{poolFormSuccess}</span>
                       </div>
                     )}
@@ -2782,7 +2782,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                           value={poolOwnerEmailInput}
                           onChange={(e) => setPoolOwnerEmailInput(e.target.value)}
                           placeholder="e.g. account2@gmail.com"
-                          className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                          className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                       <div className="space-y-1">
@@ -2794,7 +2794,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                           value={poolLabelInput}
                           onChange={(e) => setPoolLabelInput(e.target.value)}
                           placeholder="e.g. Cloud Shard #2 (F-7 / Regional)"
-                          className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                          className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                       <div className="space-y-1">
@@ -2806,7 +2806,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                           value={poolDbIdInput}
                           onChange={(e) => setPoolDbIdInput(e.target.value)}
                           placeholder="Leave blank for (default)"
-                          className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                          className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                     </div>
@@ -2823,7 +2823,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                           setPoolFormError('');
                         }}
                         placeholder={`Paste firebaseConfig here, e.g.:\n{ "apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..." }`}
-                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 resize-y"
+                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 resize-y"
                       />
                     </div>
 
@@ -2831,7 +2831,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                       <button
                         type="submit"
                         disabled={isAddingShard || !poolConfigInput.trim()}
-                        className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 shadow-md cursor-pointer transition-colors"
+                        className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 shadow-md cursor-pointer transition-colors"
                       >
                         {isAddingShard ? (
                           <>
@@ -2899,7 +2899,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         }
                         placeholder="e.g. System is down for scheduled upgrades."
                         rows={4}
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white resize-none text-sm"
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white resize-none text-sm"
                       />
                     </div>
 
@@ -2931,7 +2931,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                             onChange={(e) =>
                               setMaintDraft({ ...maintDraft, startTime: e.target.value })
                             }
-                            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white text-sm"
+                            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white text-sm"
                           />
                         </div>
                         <div className="space-y-1.5">
@@ -2944,7 +2944,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                             onChange={(e) =>
                               setMaintDraft({ ...maintDraft, endTime: e.target.value })
                             }
-                            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 text-slate-900 dark:text-white text-sm"
+                            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white text-sm"
                           />
                         </div>
                       </div>
@@ -3048,8 +3048,8 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     used: quotaTelemetry.writes,
                     limit: FIREBASE_DAILY_LIMITS.WRITE,
                     pct: quotaTelemetry.writesPercent,
-                    barClass: quotaTelemetry.writesPercent >= 90 ? 'bg-rose-500' : quotaTelemetry.writesPercent >= 70 ? 'bg-amber-500' : 'bg-blue-500',
-                    badgeClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
+                    barClass: quotaTelemetry.writesPercent >= 90 ? 'bg-rose-500' : quotaTelemetry.writesPercent >= 70 ? 'bg-amber-500' : 'bg-emerald-500',
+                    badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
                   },
                   {
                     label: 'Daily Deletes',
@@ -3069,7 +3069,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         ? 'border-rose-500/40'
                         : statusTone === 'amber'
                         ? 'border-amber-500/40'
-                        : 'border-blue-500/30'
+                        : 'border-emerald-500/30'
                     }`}>
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="flex items-start gap-3.5">
@@ -3078,7 +3078,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                               ? 'bg-rose-500/15 border-rose-500/30 text-rose-600 dark:text-rose-400'
                               : statusTone === 'amber'
                               ? 'bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-400'
-                              : 'bg-blue-500/15 border-blue-500/30 text-blue-600 dark:text-blue-400'
+                              : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                           }`}>
                             <Gauge className="w-6 h-6" />
                           </div>
@@ -3092,7 +3092,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                   ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 animate-pulse'
                                   : statusTone === 'amber'
                                   ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                                  : 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30'
+                                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                               }`}>
                                 {quotaTelemetry.serverQuotaExhausted
                                   ? '429 QUOTA EXHAUSTED'
@@ -3103,7 +3103,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                               Active Quota Date (PT): <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{quotaTelemetry.quotaDatePt}</span> •
-                              Auto-resets to <span className="font-bold text-blue-600 dark:text-blue-400">0%</span> when Firebase daily reset hits at Midnight PT (<span className="font-mono font-semibold">{resetBdTimeText}</span>)
+                              Auto-resets to <span className="font-bold text-emerald-600 dark:text-emerald-400">0%</span> when Firebase daily reset hits at Midnight PT (<span className="font-mono font-semibold">{resetBdTimeText}</span>)
                             </p>
                             {quotaTelemetry.serverQuotaExhausted && quotaTelemetry.serverQuotaErrorMsg && (
                               <p className="mt-1.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">
@@ -3116,7 +3116,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         <div className="flex flex-wrap items-center gap-3 shrink-0">
                           <div className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-right">
                             <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1 justify-end">
-                              <Clock className="w-3 h-3 text-blue-500" />
+                              <Clock className="w-3 h-3 text-emerald-500" />
                               Auto Daily Reset In
                             </p>
                             <p className="text-sm font-mono font-black text-slate-900 dark:text-white mt-0.5">
@@ -3145,7 +3145,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                 ? 'bg-rose-500'
                                 : statusTone === 'amber'
                                 ? 'bg-amber-500'
-                                : 'bg-blue-500'
+                                : 'bg-emerald-500'
                             }`}
                             style={{ width: `${Math.max(quotaTelemetry.overallPercent > 0 ? 1.5 : 0, Math.min(100, quotaTelemetry.overallPercent))}%` }}
                           />
@@ -3200,7 +3200,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                         <div className="flex items-center gap-2.5">
-                          <BarChart3 className="w-4 h-4 text-blue-500" />
+                          <BarChart3 className="w-4 h-4 text-emerald-500" />
                           <div>
                             <h4 className="text-sm font-black text-slate-900 dark:text-white">
                               Why Quota Was Used (Live Breakdown by Reason &amp; Collection)
@@ -3249,7 +3249,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                         row.opType === 'READ'
                                           ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
                                           : row.opType === 'WRITE'
-                                          ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                                           : 'bg-purple-500/15 text-purple-600 dark:text-purple-400'
                                       }`}>
                                         {row.opType}
@@ -3309,7 +3309,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                   ev.opType === 'READ'
                                     ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
                                     : ev.opType === 'WRITE'
-                                    ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                                     : 'bg-purple-500/15 text-purple-600 dark:text-purple-400'
                                 }`}>
                                   {ev.opType} +{ev.count}
@@ -3337,7 +3337,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               {activeTab === 'settings' && (
                 <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-2xl space-y-5 shadow-sm">
                   <div className="flex items-start gap-3.5 border-b border-slate-200 dark:border-slate-800 pb-4">
-                    <div className="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <KeyRound className="w-5 h-5" />
                     </div>
                     <div>
@@ -3358,15 +3358,15 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   )}
 
                   {masterSettingsSuccess && (
-                    <div className="p-3 bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-blue-700 dark:text-blue-200">
+                    <div className="p-3 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-between gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-200">
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                         <span>{masterSettingsSuccess}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setMasterSettingsSuccess('')}
-                        className="text-blue-600 hover:text-blue-800 dark:text-blue-300 cursor-pointer"
+                        className="text-emerald-600 hover:text-emerald-800 dark:text-emerald-300 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -3390,7 +3390,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                               setMasterSettingsError('');
                             }}
                             placeholder="e.g. MWO, SWO, WO, Sgt"
-                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                           />
                           <datalist id="master-rank-suggestions">
                             <option value="MWO" />
@@ -3419,7 +3419,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                               setMasterSettingsError('');
                             }}
                             placeholder="e.g. Md Rasel Mia"
-                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                           />
                         </div>
                       </div>
@@ -3438,7 +3438,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                               setMasterSettingsError('');
                             }}
                             placeholder="e.g. 48456"
-                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                           />
                         </div>
                       </div>
@@ -3457,12 +3457,12 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                               setMasterSettingsError('');
                             }}
                             placeholder="Enter Current Master PIN"
-                            className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                            className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                           />
                           <button
                             type="button"
                             onClick={() => setShowSettingsPins(!showSettingsPins)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-500 cursor-pointer"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-500 cursor-pointer"
                           >
                             {showSettingsPins ? (
                               <EyeOff className="w-4 h-4" />
@@ -3485,7 +3485,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                             setMasterSettingsError('');
                           }}
                           placeholder="Leave blank to keep current PIN"
-                          className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                          className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                         />
                       </div>
 
@@ -3501,7 +3501,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                             setMasterSettingsError('');
                           }}
                           placeholder="Confirm New Master PIN"
-                          className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                          className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                     </div>
@@ -3510,7 +3510,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                       <button
                         type="submit"
                         disabled={isSavingMasterCreds}
-                        className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow-md cursor-pointer transition-colors disabled:opacity-50"
+                        className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 shadow-md cursor-pointer transition-colors disabled:opacity-50"
                       >
                         {isSavingMasterCreds ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -3537,7 +3537,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                       confirmAction.type === 'APPROVE_REQUEST' ||
                       (confirmAction.type === 'TOGGLE_OFFICE_STATUS' &&
                         confirmAction.nextStatus === 'ACTIVE')
-                        ? 'bg-blue-500/15 border-blue-500/30 text-blue-500'
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-500'
                         : confirmAction.type === 'TOGGLE_OFFICE_STATUS'
                         ? 'bg-amber-500/15 border-amber-500/30 text-amber-500'
                         : 'bg-rose-500/15 border-rose-500/30 text-rose-500'
@@ -3593,7 +3593,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                       confirmAction.type === 'APPROVE_REQUEST' ||
                       (confirmAction.type === 'TOGGLE_OFFICE_STATUS' &&
                         confirmAction.nextStatus === 'ACTIVE')
-                        ? 'bg-blue-600 hover:bg-blue-500'
+                        ? 'bg-emerald-600 hover:bg-emerald-500'
                         : confirmAction.type === 'TOGGLE_OFFICE_STATUS'
                         ? 'bg-amber-600 hover:bg-amber-500'
                         : 'bg-rose-600 hover:bg-rose-500'
@@ -3617,7 +3617,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
           {/* SEPARATE POPUP WINDOW FOR NEW OFFICE APPROVAL SUCCESS */}
           {approvedSuccessModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-fadeIn">
-              <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-blue-500/40 rounded-2xl p-6 shadow-2xl space-y-5 text-slate-900 dark:text-white relative">
+              <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 shadow-2xl space-y-5 text-slate-900 dark:text-white relative">
                 <button
                   type="button"
                   onClick={() => setApprovedSuccessModal(null)}
@@ -3627,10 +3627,10 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                 </button>
 
                 <div className="flex flex-col items-center text-center space-y-2">
-                  <div className="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-500/40 text-blue-500 flex items-center justify-center shadow-lg">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-500 flex items-center justify-center shadow-lg">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase tracking-widest">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase tracking-widest">
                     APPROVAL SUCCESSFUL
                   </span>
                   <h3 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
@@ -3653,7 +3653,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         {approvedSuccessModal.officeName}
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Code: <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{approvedSuccessModal.officeCode}</span> • {approvedSuccessModal.officeBase}
+                        Code: <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{approvedSuccessModal.officeCode}</span> • {approvedSuccessModal.officeBase}
                       </p>
                     </div>
                   </div>
@@ -3661,7 +3661,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div>
                       <span className="text-slate-400 uppercase font-bold text-[9px] block">User ID (BD No)</span>
-                      <span className="font-mono font-black text-blue-600 dark:text-blue-400">BD/{approvedSuccessModal.bdNo}</span>
+                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400">BD/{approvedSuccessModal.bdNo}</span>
                     </div>
                     <div>
                       <span className="text-slate-400 uppercase font-bold text-[9px] block">Full Name</span>
@@ -3707,7 +3707,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                         setActiveTab('offices');
                       }
                     }}
-                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>Enter Office</span>
@@ -3742,10 +3742,10 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
 
                   <div className="flex items-center gap-2">
                     <span
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[11px] font-black uppercase tracking-wider"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[11px] font-black uppercase tracking-wider"
                       title="Login history is auto-syncing in realtime"
                     >
-                      <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       Live
                     </span>
                     <button
@@ -3854,7 +3854,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                     )
                                   : 'Unknown'}
                               </td>
-                              <td className="py-2.5 px-3 font-mono font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                                 {log.bdNo || '-'}
                               </td>
                               <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white whitespace-nowrap">
@@ -4039,9 +4039,9 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
 
                   {/* Live Match Indicator */}
                   {modalSavedMatch && !fbModalConfigText.trim() ? (
-                    <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-blue-700 dark:text-blue-300 flex items-start justify-between gap-2">
+                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         <div>
                           <p className="font-bold">
                             Matched Firebase Project: <span className="font-mono">{modalSavedMatch.firebaseConfig.projectId}</span>
@@ -4125,7 +4125,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                   type="button"
                                   disabled={isSwitchingOfficeFirebase}
                                   onClick={() => void handleConnectDiscoveredProject(proj)}
-                                  className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold cursor-pointer shrink-0"
+                                  className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer shrink-0"
                                 >
                                   Connect
                                 </button>

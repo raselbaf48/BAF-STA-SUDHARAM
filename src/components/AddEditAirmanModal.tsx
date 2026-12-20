@@ -330,16 +330,16 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-xs p-0 sm:p-4 overflow-y-auto">
       <div className="bg-white dark:bg-slate-900 border-0 sm:border border-slate-200 dark:border-slate-800 rounded-none sm:rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden my-0 sm:my-6 h-full sm:h-auto">
         {/* Modal Header */}
-        <div className="bg-linear-to-r from-slate-900 via-slate-800 to-blue-950 text-white p-5 flex items-center justify-between border-b border-slate-800">
+        <div className="bg-linear-to-r from-slate-900 via-slate-800 to-emerald-950 text-white p-5 flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center font-bold">
               <User className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-base font-bold text-white">
                 {airmanToEdit ? 'Edit Airman Details' : `Add New Airman to ${variant === 'biodata' ? 'Biodata Register' : 'Nominal Roll'}`}
               </h2>
-              <p className="text-xs text-blue-300/80">{getActiveOfficeIdentity().officeName} • Personnel Registry</p>
+              <p className="text-xs text-emerald-300/80">{getActiveOfficeIdentity().officeName} • Personnel Registry</p>
             </div>
           </div>
           <div className="flex items-center space-x-1.5">
@@ -377,7 +377,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   if (validationError) setValidationError('');
                 }}
                 placeholder=""
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -394,7 +394,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                     if (validationError) setValidationError('');
                   }}
                   placeholder=""
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
               <div>
@@ -410,7 +410,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                     if (validationError) setValidationError('');
                   }}
                   placeholder=""
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
             </div>
@@ -428,7 +428,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   setRank(e.target.value as any);
                   if (validationError) setValidationError('');
                 }}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="" disabled>Select Rank</option>
                 {ranksList.map((r) => (
@@ -448,7 +448,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   setTrade(e.target.value);
                   if (validationError) setValidationError('');
                 }}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="" disabled>Select Trade</option>
                 {availableTrades.map((t) => (
@@ -456,7 +456,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                     {t}
                   </option>
                 ))}
-                <option value="__CUSTOM__" className="font-bold text-blue-600 dark:text-blue-400">
+                <option value="__CUSTOM__" className="font-bold text-emerald-600 dark:text-emerald-400">
                   Custom
                 </option>
               </select>
@@ -478,7 +478,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                     }
                   }}
                   placeholder="Type custom trade name..."
-                  className="mt-2 w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-blue-500 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="mt-2 w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-emerald-500 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                 />
               )}
             </div>
@@ -486,9 +486,9 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
 
           {/* Seniority Order Setting (Synced with Cloud Biodata Register) */}
           {variant === 'biodata' && rank && (
-            <div className="p-3.5 bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/80 rounded-xl space-y-2">
+            <div className="p-3.5 bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 rounded-xl space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-blue-900 dark:text-blue-200">
+                <label className="block text-xs font-bold text-emerald-900 dark:text-emerald-200">
                   Seniority / জ্যেষ্ঠতা নম্বর ({rank})
                 </label>
                 <div className="flex items-center space-x-1.5">
@@ -496,7 +496,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                     {rank || 'Rank'} Range: #{rankRange.minSeniority} - #{rankRange.maxSeniority}
                   </span>
                   {airmanToEdit && (
-                    <span className="text-[10px] font-mono font-bold bg-blue-200/70 dark:bg-blue-900/80 text-blue-900 dark:text-blue-200 px-2 py-0.5 rounded-md border border-blue-300 dark:border-blue-700">
+                    <span className="text-[10px] font-mono font-bold bg-emerald-200/70 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 px-2 py-0.5 rounded-md border border-emerald-300 dark:border-emerald-700">
                       Current: #{airmanToEdit.seniority !== undefined ? airmanToEdit.seniority : 'Auto (BD No)'}
                     </span>
                   )}
@@ -504,7 +504,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
               </div>
 
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-mono font-bold text-sm shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-mono font-bold text-sm shrink-0">
                   #
                 </div>
                 <input
@@ -514,21 +514,21 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   value={seniority}
                   onChange={(e) => setSeniority(e.target.value === '' ? '' : Math.max(1, Number(e.target.value)))}
                   placeholder={`e.g. 1 (seniormost of ${rank || 'rank'}) or #${rankRange.minSeniority}`}
-                  className="w-full px-3.5 py-2 bg-white dark:bg-slate-800 border border-blue-300 dark:border-blue-700 rounded-lg text-sm font-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+                  className="w-full px-3.5 py-2 bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 rounded-lg text-sm font-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
                 />
               </div>
 
               {/* Dynamic feedback showing resolved position */}
               {targetResolved && (
-                <div className="text-[11px] font-bold text-blue-900 dark:text-blue-200 bg-blue-100/90 dark:bg-blue-900/50 px-2.5 py-1.5 rounded-lg border border-blue-300 dark:border-blue-700 flex items-center space-x-2">
-                  <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse shrink-0" />
+                <div className="text-[11px] font-bold text-emerald-900 dark:text-emerald-200 bg-emerald-100/90 dark:bg-emerald-900/50 px-2.5 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 flex items-center space-x-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   <span>
                     লক্ষ্য ক্রম: <strong>#{targetResolved.resolvedSeniority}</strong> ({rank}-এর {targetResolved.relativeRankIndex === 1 ? '১ম (জ্যেষ্ঠতম)' : `${targetResolved.relativeRankIndex}তম`} ব্যক্তি হিসেবে নির্ধারিত হবে)
                   </span>
                 </div>
               )}
 
-              <p className="text-[11px] text-blue-800 dark:text-blue-300 leading-tight font-medium">
+              <p className="text-[11px] text-emerald-800 dark:text-emerald-300 leading-tight font-medium">
                 পদোন্নতির তারিখ বা ব্যাচ জ্যেষ্ঠতা অনুসারে ম্যানুয়ালি ক্রম পরিবর্তন করা যায়। পরিবর্তন সরাসরি ক্লাউড ডাটাবেজে আপডেট হবে।
               </p>
             </div>
@@ -576,7 +576,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   if (validationError) setValidationError('');
                 }}
                 placeholder="01XXXXXXXXX"
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
               />
             </div>
           </div>
@@ -591,7 +591,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="e.g. Adjutant / SSO"
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
             />
           </div>
 
@@ -639,7 +639,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsAddressPreset(true)}
-                    className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-colors ${isAddressPreset ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-xs' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
+                    className={`px-2.5 py-1 text-[10px] font-bold rounded-md transition-colors ${isAddressPreset ? 'bg-white dark:bg-slate-600 text-emerald-600 dark:text-emerald-400 shadow-xs' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                   >
                     Preset
                   </button>
@@ -655,7 +655,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                       value={addrVill}
                       onChange={(e) => setAddrVill(e.target.value)}
                       placeholder="Village Name"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                   <div>
@@ -665,7 +665,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                       value={addrPO}
                       onChange={(e) => setAddrPO(e.target.value)}
                       placeholder="Post Office"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                   <div>
@@ -675,7 +675,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                       value={addrPS}
                       onChange={(e) => setAddrPS(e.target.value)}
                       placeholder="Police Station"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                   <div>
@@ -685,7 +685,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                       value={addrDist}
                       onChange={(e) => setAddrDist(e.target.value)}
                       placeholder="District Name"
-                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                 </div>
@@ -694,7 +694,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   value={permanentAddress}
                   onChange={(e) => setPermanentAddress(e.target.value)}
                   placeholder="Village, Post Office, Police Station, District"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500 min-h-[80px]"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 min-h-[80px]"
                 />
               )}
             </div>
@@ -707,7 +707,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                 {variant === 'biodata' ? 'Dt of Posting' : 'Date Joined Station'} <span className="text-slate-400 font-normal">(Optional)</span>
               </label>
               <div className="relative flex items-center">
-                <button type="button" onClick={() => setCalTarget('joined')} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500 pr-10 flex items-center gap-2 cursor-pointer text-left"><CalendarIcon className="w-4 h-4 text-blue-600" />{fmtDt(dateJoined)}</button>
+                <button type="button" onClick={() => setCalTarget('joined')} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 pr-10 flex items-center gap-2 cursor-pointer text-left"><CalendarIcon className="w-4 h-4 text-emerald-600" />{fmtDt(dateJoined)}</button>
                 {dateJoined && (
                   <button
                     type="button"
@@ -725,7 +725,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                 {variant === 'biodata' ? 'Dt of Leaving' : 'Date Left Unit'} <span className="text-slate-400 font-normal">(Optional)</span>
               </label>
               <div className="relative flex items-center">
-                <button type="button" onClick={() => setCalTarget('left')} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500 pr-10 flex items-center gap-2 cursor-pointer text-left"><CalendarIcon className="w-4 h-4 text-blue-600" />{fmtDt(dateLeft)}</button>
+                <button type="button" onClick={() => setCalTarget('left')} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 pr-10 flex items-center gap-2 cursor-pointer text-left"><CalendarIcon className="w-4 h-4 text-emerald-600" />{fmtDt(dateLeft)}</button>
                 {dateLeft && (
                   <button
                     type="button"
@@ -766,7 +766,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
+                className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>{airmanToEdit ? 'Update Airman' : `Add to ${variant === 'biodata' ? 'Biodata Register' : 'Nominal Roll'}`}</span>

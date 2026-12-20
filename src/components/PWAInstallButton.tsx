@@ -79,7 +79,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           type="button"
           onClick={handleClick}
           disabled={installing}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 border border-blue-500/40 text-blue-700 dark:text-blue-300 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-60"
           title={`Install ${officeName} App`}
         >
           <Download className="w-3.5 h-3.5 shrink-0" />
@@ -96,7 +96,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           disabled={installing}
           className={`flex items-center ${
             collapsed ? 'w-10 h-10 mx-auto justify-center p-0' : 'w-full justify-start px-3 py-2.5 space-x-2.5'
-          } rounded-xl bg-blue-600 hover:bg-blue-500 text-white shadow-sm text-xs font-bold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60`}
+          } rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm text-xs font-bold transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60`}
           title={`Install ${officeName} App`}
         >
           <Download className="w-4 h-4 shrink-0" />
@@ -107,9 +107,9 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
     if (variant === 'settings') {
       return (
-        <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30">
+        <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-blue-500/30 p-1.5 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-slate-900 border border-emerald-500/30 p-1.5 flex items-center justify-center shrink-0">
               {officeLogo ? (
                 <img
                   src={officeLogo}
@@ -117,7 +117,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                   className="w-full h-full object-contain rounded-lg"
                 />
               ) : (
-                <Smartphone className="w-5 h-5 text-blue-400" />
+                <Smartphone className="w-5 h-5 text-emerald-400" />
               )}
             </div>
             <div className="min-w-0">
@@ -133,7 +133,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             type="button"
             onClick={handleClick}
             disabled={installing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-60"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{installing ? 'Installing...' : 'Install App'}</span>
@@ -148,7 +148,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         type="button"
         onClick={handleClick}
         disabled={installing}
-        className="w-full py-2.5 px-4 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/40 text-blue-700 dark:text-blue-300 text-xs font-black tracking-wider uppercase transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-60"
+        className="w-full py-2.5 px-4 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-black tracking-wider uppercase transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] disabled:opacity-60"
       >
         <Download className="w-4 h-4 shrink-0" />
         <span>{installing ? 'Installing...' : 'Install App'}</span>
@@ -189,7 +189,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80">
-                <PlusSquare className="w-4 h-4 text-blue-500 shrink-0" />
+                <PlusSquare className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>
                   2. নিচে স্ক্রল করে <strong>Add to Home Screen</strong> নির্বাচন করে <strong>Add</strong> দিন।
                 </span>
@@ -199,7 +199,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
             <button
               type="button"
               onClick={() => setShowIOSGuide(false)}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
             >
               Got it
             </button>

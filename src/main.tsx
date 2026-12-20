@@ -162,7 +162,7 @@ function showAppVersionOverlay(
   updateBtn.type = 'button';
   updateBtn.textContent = 'Update Now';
   updateBtn.style.cssText = [
-    'background:#2563eb',
+    'background:#059669',
     'color:#04150D',
     'border:none',
     'border-radius:12px',

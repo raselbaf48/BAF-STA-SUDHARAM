@@ -233,8 +233,8 @@ export const DutyConflictMonitor: React.FC<DutyConflictMonitorProps> = ({
       </div>
 
       {successMsg && (
-        <div className="p-3.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-700 rounded-xl text-blue-800 dark:text-blue-200 text-xs font-bold text-center flex items-center justify-center space-x-2">
-          <Check className="w-4 h-4 text-blue-600" />
+        <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 rounded-xl text-emerald-800 dark:text-emerald-200 text-xs font-bold text-center flex items-center justify-center space-x-2">
+          <Check className="w-4 h-4 text-emerald-600" />
           <span>{successMsg}</span>
         </div>
       )}
@@ -249,18 +249,18 @@ export const DutyConflictMonitor: React.FC<DutyConflictMonitorProps> = ({
       {/* Overview Status Banner */}
       {loading ? (
         <div className="p-16 text-center text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-500" />
+          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-500" />
           <p className="text-xs font-bold">Checking roster compliance...</p>
         </div>
       ) : alerts.length === 0 ? (
-        <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-3xl p-8 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-blue-500 text-white flex items-center justify-center mx-auto shadow-md">
+        <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-3xl p-8 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-md">
             <CheckCircle2 className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-black text-blue-900 dark:text-blue-200">
+          <h3 className="text-base font-black text-emerald-900 dark:text-emerald-200">
             No Conflicts Detected (All Rosters Compliant)
           </h3>
-          <p className="text-xs text-blue-700 dark:text-blue-400 max-w-md mx-auto">
+          <p className="text-xs text-emerald-700 dark:text-emerald-400 max-w-md mx-auto">
             All duty assignments for {monthKey} strictly adhere to BAF protocols. No overlapping duties, leave conflicts, or rest period violations found.
           </p>
         </div>
@@ -282,7 +282,7 @@ export const DutyConflictMonitor: React.FC<DutyConflictMonitorProps> = ({
             <div className="flex items-center space-x-2 shrink-0">
               <button
                 onClick={handleSolveAllConflicts}
-                className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-xs transition-colors flex items-center space-x-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-colors flex items-center space-x-1.5 cursor-pointer"
               >
                 <Wrench className="w-3.5 h-3.5" />
                 <span>Auto-Solve All</span>
@@ -354,7 +354,7 @@ export const DutyConflictMonitor: React.FC<DutyConflictMonitorProps> = ({
                     {airman && (
                       <button
                         onClick={() => onViewProfile(airman)}
-                        className="text-xs font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 flex items-center space-x-1 cursor-pointer"
+                        className="text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 flex items-center space-x-1 cursor-pointer"
                       >
                         <span>View Airman</span>
                         <ArrowRight className="w-3 h-3" />

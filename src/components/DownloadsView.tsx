@@ -142,7 +142,7 @@ export const DownloadsView: React.FC = () => {
       : 'desktop';
   const showInstallCard = !isNativeAppShell() && !isWailsShell();
   const installButtonClass =
-    'flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:text-slate-950 dark:hover:bg-blue-400 cursor-pointer';
+    'flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 cursor-pointer';
 
   const installCard = showInstallCard ? (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800">
@@ -238,7 +238,7 @@ export const DownloadsView: React.FC = () => {
                 key={rec.id}
                 className="flex items-center gap-3 rounded-2xl border px-4 py-3 bg-white border-slate-200 dark:bg-slate-900 dark:border-slate-800"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-900/50 dark:text-blue-300">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-300">
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -266,7 +266,7 @@ export const DownloadsView: React.FC = () => {
                     type="button"
                     onClick={() => handleDownloadAgain(rec)}
                     title="Download again"
-                    className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:text-slate-950 dark:hover:bg-blue-400 cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400 cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Download</span>
