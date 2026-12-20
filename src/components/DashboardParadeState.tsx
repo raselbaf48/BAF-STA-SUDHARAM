@@ -12,7 +12,7 @@ import { getStoredDutyRatiosForDate } from '../data/dutyRatios';
 import { getIdacShiftsForDateAndFlight, getFlightDutyQuotaForDate } from '../data/officialDutyRatioMatrix';
 import { FlightDutyRatioModal } from './FlightDutyRatioModal';
 import { EntryHistoryModal } from './EntryHistoryModal';
-import { BookOutDashboard } from './BookOutRegister';
+import { BookOutDashboard, type BookOutUser } from './BookOutRegister';
 import { SignatureConfigModal } from './SignatureConfigModal';
 import { getActiveOfficeIdentity, doesOfficeHaveFlights, isDefault155UasuOffice, getOfficeScopedStorageKey } from '../firebase';
 import { getBiodataTrades } from '../utils/tradeList';
@@ -31,6 +31,7 @@ const getSavedAssignDraftCount = (): number => {
 
 interface DashboardParadeStateProps {
   role?: UserRole;
+  currentUser?: BookOutUser;
   userFlight?: string;
   airmen?: Airman[];
   selectedDate: string;
@@ -76,6 +77,7 @@ interface ParadeData {
 
 export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
   role = 'ADMIN',
+  currentUser,
   userFlight,
   airmen,
   selectedDate,
@@ -228,11 +230,11 @@ export const DashboardParadeState: React.FC<DashboardParadeStateProps> = ({
             </button>
           )}
 
+          {/* Book Out — History-er pase, sobai dekhte parbe */}
+          <BookOutDashboard airmen={airmen || data?.personnelStatusList?.map((p) => p.airman) || []} currentUser={currentUser} />
+
         </div>
       </div>
-
-      {/* Book Out — visible to everyone */}
-      <BookOutDashboard airmen={airmen || data?.personnelStatusList?.map((p) => p.airman) || []} />
 
       {/* Summary KPI Cards (Click to open nominal list) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">

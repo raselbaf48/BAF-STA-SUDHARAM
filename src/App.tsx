@@ -1086,6 +1086,7 @@ export default function App() {
         return (
           <DashboardParadeState
             role={role}
+            currentUser={userSession ? { bdNo: userSession.bdNo, rank: userSession.rank, name: userSession.name, trade: userSession.trade } : null}
             userFlight={userSession?.flightName}
             airmen={airmen}
             selectedDate={selectedDate}
@@ -1181,7 +1182,7 @@ export default function App() {
       case "duty-ratio":
         return <DutyRatioMatrixView airmen={airmen} />;
       case "book-out-register":
-        return <BookOutRegister airmen={airmen} />;
+        return <BookOutRegister airmen={airmen} role={role} />;
       case "downloads":
         return <DownloadsView />;
       default:

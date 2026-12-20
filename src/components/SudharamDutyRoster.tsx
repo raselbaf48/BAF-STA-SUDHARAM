@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileText, FileType, Printer, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { CalendarPickerModal } from './CalendarPickerModal';
+import { Download, FileText, FileType, Printer, X, Check } from 'lucide-react';
+import { DateNavigator } from './DateNavigator';
 import { PageSetupBar } from './PageSetupBar';
 import type { PageSetupConfig } from '../utils/pageSetup';
 import { triggerFileDownload } from '../utils/nativeBridge';
@@ -292,7 +292,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [exportOpen, setExportOpen] = useState(false);
-  const [calTarget, setCalTarget] = useState<null | 'from' | 'to'>(null);
+  const [preset, setPreset] = useState<7 | 15 | null>(15); // default range is 15 days
   const [allocOpen, setAllocOpen] = useState(false);
   const [allocMsg, setAllocMsg] = useState('');
   const [allocSel, setAllocSel] = useState<Record<string, [string, string]>>({ 'MT Garage': ['LAC Rasel', 'AC Masum'], 'Armory': ['SNK Jayanta', 'SNK Jihad'], 'Main Gate': ['Civ Jakir', 'Civ Anwar'] });
@@ -302,10 +302,17 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const allocOptions = (post: string): Person[] => post === 'Armory'
     ? POST_PEOPLE[post]
     : distributionPeople(post).filter(person => person.perWeek > 0 && person.seq.length > 0);
+  // Shift restriction from Distribution shift boxes: a person whose shift
+  // sequence has only '1st' (e.g. Duty/Week 1, Shift 1st) can be selected
+  // for 1st Shift only — in the 2nd Shift list they stay disabled
+  // (unable to select), and vice versa.
+  const canShift = (person: Person, idx: number) => person.seq.includes(idx === 0 ? '1st' : '2nd');
   const effectiveAlloc = (post: string): [string, string] => {
     const opts = allocOptions(post);
-    const first = opts.find(o => o.name === allocSel[post][0])?.name || opts[0]?.name || '';
-    const second = opts.find(o => o.name === allocSel[post][1] && o.name !== first)?.name
+    const first = opts.find(o => o.name === allocSel[post][0] && canShift(o, 0))?.name
+      || opts.find(o => canShift(o, 0))?.name || opts[0]?.name || '';
+    const second = opts.find(o => o.name === allocSel[post][1] && o.name !== first && canShift(o, 1))?.name
+      || opts.find(o => o.name !== first && canShift(o, 1))?.name
       || opts.find(o => o.name !== first)?.name || '';
     return [first, second];
   };
@@ -323,13 +330,18 @@ export const SudharamDutyRoster: React.FC<any> = () => {
     const alloc = allocRows && allocRows[post];
     return alloc && alloc.length === days.length ? alloc.map((r, i) => ({ ...r, date: days[i].date })) : days;
   };
-  const setPreset = (days: number) => { const d = new Date(from + 'T00:00:00'); d.setDate(d.getDate() + days - 1); setTo(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`); };
-  const shiftDate = (which: 'from' | 'to', delta: number) => {
-    const cur = which === 'from' ? from : to;
-    const d = new Date(cur + 'T00:00:00'); d.setDate(d.getDate() + delta);
-    const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if (which === 'from') setFrom(iso); else setTo(iso);
+  // 7/15 Days preset toggle: selected = ON (filled + check), click again = OFF.
+  const applyPreset = (days: 7 | 15) => {
+    if (preset === days) { setPreset(null); return; }
+    setPreset(days);
+    const d = new Date(from + 'T00:00:00'); d.setDate(d.getDate() + days - 1);
+    setTo(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
   };
+  const changeFrom = (iso: string) => {
+    setFrom(iso);
+    if (preset) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + preset - 1); setTo(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`); }
+  };
+  const changeTo = (iso: string) => { setTo(iso); setPreset(null); };
   const [pageSetup, setPageSetup] = useState<PageSetupConfig>(() => {
     try { return { paperSize: 'a4', orientation: 'landscape', margin: 'narrow', ...JSON.parse(localStorage.getItem('baf_sta_sudharam_roster_page_setup') || '{}') }; }
     catch { return { paperSize: 'a4', orientation: 'landscape', margin: 'narrow' }; }
@@ -432,30 +444,33 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       `}</style>
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-xl font-black text-slate-900 dark:text-white">Duty Roster</h1>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           {(['from', 'to'] as const).map(which => (
             <div key={which} className="flex flex-col items-center">
-              <span className="text-[11px] font-bold text-center">{which === 'from' ? 'From' : 'To'}</span>
-              <div className="flex items-center gap-0.5 mt-1">
-                <button type="button" aria-label={`${which} previous day`} onClick={() => shiftDate(which, -1)} className="p-1 rounded-md hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
-                <button type="button" onClick={() => setCalTarget(which)} className="px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold text-center cursor-pointer">{fmtDt(which === 'from' ? from : to)}</button>
-                <button type="button" aria-label={`${which} next day`} onClick={() => shiftDate(which, 1)} className="p-1 rounded-md hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+              <span className="text-[11px] font-bold text-center text-slate-500 dark:text-slate-400">{which === 'from' ? 'From' : 'To'}</span>
+              {/* Date box — Dashboard-er moto sundor box (arrow soho, calendar icon nai) */}
+              <div className="inline-flex items-center w-fit bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-1.5 py-1 mt-1 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-xs">
+                <DateNavigator
+                  value={which === 'from' ? from : to}
+                  onChange={(e) => (which === 'from' ? changeFrom(e.target.value) : changeTo(e.target.value))}
+                  format="dd_mm_yy"
+                  className="bg-transparent border-none outline-none font-bold cursor-pointer text-slate-900 dark:text-slate-100 px-1.5"
+                />
               </div>
             </div>
           ))}
           <div className="flex gap-1.5 pb-0.5">
-            <button type="button" onClick={() => setPreset(7)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer">7 Days</button>
-            <button type="button" onClick={() => setPreset(15)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer">15 Days</button>
-          </div>
-          <div className="relative">
-            <button type="button" onClick={() => setExportOpen(o => !o)} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"><Download className="w-4 h-4" /> Export</button>
-            {exportOpen && (
-              <div className="absolute right-0 top-full mt-1 z-50 w-40 rounded-xl border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] shadow-xl overflow-hidden">
-                <button type="button" onClick={exportPdf} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><FileText className="w-4 h-4" /> PDF</button>
-                <button type="button" onClick={exportWord} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><FileType className="w-4 h-4" /> Word</button>
-                <button type="button" onClick={exportPrint} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><Printer className="w-4 h-4" /> Print</button>
-              </div>
-            )}
+            {([7, 15] as const).map(days => {
+              const on = preset === days;
+              return (
+                <button key={days} type="button" aria-pressed={on} onClick={() => applyPreset(days)}
+                  className={on
+                    ? 'flex items-center gap-1 px-3 py-2 rounded-lg bg-emerald-600 border border-emerald-600 text-white text-xs font-black shadow-md shadow-emerald-600/30 cursor-pointer'
+                    : 'flex items-center gap-1 px-3 py-2 rounded-lg bg-transparent border border-slate-300 dark:border-slate-600 text-slate-400 dark:text-slate-500 text-xs font-bold opacity-70 hover:opacity-100 hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer'}>
+                  {on && <Check className="w-3.5 h-3.5" strokeWidth={3.5} />}{days} Days
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -466,6 +481,17 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       {/* Allocate — button above preview; options open in a separate window */}
       <div className="print:hidden flex flex-wrap items-center justify-center gap-3 py-1">
         <button type="button" onClick={() => setAllocOpen(true)} className="px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition text-white text-base font-black tracking-wide shadow-lg shadow-emerald-600/30 cursor-pointer">Allocate</button>
+        {/* Export — Allocate-er pase */}
+        <div className="relative">
+          <button type="button" onClick={() => setExportOpen(o => !o)} className="flex items-center gap-1.5 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition text-white text-base font-black tracking-wide shadow-lg shadow-emerald-600/30 cursor-pointer"><Download className="w-5 h-5" /> Export</button>
+          {exportOpen && (
+            <div className="absolute right-0 top-full mt-1 z-50 w-40 rounded-xl border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] shadow-xl overflow-hidden">
+              <button type="button" onClick={exportPdf} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><FileText className="w-4 h-4" /> PDF</button>
+              <button type="button" onClick={exportWord} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><FileType className="w-4 h-4" /> Word</button>
+              <button type="button" onClick={exportPrint} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><Printer className="w-4 h-4" /> Print</button>
+            </div>
+          )}
+        </div>
         {allocMsg && <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{allocMsg}</span>}
       </div>
       {allocOpen && (
@@ -485,7 +511,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
                     <label key={idx} className="text-[11px] font-bold">{idx === 0 ? '1st Shift' : '2nd Shift'}
                       <select value={effectiveAlloc(post)[idx]} onChange={e => setAllocSel(prev => ({ ...prev, [post]: idx === 0 ? [e.target.value, prev[post][1]] : [prev[post][0], e.target.value] as [string, string] }))}
                         className="block mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold">
-                        {allocOptions(post).map(person => <option key={person.name} value={person.name}>{person.name}</option>)}
+                        {allocOptions(post).map(person => { const allowed = canShift(person, idx); return <option key={person.name} value={person.name} disabled={!allowed}>{person.name}{allowed ? '' : idx === 0 ? ' (2nd Shift only)' : ' (1st Shift only)'}</option>; })}
                       </select>
                     </label>
                   ))}
@@ -500,7 +526,6 @@ export const SudharamDutyRoster: React.FC<any> = () => {
           </div>
         </div>
       )}
-      <CalendarPickerModal isOpen={calTarget !== null} onClose={() => setCalTarget(null)} value={calTarget === 'to' ? to : from} onChange={(d: string) => { if (calTarget === 'to') setTo(d); else setFrom(d); setCalTarget(null); }} />
       <div ref={wrapRef} className="w-full">
         <div className="sudharam-print-pages">
           {pages.map((page, pi) => (
