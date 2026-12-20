@@ -490,7 +490,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <Logo155UASU className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
             <div className="min-w-0">
-              <div className="text-[9px] sm:text-[10px] font-bold tracking-widest text-blue-600 dark:text-blue-400 uppercase truncate">
+              <div className="text-[9px] sm:text-[10px] font-bold tracking-widest text-emerald-600 dark:text-emerald-400 uppercase truncate">
                 OFFICE MANAGEMENT
               </div>
               <h1 className="text-xs sm:text-base font-black text-slate-900 dark:text-white tracking-tight leading-tight truncate">
@@ -523,8 +523,8 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
               <span>{pendingCount} Pending</span>
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 whitespace-nowrap">
-              <span className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400 shrink-0" />
+            <span className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 whitespace-nowrap">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />
               <span>Cloud Synced</span>
             </span>
           )}
@@ -552,7 +552,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
           )}
 
           {successMessage && (
-            <div className="shrink-0 flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 rounded-2xl text-blue-700 dark:text-blue-400 text-xs sm:text-sm font-semibold animate-in fade-in">
+            <div className="shrink-0 flex items-center justify-between p-4 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm font-semibold animate-in fade-in">
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>{successMessage}</span>
@@ -560,7 +560,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
               <button
                 type="button"
                 onClick={() => setSuccessMessage('')}
-                className="p-1 hover:bg-blue-100 dark:hover:bg-blue-500/20 rounded-lg cursor-pointer"
+                className="p-1 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -578,7 +578,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
               }}
               className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-3 sm:px-5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
                 activeCloudTab === 'LOCAL'
-                  ? 'bg-blue-50 dark:bg-[#1e293b] text-blue-700 dark:text-blue-400 border border-blue-300 dark:border-blue-500/40 shadow-sm'
+                  ? 'bg-emerald-50 dark:bg-[#1e293b] text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
               }`}
             >
@@ -595,7 +595,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
               }}
               className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-3 sm:px-5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
                 activeCloudTab === 'FIREBASE'
-                  ? 'bg-blue-50 dark:bg-[#1e293b] text-blue-700 dark:text-blue-400 border border-blue-300 dark:border-blue-500/40 shadow-sm'
+                  ? 'bg-emerald-50 dark:bg-[#1e293b] text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'
               }`}
             >
@@ -610,13 +610,13 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
             <div className="flex flex-col items-center justify-center text-center max-w-2xl w-full mx-auto">
               <div
                 className={`w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mb-3 sm:mb-5 ${
-                  activeCloudTab === 'LOCAL' ? 'bg-blue-100 dark:bg-blue-500/15' : 'bg-blue-100 dark:bg-[#1e2b4d]'
+                  activeCloudTab === 'LOCAL' ? 'bg-emerald-100 dark:bg-emerald-500/15' : 'bg-emerald-100 dark:bg-[#1e2b4d]'
                 }`}
               >
                 {activeCloudTab === 'LOCAL' ? (
-                  <HardDrive className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600 dark:text-blue-400" />
+                  <HardDrive className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <Cloud className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600 dark:text-blue-400" />
+                  <Cloud className="w-6 h-6 sm:w-8 sm:h-8 text-emerald-600 dark:text-emerald-400" />
                 )}
               </div>
 
@@ -643,7 +643,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                     </div>
                     <div className="w-full bg-slate-200 dark:bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-300 dark:border-slate-700">
                       <div
-                        className="bg-gradient-to-r from-blue-500 to-indigo-500 h-2 rounded-full transition-all duration-300"
+                        className="bg-gradient-to-r from-emerald-500 to-indigo-500 h-2 rounded-full transition-all duration-300"
                         style={{ width: `${syncProgress}%` }}
                       />
                     </div>
@@ -657,12 +657,12 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                     type="button"
                     onClick={handleLocalOfflineBackup}
                     disabled={cloudActionStatus !== '' || isLoading}
-                    className="relative group w-full overflow-hidden rounded-xl p-[1px] transition-all hover:shadow-[0_0_18px_-5px_rgba(59,130,246,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="relative group w-full overflow-hidden rounded-xl p-[1px] transition-all hover:shadow-[0_0_18px_-5px_rgba(16,185,129,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600/45 to-indigo-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-blue-50/70 dark:group-hover:bg-[#1e293b]/85">
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/45 to-indigo-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-emerald-50/70 dark:group-hover:bg-[#1e293b]/85">
                       <Download
-                        className={`w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 ${
+                        className={`w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400 ${
                           cloudActionStatus === 'Uploading...' ? 'animate-bounce' : ''
                         }`}
                       />
@@ -681,9 +681,9 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                       cloudActionStatus !== '' || isLoading ? 'opacity-50 pointer-events-none' : 'cursor-pointer'
                     }`}
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600/45 to-blue-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-blue-50/70 dark:group-hover:bg-[#1e293b]/85">
-                      <Upload className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/45 to-emerald-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-emerald-50/70 dark:group-hover:bg-[#1e293b]/85">
+                      <Upload className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       <span className="text-xs sm:text-sm font-semibold tracking-wide text-slate-800 dark:text-slate-100 whitespace-nowrap">
                         Restore (File)
                       </span>
@@ -703,12 +703,12 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                     type="button"
                     onClick={handleFirebasePush}
                     disabled={cloudActionStatus !== '' || isLoading}
-                    className="relative group w-full overflow-hidden rounded-xl p-[1px] transition-all hover:shadow-[0_0_18px_-5px_rgba(59,130,246,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="relative group w-full overflow-hidden rounded-xl p-[1px] transition-all hover:shadow-[0_0_18px_-5px_rgba(16,185,129,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600/45 to-indigo-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-blue-50/70 dark:group-hover:bg-[#1e293b]/85">
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/45 to-indigo-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-emerald-50/70 dark:group-hover:bg-[#1e293b]/85">
                       <Upload
-                        className={`w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 ${
+                        className={`w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400 ${
                           cloudActionStatus === 'Uploading...' ? 'animate-bounce' : ''
                         }`}
                       />
@@ -728,10 +728,10 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                     disabled={cloudActionStatus !== '' || isLoading}
                     className="relative group w-full overflow-hidden rounded-xl p-[1px] transition-all hover:shadow-[0_0_18px_-5px_rgba(16,185,129,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600/45 to-blue-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-blue-50/70 dark:group-hover:bg-[#1e293b]/85">
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/45 to-emerald-600/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <div className="relative flex flex-row items-center justify-center gap-1.5 sm:gap-2.5 w-full h-full bg-slate-50 dark:bg-[#1e293b] px-2.5 sm:px-5 py-3.5 sm:py-4 rounded-xl border border-slate-200 dark:border-slate-700/50 transition-colors group-hover:bg-emerald-50/70 dark:group-hover:bg-[#1e293b]/85">
                       <Download
-                        className={`w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 ${
+                        className={`w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400 ${
                           cloudActionStatus === 'Downloading...' ? 'animate-bounce' : ''
                         }`}
                       />
@@ -784,7 +784,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                         <div className="pt-1.5 shrink-0">
                           <div
                             className={`w-2.5 h-2.5 rounded-full ${
-                              log.status === 'SUCCESS' ? 'bg-blue-500' : 'bg-red-500'
+                              log.status === 'SUCCESS' ? 'bg-emerald-500' : 'bg-red-500'
                             }`}
                           />
                         </div>
@@ -814,7 +814,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                       : '১ জন ইউজার সক্রিয় — ৩০ মিনিট পরপর ও অ্যাপ বন্ধ করার আগে Auto Backup'}
                   </span>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                       <Cloud className="w-3.5 h-3.5" /> Synced
                     </span>
                     <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
@@ -842,7 +842,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 dark:bg-black/80 backdrop-blur-xs animate-in fade-in">
           <div
             className={`w-full max-w-md bg-white dark:bg-[#161821] border ${
-              isRestoring ? 'border-blue-500/40' : 'border-amber-500/40'
+              isRestoring ? 'border-emerald-500/40' : 'border-amber-500/40'
             } rounded-3xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95`}
           >
             {isRestoring ? (
@@ -861,7 +861,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                   <svg className="w-36 h-36 -rotate-90 transform" viewBox="0 0 120 120">
                     <defs>
                       <linearGradient id="restoreCircleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#2563eb" />
+                        <stop offset="0%" stopColor="#059669" />
                         <stop offset="50%" stopColor="#06b6d4" />
                         <stop offset="100%" stopColor="#f59e0b" />
                       </linearGradient>
@@ -879,7 +879,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                       cy="60"
                       r="50"
                       fill="none"
-                      stroke={restoreProgress >= 100 ? '#2563eb' : 'url(#restoreCircleGrad)'}
+                      stroke={restoreProgress >= 100 ? '#059669' : 'url(#restoreCircleGrad)'}
                       strokeWidth="10"
                       strokeLinecap="round"
                       strokeDasharray={2 * Math.PI * 50}
@@ -891,12 +891,12 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     {restoreProgress >= 100 ? (
-                      <CheckCircle2 className="w-7 h-7 text-blue-500 dark:text-blue-400 mb-0.5 animate-in zoom-in" />
+                      <CheckCircle2 className="w-7 h-7 text-emerald-500 dark:text-emerald-400 mb-0.5 animate-in zoom-in" />
                     ) : null}
                     <span className="text-2xl font-black font-mono text-slate-900 dark:text-white tracking-tight">
                       {restoreProgress}%
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                       {restoreProgress >= 100 ? 'Complete' : 'Restoring'}
                     </span>
                   </div>
@@ -905,7 +905,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                 <div className="w-full bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-500 dark:text-slate-400 font-medium">Current Step:</span>
-                    <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{restoreProgress}%</span>
+                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{restoreProgress}%</span>
                   </div>
                   <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     {restoreStage || 'Restoring database and settings...'}
@@ -931,7 +931,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                 <div className="bg-slate-50 dark:bg-slate-900/80 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-1.5">
                   <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/80">
                     <span className="text-slate-500 dark:text-slate-400">Backup Office:</span>
-                    <strong className="text-blue-600 dark:text-blue-400 font-mono">
+                    <strong className="text-emerald-600 dark:text-emerald-400 font-mono">
                       {(() => {
                         const meta = extractBackupOfficeMeta(pendingRestoreData);
                         return meta.officeName ? `${meta.officeName} (${meta.officeCode})` : 'Current Office';
@@ -949,7 +949,7 @@ export const StandaloneBackupPage: React.FC<StandaloneBackupPageProps> = ({ onBa
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-200 dark:border-slate-800/80">
                     <span className="text-slate-500 dark:text-slate-400">Duty & Other Settings:</span>
-                    <strong className="text-blue-600 dark:text-blue-400 font-mono">
+                    <strong className="text-emerald-600 dark:text-emerald-400 font-mono">
                       {pendingRestoreData.app_settings?.length ||
                         (pendingRestoreData.localSettings
                           ? Object.keys(pendingRestoreData.localSettings).length

@@ -149,7 +149,7 @@ export const AutoAllocateModal: React.FC<AutoAllocateModalProps> = ({
             {/* Content */}
             <div className="p-6 space-y-4">
               <div className="flex items-center space-x-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                <div className={`p-2.5 rounded-xl ${confirmingMode === 'SINGLE' ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/60 dark:text-blue-300' : 'bg-purple-100 text-purple-600 dark:bg-purple-900/60 dark:text-purple-300'}`}>
+                <div className={`p-2.5 rounded-xl ${confirmingMode === 'SINGLE' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/60 dark:text-emerald-300' : 'bg-purple-100 text-purple-600 dark:bg-purple-900/60 dark:text-purple-300'}`}>
                   {confirmingMode === 'SINGLE' ? <Calendar className="w-5 h-5" /> : <Package className="w-5 h-5" />}
                 </div>
                 <div>

@@ -286,7 +286,7 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 overflow-y-auto">
       <div className="p-4 space-y-4">
         {leaveSuccessMsg && (
-          <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-xl text-center">
+          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl text-center">
             {leaveSuccessMsg}
           </div>
         )}
@@ -448,8 +448,8 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
                     onClick={() => handlePresetToggle(days)}
                     className={`py-1.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs text-center border ${
                       isSelected
-                        ? 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-500/50 shadow-sm'
-                        : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
+                        ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-500/50 shadow-sm'
+                        : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
                     }`}
                   >
                     {days} Days
@@ -461,8 +461,8 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
                 onClick={() => { setSelectedPresetDays(null); setIsCustomPresetActive(true); handleCustomLeaveDaysChange(customLeaveDays); }}
                 className={`py-1.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs text-center border ${
                   isCustomPresetActive
-                    ? 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-500/50 shadow-sm'
-                    : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
+                    ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-500/50 shadow-sm'
+                    : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
                 }`}
               >
                 Custom
@@ -479,7 +479,7 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
                       const val = Math.max(1, parseInt(e.target.value, 10) || 1);
                       handleCustomLeaveDaysChange(val);
                     }}
-                    className="w-14 px-2 py-1 text-xs font-black text-center bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-14 px-2 py-1 text-xs font-black text-center bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-emerald-500"
                   />
                   <span className="text-[11px] text-slate-500 font-semibold">Days</span>
                 </div>
@@ -569,7 +569,7 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
               <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
                 Leave Type
               </label>
-              <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                 Duration: {leaveDurationDays} Day{leaveDurationDays > 1 ? 's' : ''}
               </span>
             </div>
@@ -634,14 +634,14 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
           </div>
 
           {/* Real-time duration & Military F-295 summary badge */}
-          <div className="p-3.5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-xs space-y-1.5">
-            <div className="flex items-center justify-between font-bold text-blue-900 dark:text-blue-200">
+          <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs space-y-1.5">
+            <div className="flex items-center justify-between font-bold text-emerald-900 dark:text-emerald-200">
               <span>Net Leave Balance Count:</span>
-              <span className="text-sm font-black text-blue-700 dark:text-blue-400">
+              <span className="text-sm font-black text-emerald-700 dark:text-emerald-400">
                 {modalDaysCalc.netLeaveDays} Day{modalDaysCalc.netLeaveDays > 1 ? 's' : ''}
               </span>
             </div>
-            <div className="text-[11px] text-blue-800 dark:text-blue-300 flex items-center justify-between border-t border-blue-200/60 dark:border-blue-800/60 pt-1.5">
+            <div className="text-[11px] text-emerald-800 dark:text-emerald-300 flex items-center justify-between border-t border-emerald-200/60 dark:border-emerald-800/60 pt-1.5">
               <span>Total Calendar Span: <strong>{modalDaysCalc.totalCalendarDays} Days</strong></span>
               {modalDaysCalc.f295Days > 0 ? (
                 <span className="font-bold text-purple-700 dark:text-purple-300 bg-purple-100/80 dark:bg-purple-900/60 px-2 py-0.5 rounded-md">
@@ -658,7 +658,7 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
             <button
               type="submit"
               disabled={savingLeave}
-              className="px-5 py-2 text-xs font-black text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition-colors disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
+              className="px-5 py-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
             >
               {savingLeave ? (
                 <>

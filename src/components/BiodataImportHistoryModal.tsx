@@ -165,9 +165,9 @@ export const BiodataImportHistoryModal: React.FC<BiodataImportHistoryModalProps>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
       <div className="bg-white dark:bg-slate-900 rounded-none sm:rounded-3xl border-0 sm:border border-slate-200 dark:border-slate-800 shadow-2xl max-w-3xl w-full my-0 sm:my-6 flex flex-col h-full sm:h-auto sm:max-h-[88vh] overflow-hidden relative">
         {/* Header */}
-        <div className="bg-linear-to-r from-slate-900 via-slate-800 to-blue-950 text-white p-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div className="bg-linear-to-r from-slate-900 via-slate-800 to-emerald-950 text-white p-5 flex items-center justify-between border-b border-slate-800 shrink-0">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
               <History className="w-5 h-5" />
             </div>
             <div>
@@ -175,7 +175,7 @@ export const BiodataImportHistoryModal: React.FC<BiodataImportHistoryModalProps>
                 <h2 className="text-base sm:text-lg font-black tracking-tight text-white">
                   Biodata Import History
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-950 border border-blue-500/40 text-blue-400">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-950 border border-emerald-500/40 text-emerald-400">
                   {batches.length} {batches.length === 1 ? 'Batch' : 'Batches'}
                 </span>
               </div>
@@ -200,12 +200,12 @@ export const BiodataImportHistoryModal: React.FC<BiodataImportHistoryModalProps>
             <div
               className={`p-3.5 rounded-2xl border text-xs font-bold flex items-center space-x-2.5 ${
                 feedbackMsg.type === 'success'
-                  ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
                   : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
               }`}
             >
               {feedbackMsg.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               ) : (
                 <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
               )}
@@ -240,7 +240,7 @@ export const BiodataImportHistoryModal: React.FC<BiodataImportHistoryModalProps>
                   >
                     <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-start space-x-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800/70 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
                           {batch.sourceType === 'PASTE' ? (
                             <Clipboard className="w-5 h-5" />
                           ) : (
@@ -255,7 +255,7 @@ export const BiodataImportHistoryModal: React.FC<BiodataImportHistoryModalProps>
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
                               {batch.sourceType}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
                               {batch.airmenCount} Imported
                             </span>
                             {activeCount < batch.airmenCount && (

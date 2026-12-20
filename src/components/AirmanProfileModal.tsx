@@ -1009,7 +1009,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
       if (categoryFilter === 'PAYMENTS' && !isPayment) return;
 
       const badgeBg = isPayment
-        ? 'bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+        ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
         : 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800';
 
       items.push({
@@ -1043,7 +1043,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4 sm:p-5">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-2xl w-full h-auto max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-800 to-blue-800 dark:from-slate-900 dark:to-blue-950 text-white p-5 flex items-start justify-between border-b border-blue-900/30 dark:border-slate-800 shrink-0">
+        <div className="bg-gradient-to-r from-emerald-800 to-emerald-800 dark:from-slate-900 dark:to-emerald-950 text-white p-5 flex items-start justify-between border-b border-emerald-900/30 dark:border-slate-800 shrink-0">
           <div className="flex items-center space-x-3.5">
             <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border-2 border-indigo-300 dark:border-indigo-500/50 flex flex-col items-center justify-center shadow-lg shrink-0 text-indigo-400 overflow-hidden">
               {(canteenMemberData?.DP || airman.photoUrl) ? (
@@ -1057,7 +1057,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
               ) : (
                 <>
                   <Shield className="w-5 h-5 mb-0.5 text-indigo-400" />
-                  <span className="text-[8px] font-black text-blue-800 dark:text-white text-center leading-none">
+                  <span className="text-[8px] font-black text-emerald-800 dark:text-white text-center leading-none">
                     {formatAirmanName(canteenMemberData?.Rank || airman.rank)}
                   </span>
                 </>
@@ -1069,7 +1069,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                   {canteenMemberData?.['BD No'] || airman.bdNo}
                 </span>
                 {canteenOnly && (
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
                     Canteen Customer
                   </span>
                 )}
@@ -1079,7 +1079,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                   ? `${canteenMemberData?.Rank || airman.rank} ${canteenMemberData?.Surname || effectiveFullName}` 
                   : `${airman.rank} ${effectiveFullName}`}
               </h2>
-              <p className="text-xs text-blue-100/90 dark:text-slate-300 font-semibold">
+              <p className="text-xs text-emerald-100/90 dark:text-slate-300 font-semibold">
                 {canteenOnly ? (
                   <span className="text-slate-300">
                     Canteen Member • {canteenMemberData?.Contact || canteenMemberData?.['Mobile No'] || airman.mobileNo || 'N/A'}
@@ -1096,7 +1096,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
             {allowEditDelete && onEditAirman && !historyOnly && (role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner') && (
               <button
                 onClick={() => { onClose(); onEditAirman(airman); }}
-                className="p-2 rounded-xl text-blue-100 hover:text-white hover:bg-white/15 transition-colors"
+                className="p-2 rounded-xl text-emerald-100 hover:text-white hover:bg-white/15 transition-colors"
                 title="Edit Airman Profile"
               >
                 <Settings className="w-4 h-4" />
@@ -1122,7 +1122,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
             onClick={() => setActiveTab('profile')}
             className={`pb-2.5 px-4 text-xs font-extrabold border-b-2 transition-all ${
               activeTab === 'profile'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -1132,7 +1132,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
             onClick={() => setActiveTab('history')}
             className={`pb-2.5 px-4 text-xs font-extrabold border-b-2 transition-all ${
               activeTab === 'history'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400'
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -1219,7 +1219,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                       onClick={() => setCategoryFilter('PAYMENTS')}
                       className={`px-3 py-1.5 rounded-lg transition-all ${
                         categoryFilter === 'PAYMENTS'
-                          ? 'bg-blue-600 text-white shadow-xs'
+                          ? 'bg-emerald-600 text-white shadow-xs'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
@@ -1231,7 +1231,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                     {DUTY_TYPE_MAP.get(normalizedInitialCategory as any)?.name || normalizedInitialCategory}
                   </div>
                 ) : historyOnly && ['LEAVE', 'TDY', 'DEPL'].includes(normalizedInitialCategory) ? (
-                  <div className="text-[12px] font-black text-blue-800 dark:text-blue-200 px-3 py-1.5 bg-blue-100 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800/70 rounded-lg">
+                  <div className="text-[12px] font-black text-emerald-800 dark:text-emerald-200 px-3 py-1.5 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 rounded-lg">
                     {normalizedInitialCategory === 'DEPL'
                       ? 'Deployment History'
                       : normalizedInitialCategory === 'TDY'
@@ -1253,7 +1253,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                           onClick={() => setCategoryFilter(cat)}
                           className={`px-2.5 py-1 rounded-lg transition-all ${
                             categoryFilter === cat
-                              ? 'bg-blue-600 text-white'
+                              ? 'bg-emerald-600 text-white'
                               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
@@ -1385,8 +1385,8 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                     onClick={() => handleEditPresetToggle(days)}
                     className={`py-1.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs text-center border ${
                       isSelected
-                        ? 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-500/50 shadow-sm'
-                        : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
+                        ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-500/50 shadow-sm'
+                        : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
                     }`}
                   >
                     {days} Days
@@ -1398,8 +1398,8 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                 onClick={() => { setEditSelectedPresetDays(null); setEditIsCustomPresetActive(true); handleEditCustomLeaveDaysChange(editCustomLeaveDays); }}
                 className={`py-1.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs text-center border ${
                   editIsCustomPresetActive
-                    ? 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-500/50 shadow-sm'
-                    : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
+                    ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-500/50 shadow-sm'
+                    : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
                 }`}
               >
                 Custom
@@ -1416,7 +1416,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                       const val = Math.max(1, parseInt(e.target.value, 10) || 1);
                       handleEditCustomLeaveDaysChange(val);
                     }}
-                    className="w-14 px-2 py-1 text-xs font-black text-center bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500"
+                    className="w-14 px-2 py-1 text-xs font-black text-center bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-emerald-500"
                   />
                   <span className="text-[11px] text-slate-500 font-semibold">Days</span>
                 </div>
@@ -1506,7 +1506,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
               <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
                 Leave Type
               </label>
-              <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                 Duration: {editLeaveDurationDays} Day{editLeaveDurationDays > 1 ? 's' : ''}
               </span>
             </div>
@@ -1571,14 +1571,14 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
           </div>
 
           {/* Real-time duration & Military F-295 summary badge */}
-          <div className="p-3.5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-xs space-y-1.5">
-            <div className="flex items-center justify-between font-bold text-blue-900 dark:text-blue-200">
+          <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs space-y-1.5">
+            <div className="flex items-center justify-between font-bold text-emerald-900 dark:text-emerald-200">
               <span>Net Leave Balance Count:</span>
-              <span className="text-sm font-black text-blue-700 dark:text-blue-400">
+              <span className="text-sm font-black text-emerald-700 dark:text-emerald-400">
                 {editModalDaysCalc.netLeaveDays} Day{editModalDaysCalc.netLeaveDays > 1 ? 's' : ''}
               </span>
             </div>
-            <div className="text-[11px] text-blue-800 dark:text-blue-300 flex items-center justify-between border-t border-blue-200/60 dark:border-blue-800/60 pt-1.5">
+            <div className="text-[11px] text-emerald-800 dark:text-emerald-300 flex items-center justify-between border-t border-emerald-200/60 dark:border-emerald-800/60 pt-1.5">
               <span>Total Calendar Span: <strong>{editModalDaysCalc.totalCalendarDays} Days</strong></span>
               {editModalDaysCalc.f295Days > 0 ? (
                 <span className="font-bold text-purple-700 dark:text-purple-300 bg-purple-100/80 dark:bg-purple-900/60 px-2 py-0.5 rounded-md">
@@ -1743,7 +1743,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                     }}
                     className={`py-1.5 px-3 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
                       editDepLocation === loc
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                         : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -1755,7 +1755,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                   onClick={() => setEditDepLocation('Custom')}
                   className={`py-1.5 px-3 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${
                     editDepLocation === 'Custom'
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                       : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
@@ -1770,7 +1770,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                 onChange={(e) => setEditDepCustomLocation(e.target.value)}
                 placeholder="Enter custom deployment location..."
                 className={`w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer ${
-                  !editDepCustomLocation ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700 focus:border-blue-500'
+                  !editDepCustomLocation ? 'border-amber-400 dark:border-amber-600' : 'border-slate-200 dark:border-slate-700 focus:border-emerald-500'
                 }`}
                 required
               />
@@ -1840,8 +1840,8 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                     }}
                     className={`py-2 px-1 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs text-center border ${
                       isSelected
-                        ? 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-500/50 shadow-sm'
-                        : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
+                        ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-500/50 shadow-sm'
+                        : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
                     }`}
                   >
                     {days} Days
@@ -1852,7 +1852,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
 
             <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-700/80 pt-3 mt-1">
               <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Total Deployment Span:</span>
-              <span className="text-sm font-black text-blue-700 dark:text-blue-400">
+              <span className="text-sm font-black text-emerald-700 dark:text-emerald-400">
                 {editLeaveDurationDays} Calendar Day{editLeaveDurationDays > 1 ? 's' : ''}
               </span>
             </div>
@@ -1899,7 +1899,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                           {deletingGroup ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                           Remove
                         </button>
-                        <button onClick={handleSaveEdit} disabled={savingEdit || deletingGroup} className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-blue-500/20">
+                        <button onClick={handleSaveEdit} disabled={savingEdit || deletingGroup} className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-emerald-500/20">
                           {savingEdit ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                           Save Changes
                         </button>
@@ -1944,7 +1944,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                       </div>
                       <div>
                         <span className="text-[10px] font-bold text-slate-500 uppercase block">Total Payments</span>
-                        <span className="text-sm font-black text-blue-500">
+                        <span className="text-sm font-black text-emerald-500">
                           ৳{canteenTransactions.filter(t => t.type === 'BILL PAYMENT').reduce((s, c) => s + (Number(c.amount) || 0), 0)}
                         </span>
                       </div>
@@ -2005,7 +2005,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                                 {item.type === 'BILL PAYMENT' ? (item.gateway || 'CASH') : 'POS Sale'}
                               </td>
                               <td className={`py-2.5 px-3.5 text-right font-black whitespace-nowrap text-sm ${
-                                item.type === 'BILL PAYMENT' ? 'text-blue-600 dark:text-blue-400' : 'text-rose-600 dark:text-rose-400'
+                                item.type === 'BILL PAYMENT' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                               }`}>
                                 {item.type === 'BILL PAYMENT' ? `+৳${item.amountNum}` : `-৳${item.amountNum}`}
                               </td>
@@ -2037,9 +2037,9 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                             {leaveSummary.recreationDays} {leaveSummary.recreationDays === 1 ? 'Day' : 'Days'}
                           </span>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-center">
-                          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">Total Leave</span>
-                          <span className="text-base font-black text-blue-700 dark:text-blue-300">
+                        <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-center">
+                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">Total Leave</span>
+                          <span className="text-base font-black text-emerald-700 dark:text-emerald-300">
                             {leaveSummary.totalLeaveDays} {leaveSummary.totalLeaveDays === 1 ? 'Day' : 'Days'}
                           </span>
                           {leaveSummary.f295Days > 0 && (
@@ -2060,11 +2060,11 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                             {groupedList.length} {groupedList.length === 1 ? 'Time' : 'Times'}
                           </span>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-center">
-                          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">
+                        <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-center">
+                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
                             {categoryFilter === 'DEPL' ? 'Total Deployment Days' : 'Total TDY Days'}
                           </span>
-                          <span className="text-base font-black text-blue-700 dark:text-blue-300">
+                          <span className="text-base font-black text-emerald-700 dark:text-emerald-300">
                             {groupedList.reduce((sum, g) => sum + g.length, 0)} {groupedList.reduce((sum, g) => sum + g.length, 0) === 1 ? 'Day' : 'Days'}
                           </span>
                         </div>
@@ -2073,7 +2073,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                     {canEditRows && groupedList.length > 0 && (
                       <div className="flex items-center justify-end px-3 py-1.5 bg-slate-50/70 dark:bg-slate-900/50 border-b border-slate-200/80 dark:border-slate-800 text-[10.5px] font-bold text-slate-500 dark:text-slate-400">
                         <span className="inline-flex items-center gap-1">
-                          <Pencil className="w-3 h-3 text-blue-500" />
+                          <Pencil className="w-3 h-3 text-emerald-500" />
                           Click any row to edit or remove
                         </span>
                       </div>
@@ -2127,7 +2127,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                               <tr
                                 key={idx}
                                 onClick={canEditRows ? () => handleGroupClick(group) : undefined}
-                                className={`group transition-colors ${canEditRows ? 'hover:bg-blue-50/60 dark:hover:bg-slate-800/70 cursor-pointer' : ''}`}
+                                className={`group transition-colors ${canEditRows ? 'hover:bg-emerald-50/60 dark:hover:bg-slate-800/70 cursor-pointer' : ''}`}
                                 title={canEditRows ? 'Click to edit or remove' : undefined}
                               >
                                 <td className="py-2.5 px-3.5 font-mono font-bold text-slate-800 dark:text-slate-200">
@@ -2157,7 +2157,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                                 <td className="py-2.5 px-3.5 text-slate-600 dark:text-slate-400 font-semibold whitespace-nowrap">
                                   {formatDateRange(first.date, last.date)}
                                 </td>
-                                <td className="py-2.5 px-3.5 text-right font-black text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                                <td className="py-2.5 px-3.5 text-right font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                                   <span className="inline-flex items-center justify-end gap-1.5">
                                     {(() => {
                                       let days = group.length;
@@ -2171,7 +2171,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                                       return `${String(days).padStart(2, '0')} days`;
                                     })()}
                                     {canEditRows && (
-                                      <Pencil className="w-3 h-3 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                                      <Pencil className="w-3 h-3 text-slate-400 group-hover:text-emerald-500 transition-colors" />
                                     )}
                                   </span>
                                 </td>
@@ -2297,7 +2297,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                       <span className="font-mono font-black text-sm text-indigo-400 bg-indigo-950 px-2.5 py-0.5 rounded border border-indigo-800">
                         {canteenMemberData?.['BD No'] || airman.bdNo}
                       </span>
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
                         Active Customer
                       </span>
                     </div>
@@ -2328,11 +2328,11 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                       ৳{canteenTransactions.filter(t => t.type === 'PURCHASE').reduce((s, c) => s + (Number(c.amount) || 0), 0)}
                     </span>
                   </div>
-                  <div className="bg-blue-500/10 border border-blue-500/20 p-3.5 rounded-xl text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400 block mb-1">
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 p-3.5 rounded-xl text-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">
                       Total Paid
                     </span>
-                    <span className="text-lg font-black text-blue-400">
+                    <span className="text-lg font-black text-emerald-400">
                       ৳{canteenTransactions.filter(t => t.type === 'BILL PAYMENT').reduce((s, c) => s + (Number(c.amount) || 0), 0)}
                     </span>
                   </div>
@@ -2388,7 +2388,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                     </div>
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">APPOINTMENT</span>
-                      <span className="font-bold text-blue-600 dark:text-blue-400 text-sm">{airman.remarks || '-'}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">{airman.remarks || '-'}</span>
                     </div>
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">CONTACT NO</span>
@@ -2399,7 +2399,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
                     <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-slate-500 font-semibold text-xs">Seniority</span>
-                        <span className="font-mono font-black text-blue-600 dark:text-blue-400 text-sm">#{airman.seniority !== undefined ? airman.seniority : 'Auto'}</span>
+                        <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm">#{airman.seniority !== undefined ? airman.seniority : 'Auto'}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-slate-500 font-semibold text-xs">Blood Group</span>
@@ -2425,7 +2425,7 @@ export const AirmanProfileModal: React.FC<AirmanProfileModalProps> = ({ airman, 
         <div className="bg-slate-50 dark:bg-slate-800/60 p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-black bg-blue-600 hover:bg-blue-700 dark:bg-slate-900 dark:hover:bg-slate-800 text-white rounded-xl transition-colors shadow-xs"
+            className="px-5 py-2 text-xs font-black bg-emerald-600 hover:bg-emerald-700 dark:bg-slate-900 dark:hover:bg-slate-800 text-white rounded-xl transition-colors shadow-xs"
           >
             Close
           </button>

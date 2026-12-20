@@ -112,7 +112,7 @@ export const DutyCellPopover: React.FC<DutyCellPopoverProps> = ({
                   onClick={() => setSelectedCode(dt.code)}
                   className={`p-2.5 rounded-xl border text-left flex items-start justify-between transition-all ${
                     isSelected
-                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40 ring-2 ring-blue-500/20'
+                      ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 ring-2 ring-emerald-500/20'
                       : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40'
                   }`}
                 >
@@ -124,7 +124,7 @@ export const DutyCellPopover: React.FC<DutyCellPopoverProps> = ({
                       {dt.name}
                     </p>
                   </div>
-                  {isSelected && <Check className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />}
+                  {isSelected && <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
                 </button>
               );
             })}
@@ -145,8 +145,8 @@ export const DutyCellPopover: React.FC<DutyCellPopoverProps> = ({
 
         {/* IDAC Duty Shift options if selected */}
         {(selectedCode === 'IDAC' || selectedCode === 'IDA') && (
-          <div className="space-y-1.5 bg-blue-50/50 dark:bg-blue-950/30 p-3 rounded-xl border border-blue-200 dark:border-blue-800">
-            <label className="text-xs font-bold text-blue-800 dark:text-blue-300">
+          <div className="space-y-1.5 bg-emerald-50/50 dark:bg-emerald-950/30 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800">
+            <label className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
               IDAC Duty Shift
             </label>
             <div className="flex space-x-2">
@@ -157,7 +157,7 @@ export const DutyCellPopover: React.FC<DutyCellPopoverProps> = ({
                   onClick={() => setIdaShift(s)}
                   className={`flex-1 py-1.5 text-xs font-bold rounded-lg border text-center transition-all ${
                     idaShift === s
-                      ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
+                      ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
                       : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                   }`}
                 >
@@ -238,7 +238,7 @@ export const DutyCellPopover: React.FC<DutyCellPopoverProps> = ({
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs transition-all"
+              className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs transition-all"
             >
               Save Duty
             </button>

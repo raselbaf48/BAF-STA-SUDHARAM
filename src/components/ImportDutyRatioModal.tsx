@@ -720,7 +720,7 @@ export const ImportDutyRatioModal: React.FC<ImportDutyRatioModalProps> = ({
                 <button
                   type="button"
                   onClick={handleDownloadExcelSample}
-                  className="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 shadow-xs transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs flex items-center justify-center space-x-1.5 shadow-xs transition-colors cursor-pointer"
                   title="Download Excel Workbook with Live Formulas"
                 >
                   <FileSpreadsheet className="w-4 h-4" />
@@ -739,8 +739,8 @@ export const ImportDutyRatioModal: React.FC<ImportDutyRatioModalProps> = ({
                     Parsed Ratio Tables ({rows.length} flight entries)
                   </span>
                   {totalErrors === 0 ? (
-                    <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 border border-blue-300 dark:border-blue-800">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                    <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Ready to Apply (0 Errors)</span>
                     </span>
                   ) : (
@@ -782,7 +782,7 @@ export const ImportDutyRatioModal: React.FC<ImportDutyRatioModalProps> = ({
                             <td className="p-2 font-bold text-slate-900 dark:text-white">
                               {row.dutyType}
                               {row.matchedTableId && (
-                                <span className="ml-1 text-[10px] text-blue-600 dark:text-blue-400 font-normal">
+                                <span className="ml-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">
                                   ✓ matched
                                 </span>
                               )}
@@ -800,7 +800,7 @@ export const ImportDutyRatioModal: React.FC<ImportDutyRatioModalProps> = ({
                                   <span>{row.errors[0]}</span>
                                 </div>
                               ) : (
-                                <div className="text-blue-600 dark:text-blue-400 font-bold flex items-center space-x-1">
+                                <div className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center space-x-1">
                                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                                   <span>Valid</span>
                                 </div>

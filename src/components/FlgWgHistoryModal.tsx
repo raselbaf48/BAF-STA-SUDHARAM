@@ -179,7 +179,7 @@ export const FlgWgHistoryModal: React.FC<FlgWgHistoryModalProps> = ({ onClose })
         type="number"
         value={editForm[field] || ''}
         onChange={(e) => setEditForm({ ...editForm, [field]: parseInt(e.target.value) || 0 })}
-        className="w-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-xs text-right outline-none focus:border-blue-500"
+        className="w-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-xs text-right outline-none focus:border-emerald-500"
       />
     </div>
   );
@@ -189,7 +189,7 @@ export const FlgWgHistoryModal: React.FC<FlgWgHistoryModalProps> = ({ onClose })
       <div className="bg-white dark:bg-slate-900 rounded-none sm:rounded-2xl shadow-xl w-full max-w-lg overflow-hidden text-slate-800 dark:text-slate-100 flex flex-col h-full sm:h-auto sm:max-h-[85vh]">
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
           <h3 className="font-bold text-lg flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-blue-600" />
+            <Calendar className="w-5 h-5 text-emerald-600" />
             Flying Wing History & Logs
           </h3>
           <button onClick={onClose} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors">
@@ -206,10 +206,10 @@ export const FlgWgHistoryModal: React.FC<FlgWgHistoryModalProps> = ({ onClose })
           ) : (
             <div className="space-y-3 max-w-xl mx-auto">
               {logs.map((log) => (
-                <div key={log.id} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-sm transition-all hover:border-blue-200 dark:hover:border-blue-800">
+                <div key={log.id} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-sm transition-all hover:border-emerald-200 dark:hover:border-emerald-800">
                   <div className="p-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
                     <div>
-                      <span className="font-bold text-blue-600 dark:text-blue-400 text-sm mr-2">{log.unit}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm mr-2">{log.unit}</span>
                       <span className="text-[10px] text-slate-400 font-medium">
                         {log.dateStr}
                       </span>
@@ -227,7 +227,7 @@ export const FlgWgHistoryModal: React.FC<FlgWgHistoryModalProps> = ({ onClose })
                       <div className="space-y-3">
                         {log.raw ? (
                           <>
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-blue-100 dark:border-blue-900/30">
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-emerald-100 dark:border-emerald-900/30">
                               {renderEditField('Total Str', 'totalStr')}
                               {renderEditField('Det/Tdy', 'detTdy')}
                               {renderEditField('Leave', 'leave')}
@@ -254,7 +254,7 @@ export const FlgWgHistoryModal: React.FC<FlgWgHistoryModalProps> = ({ onClose })
                                 </button>
                                 <button 
                                   onClick={() => handleEditSubmit(log)}
-                                  className="px-3 py-2 text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 rounded-lg transition-colors flex items-center gap-1"
+                                  className="px-3 py-2 text-xs font-bold text-white bg-emerald-500 hover:bg-emerald-600 rounded-lg transition-colors flex items-center gap-1"
                                 >
                                   <Save className="w-3 h-3" />
                                   Save

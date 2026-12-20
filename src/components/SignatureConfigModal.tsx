@@ -211,7 +211,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
           <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
               <PenTool className="w-5 h-5" />
             </div>
             <div>
@@ -238,7 +238,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
             onClick={() => setActiveTab('PREPARED_BY')}
             className={`py-2 px-2 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer ${
               activeTab === 'PREPARED_BY'
-                ? 'bg-white dark:bg-blue-600 text-blue-950 dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-emerald-600 text-emerald-950 dark:text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
@@ -250,7 +250,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
             onClick={() => setActiveTab('CHECKED_BY')}
             className={`py-2 px-2 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer ${
               activeTab === 'CHECKED_BY'
-                ? 'bg-white dark:bg-blue-600 text-blue-950 dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-emerald-600 text-emerald-950 dark:text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
@@ -262,7 +262,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
             onClick={() => setActiveTab('AUTHORIZED_BY')}
             className={`py-2 px-2 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center space-x-1.5 cursor-pointer ${
               activeTab === 'AUTHORIZED_BY'
-                ? 'bg-white dark:bg-blue-600 text-blue-950 dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-emerald-600 text-emerald-950 dark:text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
             }`}
           >
@@ -276,14 +276,14 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
           <div className="space-y-4 pt-1">
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                NAME <span className="text-[10px] text-blue-600 font-semibold">(Block Capital)</span>
+                NAME <span className="text-[10px] text-emerald-600 font-semibold">(Block Capital)</span>
               </label>
               <input
                 type="text"
                 value={prepared.name}
                 onChange={(e) => setPrepared({ ...prepared, name: e.target.value.toUpperCase() })}
                 placeholder="e.g. MD NAHID HASAN KHAN"
-                className="w-full px-3.5 py-2 text-xs uppercase font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs uppercase font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -297,7 +297,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                   value={prepared.rank}
                   onChange={(e) => setPrepared({ ...prepared, rank: e.target.value })}
                   placeholder="e.g. SGT or Sgt"
-                  className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -310,7 +310,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                   value={prepared.designation}
                   onChange={(e) => setPrepared({ ...prepared, designation: e.target.value })}
                   placeholder="e.g. Admin SNCO or UWO"
-                  className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -324,25 +324,25 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                 value={prepared.unit}
                 onChange={(e) => setPrepared({ ...prepared, unit: e.target.value })}
                 placeholder={getActiveOfficeIdentity().officeName}
-                className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
               />
             </div>
 
             {/* Sign Digitally Option */}
-            <div className="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl space-y-2">
+            <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl space-y-2">
               <label className="flex items-center space-x-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={!!prepared.signDigitally}
                   onChange={(e) => setPrepared({ ...prepared, signDigitally: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+                  className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer"
                 />
-                <span className="text-xs font-bold text-blue-950 dark:text-blue-200">
+                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
                   Sign Digitally (Prepared By)
                 </span>
               </label>
               {prepared.signDigitally && (
-                <div className="pl-6 space-y-1 text-xs text-blue-800 dark:text-blue-300">
+                <div className="pl-6 space-y-1 text-xs text-emerald-800 dark:text-emerald-300">
                   <p className="text-[11px] font-medium">
                     Digital signature will be stamped above the name in official documents.
                   </p>
@@ -351,7 +351,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                     value={prepared.digitalSignatureText || ''}
                     onChange={(e) => setPrepared({ ...prepared, digitalSignatureText: e.target.value })}
                     placeholder={`Custom Signature Text (Defaults to "${prepared.name || 'MD NAHID HASAN KHAN'}")`}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-600"
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-600"
                   />
                 </div>
               )}
@@ -362,14 +362,14 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
           <div className="space-y-4 pt-1">
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                NAME <span className="text-[10px] text-blue-600 font-semibold">(Block Capital)</span>
+                NAME <span className="text-[10px] text-emerald-600 font-semibold">(Block Capital)</span>
               </label>
               <input
                 type="text"
                 value={checked.name}
                 onChange={(e) => setChecked({ ...checked, name: e.target.value.toUpperCase() })}
                 placeholder="e.g. MD SHAHINUZZAMAN"
-                className="w-full px-3.5 py-2 text-xs uppercase font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs uppercase font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -383,7 +383,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                   value={checked.rank}
                   onChange={(e) => setChecked({ ...checked, rank: e.target.value })}
                   placeholder="e.g. WO or SWO"
-                  className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -396,7 +396,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                   value={checked.designation}
                   onChange={(e) => setChecked({ ...checked, designation: e.target.value })}
                   placeholder="e.g. Checked By or WOIC"
-                  className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -410,25 +410,25 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                 value={checked.unit}
                 onChange={(e) => setChecked({ ...checked, unit: e.target.value })}
                 placeholder={getActiveOfficeIdentity().officeName}
-                className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
               />
             </div>
 
             {/* Sign Digitally Option */}
-            <div className="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl space-y-2">
+            <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl space-y-2">
               <label className="flex items-center space-x-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={!!checked.signDigitally}
                   onChange={(e) => setChecked({ ...checked, signDigitally: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+                  className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer"
                 />
-                <span className="text-xs font-bold text-blue-950 dark:text-blue-200">
+                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
                   Sign Digitally (Checked By)
                 </span>
               </label>
               {checked.signDigitally && (
-                <div className="pl-6 space-y-1 text-xs text-blue-800 dark:text-blue-300">
+                <div className="pl-6 space-y-1 text-xs text-emerald-800 dark:text-emerald-300">
                   <p className="text-[11px] font-medium">
                     Digital signature will be stamped above the name in official documents.
                   </p>
@@ -437,7 +437,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                     value={checked.digitalSignatureText || ''}
                     onChange={(e) => setChecked({ ...checked, digitalSignatureText: e.target.value })}
                     placeholder={`Custom Signature Text (Defaults to "${checked.name || 'MD SHAHINUZZAMAN'}")`}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-600"
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-600"
                   />
                 </div>
               )}
@@ -448,14 +448,14 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
           <div className="space-y-4 pt-1">
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                NAME <span className="text-[10px] text-blue-600 font-semibold">(Block Capital)</span>
+                NAME <span className="text-[10px] text-emerald-600 font-semibold">(Block Capital)</span>
               </label>
               <input
                 type="text"
                 value={authorized.name}
                 onChange={(e) => setAuthorized({ ...authorized, name: e.target.value.toUpperCase() })}
                 placeholder="e.g. MAHIM RAAD SADAT"
-                className="w-full px-3.5 py-2 text-xs uppercase font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs uppercase font-mono font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -469,7 +469,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                   value={authorized.rank}
                   onChange={(e) => setAuthorized({ ...authorized, rank: e.target.value })}
                   placeholder="e.g. FLT LT or SQN LDR"
-                  className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -482,7 +482,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                   value={authorized.designation}
                   onChange={(e) => setAuthorized({ ...authorized, designation: e.target.value })}
                   placeholder="e.g. Adjutant or OC"
-                  className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                  className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
@@ -496,25 +496,25 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                 value={authorized.unit}
                 onChange={(e) => setAuthorized({ ...authorized, unit: e.target.value })}
                 placeholder={getActiveOfficeIdentity().officeName}
-                className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
               />
             </div>
 
             {/* Sign Digitally Option */}
-            <div className="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl space-y-2">
+            <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl space-y-2">
               <label className="flex items-center space-x-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={!!authorized.signDigitally}
                   onChange={(e) => setAuthorized({ ...authorized, signDigitally: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+                  className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer"
                 />
-                <span className="text-xs font-bold text-blue-950 dark:text-blue-200">
+                <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
                   Sign Digitally (Authorized By)
                 </span>
               </label>
               {authorized.signDigitally && (
-                <div className="pl-6 space-y-1 text-xs text-blue-800 dark:text-blue-300">
+                <div className="pl-6 space-y-1 text-xs text-emerald-800 dark:text-emerald-300">
                   <p className="text-[11px] font-medium">
                     Digital signature will be stamped above the name in official documents.
                   </p>
@@ -523,7 +523,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
                     value={authorized.digitalSignatureText || ''}
                     onChange={(e) => setAuthorized({ ...authorized, digitalSignatureText: e.target.value })}
                     placeholder={`Custom Signature Text (Defaults to "${authorized.name || 'MAHIM RAAD SADAT'}")`}
-                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-600"
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-600"
                   />
                 </div>
               )}
@@ -538,9 +538,9 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
             {/* Left Preview (Prepared By) */}
             <div className="text-left justify-self-start min-w-[130px]">
               {prepared.signDigitally ? (
-                <div className="h-10 flex flex-col items-start justify-end pb-1 font-serif italic text-xs text-blue-800 dark:text-blue-300 select-none">
+                <div className="h-10 flex flex-col items-start justify-end pb-1 font-serif italic text-xs text-emerald-800 dark:text-emerald-300 select-none">
                   <span>{prepared.digitalSignatureText || prepared.name}</span>
-                  <span className="text-[8px] font-mono not-italic text-blue-600 dark:text-blue-400">
+                  <span className="text-[8px] font-mono not-italic text-emerald-600 dark:text-emerald-400">
                     [Digitally Signed]
                   </span>
                 </div>
@@ -562,9 +562,9 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
             {/* Middle Preview (Checked By) */}
             <div className="text-left justify-self-center w-fit">
               {checked.signDigitally ? (
-                <div className="h-10 flex flex-col items-center justify-end pb-1 font-serif italic text-xs text-blue-800 dark:text-blue-300 select-none">
+                <div className="h-10 flex flex-col items-center justify-end pb-1 font-serif italic text-xs text-emerald-800 dark:text-emerald-300 select-none">
                   <span>{checked.digitalSignatureText || checked.name}</span>
-                  <span className="text-[8px] font-mono not-italic text-blue-600 dark:text-blue-400">
+                  <span className="text-[8px] font-mono not-italic text-emerald-600 dark:text-emerald-400">
                     [Digitally Signed]
                   </span>
                 </div>
@@ -586,9 +586,9 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
             {/* Right Preview (Authorized By) */}
             <div className="text-left justify-self-end min-w-[130px]">
               {authorized.signDigitally ? (
-                <div className="h-10 flex flex-col items-start justify-end pb-1 font-serif italic text-xs text-blue-800 dark:text-blue-300 select-none">
+                <div className="h-10 flex flex-col items-start justify-end pb-1 font-serif italic text-xs text-emerald-800 dark:text-emerald-300 select-none">
                   <span>{authorized.digitalSignatureText || authorized.name}</span>
-                  <span className="text-[8px] font-mono not-italic text-blue-600 dark:text-blue-400">
+                  <span className="text-[8px] font-mono not-italic text-emerald-600 dark:text-emerald-400">
                     [Digitally Signed]
                   </span>
                 </div>
@@ -610,7 +610,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
         </div>
 
         {savedSuccess && (
-          <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs font-bold flex items-center space-x-2 animate-fadeIn">
+          <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center space-x-2 animate-fadeIn">
             <Check className="w-4 h-4" />
             <span>{savedSuccess}</span>
           </div>
@@ -638,7 +638,7 @@ export const SignatureConfigModal: React.FC<SignatureConfigModalProps> = ({
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 text-xs font-bold rounded-xl bg-blue-700 hover:bg-blue-800 text-white shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer"
+              className="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Save & Apply</span>

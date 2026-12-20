@@ -59,7 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="font-extrabold text-lg tracking-wider text-slate-900 dark:text-white">
                   {officeIdentity.officeName}
                 </span>
-                <span className="px-2 py-0.5 text-[10px] uppercase font-bold tracking-widest bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-full">
+                <span className="px-2 py-0.5 text-[10px] uppercase font-bold tracking-widest bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 rounded-full">
                   {officeIdentity.officeBase || 'BAF BASE ZHR'}
                 </span>
               </div>
@@ -77,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('dashboard')}
               className={`flex items-center space-x-2 px-3 py-2 rounded-md text-xs font-semibold transition-all ${
                 activeTab === 'dashboard'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('nominal')}
               className={`flex items-center space-x-2 px-3 py-2 rounded-md text-xs font-semibold transition-all ${
                 activeTab === 'nominal'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -101,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('register')}
               className={`flex items-center space-x-2 px-3 py-2 rounded-md text-xs font-semibold transition-all relative ${
                 activeTab === 'register'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -118,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setActiveTab('analytics')}
               className={`flex items-center space-x-2 px-3 py-2 rounded-md text-xs font-semibold transition-all ${
                 activeTab === 'analytics'
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'bg-emerald-600 text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -148,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => setRole('USER')}
                 className={`flex items-center space-x-1.5 px-2.5 py-1 rounded text-xs font-medium transition-all ${
                   role === 'USER'
-                    ? 'bg-blue-600 text-white font-bold shadow-xs'
+                    ? 'bg-emerald-600 text-white font-bold shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
                 title="Airman View (Read Only)"
@@ -173,25 +173,25 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="md:hidden flex items-center justify-around py-2 border-t border-slate-200 dark:border-slate-800 text-xs">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`px-2 py-1 rounded ${activeTab === 'dashboard' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
+            className={`px-2 py-1 rounded ${activeTab === 'dashboard' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
           >
             Parade State
           </button>
           <button
             onClick={() => setActiveTab('nominal')}
-            className={`px-2 py-1 rounded ${activeTab === 'nominal' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
+            className={`px-2 py-1 rounded ${activeTab === 'nominal' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
           >
             Airmen
           </button>
           <button
             onClick={() => setActiveTab('register')}
-            className={`px-2 py-1 rounded ${activeTab === 'register' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
+            className={`px-2 py-1 rounded ${activeTab === 'register' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
           >
             Register
           </button>
           <button
             onClick={() => setActiveTab('analytics')}
-            className={`px-2 py-1 rounded ${activeTab === 'analytics' ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
+            className={`px-2 py-1 rounded ${activeTab === 'analytics' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-400'}`}
           >
             Analytics
           </button>
