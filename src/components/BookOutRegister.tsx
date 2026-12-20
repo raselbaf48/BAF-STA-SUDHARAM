@@ -30,6 +30,21 @@ const addDaysIso = (iso: string, days: number) => {
 };
 const cleanBd = (bd: string) => String(bd || '').replace(/^BD\/?/i, '').trim();
 
+// Saved Place list: ekbar location likhe submit korle list-e save thakbe,
+// porer bar suggestion theke select kora jabe; pase x dile remove hoye jabe.
+const LOC_KEY = 'baf_stn_sudharam_book_out_locations_v1';
+const loadLocations = (): string[] => {
+  try {
+    const raw = localStorage.getItem(LOC_KEY);
+    if (raw != null) { const v = JSON.parse(raw); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; }
+    // First time: ager register entry gula theke place niye list banano hoy.
+    const seed = [...new Set(loadBookOut().map(r => (r.place || '').trim()).filter(Boolean))];
+    localStorage.setItem(LOC_KEY, JSON.stringify(seed));
+    return seed;
+  } catch { return []; }
+};
+const saveLocations = (list: string[]) => { try { localStorage.setItem(LOC_KEY, JSON.stringify(list)); } catch {} };
+
 // Seniority: explicit seniority field thakle seta, na hole rank order + BD No.
 const RANK_ORDER = ['Flt Lt', 'MWO', 'SWO', 'WO', 'Sgt', 'Cpl', 'LAC', 'AC-1', 'AC', 'SNK', 'TM', 'Civ'];
 const rankIdx = (rank: string) => { const i = RANK_ORDER.indexOf(rank); return i === -1 ? RANK_ORDER.length : i; };
@@ -64,30 +79,52 @@ export const BookOutDashboard: React.FC<{ airmen: Airman[]; currentUser?: BookOu
   const [timeOut, setTimeOut] = useState(nowTime());
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
+  const [rankFilter, setRankFilter] = useState<string | null>(null);
+  const [locations, setLocations] = useState<string[]>(loadLocations);
   const [msg, setMsg] = useState('');
   const today = todayIso();
   const todays = rows.filter(r => r.date === today).sort((a, b) => a.timeOut.localeCompare(b.timeOut));
+  // Je already book out ase (Time In hoyni) take abar book out kora jbe na.
+  const outBdNos = useMemo(
+    () => new Set(rows.filter(r => !r.timeIn).map(r => cleanBd(r.bdNo))),
+    [rows],
+  );
+  const isOut = (bdNo: string) => outBdNos.has(cleanBd(bdNo));
+  const selfOut = !!currentUser && isOut(currentUser.bdNo);
 
   const sortedAirmen = useMemo(
     () => [...airmen].filter(a => a.active !== false).sort(seniorityCmp),
     [airmen],
   );
+  // Rank filter chips: Nominal Roll-e je rank gula ase, seniority order-e.
+  const rankChips = useMemo(
+    () => RANK_ORDER.filter(r => sortedAirmen.some(a => a.rank === r)),
+    [sortedAirmen],
+  );
   const shownAirmen = sortedAirmen.filter(a =>
-    !search.trim() || `${a.rank} ${a.fullName || a.name} ${a.bdNo} ${a.trade}`.toLowerCase().includes(search.trim().toLowerCase()));
+    (!rankFilter || a.rank === rankFilter) &&
+    (!search.trim() || `${a.rank} ${a.fullName || a.name} ${a.bdNo} ${a.trade}`.toLowerCase().includes(search.trim().toLowerCase())));
 
-  const openModal = () => { setTimeOut(nowTime()); setMsg(''); setOpen(true); };
-  const toggleSelect = (bdNo: string) => setSelected(prev => {
-    const next = new Set(prev);
-    if (next.has(bdNo)) next.delete(bdNo); else next.add(bdNo);
-    return next;
-  });
+  const openModal = () => { setTimeOut(nowTime()); setMsg(''); setLocations(loadLocations()); setOpen(true); };
+  const toggleSelect = (bdNo: string) => {
+    if (isOut(bdNo)) return; // already out — select kora jbe na
+    setSelected(prev => {
+      const next = new Set(prev);
+      if (next.has(bdNo)) next.delete(bdNo); else next.add(bdNo);
+      return next;
+    });
+  };
+  const removeLocation = (loc: string) => {
+    const next = locations.filter(l => l !== loc);
+    setLocations(next); saveLocations(next);
+  };
 
   const submit = () => {
     if (!place.trim() || !timeOut) return;
     const stamp = Date.now();
     let entries: BookOutEntry[] = [];
     if (mode === 'individual') {
-      if (!currentUser) return;
+      if (!currentUser || selfOut) return;
       const me = airmen.find(a => cleanBd(a.bdNo) === cleanBd(currentUser.bdNo));
       entries = [{
         id: `${stamp}`, bdNo: cleanBd(currentUser.bdNo), rank: currentUser.rank,
@@ -96,7 +133,7 @@ export const BookOutDashboard: React.FC<{ airmen: Airman[]; currentUser?: BookOu
       }];
     } else {
       entries = sortedAirmen
-        .filter(a => selected.has(a.bdNo))
+        .filter(a => selected.has(a.bdNo) && !isOut(a.bdNo))
         .map((a, i) => ({
           id: `${stamp}-${i}`, bdNo: cleanBd(a.bdNo), rank: a.rank,
           name: a.fullName || a.name, trade: a.trade || '',
@@ -105,6 +142,12 @@ export const BookOutDashboard: React.FC<{ airmen: Airman[]; currentUser?: BookOu
       if (!entries.length) return;
     }
     update([...rows, ...entries]);
+    // Location list-e save thakbe — porer bar suggestion theke neya jabe.
+    const loc = place.trim();
+    if (loc && !locations.some(l => l.toLowerCase() === loc.toLowerCase())) {
+      const next = [...locations, loc];
+      setLocations(next); saveLocations(next);
+    }
     setMsg(`Book Out save hoyeche — ${entries.length} jon Register-e update hoye gese.`);
     setPlace(''); setSelected(new Set());
   };
@@ -155,41 +198,77 @@ export const BookOutDashboard: React.FC<{ airmen: Airman[]; currentUser?: BookOu
               {mode === 'individual' ? (
                 <div className="rounded-xl bg-emerald-50 dark:bg-[#064e3b]/50 border border-emerald-200 dark:border-emerald-800 px-3 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-100">
                   {currentUser
-                    ? <>{currentUser.rank} {currentUser.name} <span className="text-slate-500">({cleanBd(currentUser.bdNo)}){currentUser.trade ? ` • ${currentUser.trade}` : ''}</span></>
+                    ? <>{currentUser.rank} {currentUser.name} <span className="text-slate-500">({cleanBd(currentUser.bdNo)}){currentUser.trade ? ` • ${currentUser.trade}` : ''}</span>
+                        {selfOut && <span className="ml-2 px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px] font-black">Already Book Out</span>}</>
                     : 'Login kora user pawa jayni.'}
+                  {selfOut && <div className="mt-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">Apni already book out asen — Time In na kore abar book out kora jbe na.</div>}
                 </div>
               ) : (
                 <div className="space-y-2">
                   <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search rank / name / BD No" className={inputCls} />
+                  {/* Rank wise filter — search bar-er niche pasapasi rank chips */}
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rank filter">
+                    {[null, ...rankChips].map(r => {
+                      const on = rankFilter === r;
+                      return (
+                        <button key={r || 'all'} type="button" aria-pressed={on} onClick={() => setRankFilter(on ? null : r)}
+                          className={on
+                            ? 'px-2.5 py-1 rounded-full bg-emerald-600 border border-emerald-600 text-white text-[11px] font-black shadow-sm shadow-emerald-600/30 cursor-pointer'
+                            : 'px-2.5 py-1 rounded-full bg-transparent border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-[11px] font-bold hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer'}>
+                          {r || 'All'}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <div className="max-h-52 overflow-y-auto rounded-xl border border-[#e2e8f0] dark:border-[#334155] divide-y divide-slate-100 dark:divide-slate-800">
                     {shownAirmen.map(a => {
-                      const on = selected.has(a.bdNo);
+                      const out = isOut(a.bdNo);
+                      const on = !out && selected.has(a.bdNo);
                       return (
-                        <button key={a.bdNo} type="button" aria-pressed={on} onClick={() => toggleSelect(a.bdNo)}
-                          className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-bold cursor-pointer ${on ? 'bg-emerald-50 dark:bg-[#064e3b]/60 text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'}`}>
+                        <button key={a.bdNo} type="button" aria-pressed={on} disabled={out} onClick={() => toggleSelect(a.bdNo)}
+                          title={out ? 'Already book out ase — abar book out kora jbe na' : undefined}
+                          className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-bold ${out ? 'opacity-50 cursor-not-allowed text-slate-500 dark:text-slate-400' : on ? 'bg-emerald-50 dark:bg-[#064e3b]/60 text-slate-900 dark:text-white cursor-pointer' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer'}`}>
                           <span className={`flex w-4.5 h-4.5 shrink-0 items-center justify-center rounded border ${on ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'}`} style={{ width: 18, height: 18 }}>
                             <Check className="w-3 h-3" strokeWidth={3.5} />
                           </span>
                           <span>{a.rank} {a.fullName || a.name}</span>
                           <span className="text-slate-400">({cleanBd(a.bdNo)}) • {a.trade}</span>
+                          {out && <span className="ml-auto px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[10px] font-black whitespace-nowrap">Already Out</span>}
                         </button>
                       );
                     })}
                     {shownAirmen.length === 0 && <div className="px-3 py-2 text-xs font-bold text-slate-400">Keu pawa jayni.</div>}
                   </div>
-                  <div className="text-[11px] font-bold text-slate-500">{selected.size} jon select kora</div>
+                  <div className="text-[11px] font-bold text-slate-500">{[...selected].filter(bd => !isOut(bd)).length} jon select kora</div>
                 </div>
               )}
 
               {/* Place + Time Out — sudhu ei 2 info */}
               <div className="flex flex-wrap gap-2">
                 <label className={`${labelCls} flex-1 min-w-40`}>Place
-                  <input value={place} onChange={e => setPlace(e.target.value)} placeholder="Kothay jabe" className={inputCls} />
+                  <input value={place} onChange={e => setPlace(e.target.value)} className={inputCls} />
                 </label>
                 <label className={labelCls}>Time Out
                   <input type="time" value={timeOut} onChange={e => setTimeOut(e.target.value)} className={inputCls} />
                 </label>
               </div>
+              {/* Saved location list — click-e select, pase x dile remove */}
+              {locations.length > 0 && (
+                <div className="flex flex-wrap gap-1.5" aria-label="Saved places">
+                  {locations.map(loc => {
+                    const on = place.trim().toLowerCase() === loc.toLowerCase();
+                    return (
+                      <span key={loc} className={`inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full border text-[11px] font-bold ${on ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'}`}>
+                        <button type="button" onClick={() => setPlace(loc)} className="cursor-pointer">{loc}</button>
+                        <button type="button" aria-label={`Remove ${loc}`} title="Remove" onClick={() => removeLocation(loc)}
+                          className={`p-0.5 rounded-full cursor-pointer ${on ? 'hover:bg-emerald-500' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-rose-600'}`}>
+                          <X className="w-3 h-3" strokeWidth={3} />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
               {msg && <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{msg}</div>}
 
               {/* Ajker book out list + Time In */}
@@ -212,7 +291,7 @@ export const BookOutDashboard: React.FC<{ airmen: Airman[]; currentUser?: BookOu
             </div>
             <div className="flex items-center gap-2 px-4 py-3 border-t border-[#e2e8f0] dark:border-[#334155]">
               <button type="button" onClick={submit}
-                disabled={!place.trim() || !timeOut || (mode === 'individual' ? !currentUser : selected.size === 0)}
+                disabled={!place.trim() || !timeOut || (mode === 'individual' ? !currentUser || selfOut : [...selected].filter(bd => !isOut(bd)).length === 0)}
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-black cursor-pointer">
                 Submit
               </button>

@@ -357,33 +357,19 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center', verticalAlign: 'middle' };
   const fileBase = `Security Duty Roster ${fmtDt(from)} to ${fmtDt(to)}`;
   const buildPdfBlob = async (): Promise<Blob> => {
-    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
-    const pdf = new jsPDF({ orientation: pageSetup.orientation, unit: 'mm', format: pageSetup.paperSize });
-    const pageEls = Array.from(document.querySelectorAll('.sudharam-print-page')) as HTMLElement[];
-    for (let i = 0; i < pageEls.length; i++) {
-      const el = pageEls[i]; const prev = el.style.transform; el.style.transform = 'none';
-      const clip = el.parentElement as HTMLElement | null;
-      const prevClip = clip ? { height: clip.style.height, overflow: clip.style.overflow } : null;
-      if (clip) { clip.style.height = 'auto'; clip.style.overflow = 'visible'; }
-      // html2canvas renders cell text lower than the browser preview
-      // (baseline offset: text merges with the row's bottom line in the
-      // actual PDF). Compensate in the PDF capture clone only: shift cell
-      // text up by moving padding from top to bottom (total unchanged,
-      // so row heights/pagination stay identical to preview).
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', width: el.offsetWidth, height: el.offsetHeight, windowWidth: el.offsetWidth + 40,
-        onclone: (doc: Document) => {
-          doc.querySelectorAll('.sudharam-print-page td, .sudharam-print-page th').forEach(node => {
-            const c = node as HTMLElement;
-            c.style.paddingTop = '0px';
-            c.style.paddingBottom = '8px';
-          });
-        } });
-      if (clip && prevClip) { clip.style.height = prevClip.height; clip.style.overflow = prevClip.overflow; }
-      el.style.transform = prev;
-      if (i > 0) pdf.addPage(pageSetup.paperSize, pageSetup.orientation);
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pageW, pageH);
-    }
-    return pdf.output('blob');
+    // Native-text PDF (utils/rosterPdf): html2canvas rendered cell text
+    // lower than the preview — in the actual PDF it merged with the row's
+    // bottom line. Drawing tables directly centres every text in its cell.
+    const { buildRosterPdfBlob } = await import('../utils/rosterPdf');
+    return buildRosterPdfBlob({
+      paperSize: pageSetup.paperSize,
+      orientation: pageSetup.orientation,
+      pageW, pageH, marginMm, fontSize,
+      dtLabel: `${fmtDt(from)} TO ${fmtDt(to)}`,
+      patrolDateLabel: `${fmtDt(from)} to ${fmtDt(to)}`,
+      colWidths,
+      pages,
+    });
   };
   // Every Export is recorded in Downloads history (view / share / download again there).
   const exportPdf = async () => {
