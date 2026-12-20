@@ -2635,7 +2635,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                   ? 'bg-sky-600/95'
                   : toastMessage.startsWith('🗑️')
                   ? 'bg-slate-700/95'
-                  : 'bg-blue-600/95'
+                  : 'bg-emerald-600/95'
               }`}
             >
               {toastMessage.startsWith('⚠️') || toastMessage.startsWith('❌') ? (
@@ -2651,7 +2651,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3 shrink-0">
           <div className="flex items-center space-x-3">
-            <div className={`p-2 rounded-xl text-white shadow-md ${onlyIdac ? 'bg-blue-600' : 'bg-blue-600'}`}>
+            <div className={`p-2 rounded-xl text-white shadow-md ${onlyIdac ? 'bg-emerald-600' : 'bg-emerald-600'}`}>
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -2667,8 +2667,8 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                 ) : (
                   <span className={`px-2 py-0.5 rounded-full text-[11px] font-black border ${
                     onlyIdac 
-                      ? 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800'
-                      : 'bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                      ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                      : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                   }`}>
                     Apply to Save
                   </span>
@@ -2704,7 +2704,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                   setActiveModalTab(tab);
                 }
               }}
-              className={`px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-colors flex-1 text-center cursor-pointer ${activeModalTab === tab ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+              className={`px-3 py-1.5 text-xs sm:text-sm font-bold rounded-lg transition-colors flex-1 text-center cursor-pointer ${activeModalTab === tab ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
             >
               {tab}
             </button>
@@ -2750,7 +2750,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
           {/* 1. Date Selection Bar */}
           <div className="p-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 transition-colors">
             <div className="flex items-center space-x-2">
-              <Calendar className="w-4 h-4 text-blue-600" />
+              <Calendar className="w-4 h-4 text-emerald-600" />
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                 Assignment Date:
               </span>
@@ -2799,8 +2799,8 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                         showBackButton
                           ? 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-400/60 dark:border-amber-500/50 hover:bg-amber-500 hover:text-white hover:border-amber-500'
                           : isSelected
-                          ? 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-500/50 shadow-sm'
-                          : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
+                          ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-500/50 shadow-sm'
+                          : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
                       }`}
                     >
                       {showBackButton ? (
@@ -2876,7 +2876,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                 className={`px-2.5 py-1 text-xs font-bold rounded-lg border outline-none cursor-pointer transition-all ${
                   isAirmenLocked && lockedAirmenIds.length > 0
                     ? 'border-amber-500 ring-2 ring-amber-400/40 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-100'
-                    : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-blue-500'
+                    : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-emerald-500'
                 }`}
               />
               {isApplyingMultiDates && (
@@ -2905,7 +2905,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                       setToDate(newTo);
                       updatePresetBasedOnDates(fromDate, newTo);
                     }}
-                    className="px-2.5 py-1 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 cursor-pointer"
+                    className="px-2.5 py-1 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 cursor-pointer"
                   />
                 </>
               )}
@@ -3110,17 +3110,17 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                         }}
                         className={`p-2 rounded-xl border text-left transition-all relative flex flex-col justify-start cursor-pointer ${
                           isSelected
-                            ? 'bg-blue-600 dark:bg-blue-600 text-white border-white shadow-md duty-box-selected'
-                            : 'bg-white dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700/80 hover:border-blue-400 hover:shadow-xs'
+                            ? 'bg-emerald-600 dark:bg-emerald-600 text-white border-white shadow-md duty-box-selected'
+                            : 'bg-white dark:bg-slate-800/90 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700/80 hover:border-emerald-400 hover:shadow-xs'
                         } ${quotaBorderAlertClass}`}
                       >
                         {/* Header: Duty Name & Ratio Badge (e.g. 3/3) */}
                         <div className={`flex items-center justify-between gap-1 border-b pb-1.5 mb-1.5 ${
-                          isSelected ? 'border-blue-400/50' : 'border-slate-100 dark:border-slate-700/60'
+                          isSelected ? 'border-emerald-400/50' : 'border-slate-100 dark:border-slate-700/60'
                         }`}>
                           <span className={`text-[11px] font-black truncate leading-tight flex items-center gap-1 ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`} title={displayName}>
                             {isSelected && (
-                              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white text-blue-700 shrink-0 shadow-2xs">
+                              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-white text-emerald-700 shrink-0 shadow-2xs">
                                 <Check className="w-2.5 h-2.5 stroke-[3.5]" />
                               </span>
                             )}
@@ -3138,8 +3138,8 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                     : isUnderQuota
                                     ? 'bg-amber-400 text-slate-950 ring-1 ring-white/40'
                                     : isSelected
-                                    ? 'bg-white text-blue-900 shadow-2xs'
-                                    : 'bg-blue-600 text-white shadow-2xs'
+                                    ? 'bg-white text-emerald-900 shadow-2xs'
+                                    : 'bg-emerald-600 text-white shadow-2xs'
                                 }`}
                               >
                                 {assignedList.length}/{reqQuota}
@@ -3149,7 +3149,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                 isOverQuota
                                   ? 'bg-rose-600 text-white'
                                   : isSelected
-                                  ? 'bg-white text-blue-900'
+                                  ? 'bg-white text-emerald-900'
                                   : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
                               }`}>
                                 {assignedList.length}
@@ -3161,7 +3161,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                         {/* Detailed Airmen List */}
                         <div className="space-y-1">
                           {assignedList.length === 0 ? (
-                            <p className={`text-[10px] italic py-0.5 ${isSelected ? 'text-blue-100' : 'text-slate-400 dark:text-slate-500'}`}>
+                            <p className={`text-[10px] italic py-0.5 ${isSelected ? 'text-emerald-100' : 'text-slate-400 dark:text-slate-500'}`}>
                               — None
                             </p>
                           ) : (
@@ -3170,16 +3170,16 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                 key={`${item.airman.id}-${item.assignment.dutyCode}-${item.assignment.idaShift || ''}-${idx}`}
                                 className={`text-[10.5px] leading-tight font-semibold truncate px-1.5 py-0.5 rounded border flex items-center justify-between group ${
                                   isSelected
-                                    ? 'bg-blue-800/80 text-white border-blue-400/40'
+                                    ? 'bg-emerald-800/80 text-white border-emerald-400/40'
                                     : 'text-slate-800 dark:text-slate-200 bg-slate-50/80 dark:bg-slate-900/60 border-slate-200/50 dark:border-slate-700/50'
                                 }`}
                                 title={`${formatAirmanName(item.airman.rank)} ${item.airman.name}`}
                               >
                                 <div className="truncate flex items-center">
-                                  <span className={`font-bold mr-1 ${isSelected ? 'text-blue-200' : 'text-slate-400 dark:text-slate-500'}`}>{idx + 1}.</span>
+                                  <span className={`font-bold mr-1 ${isSelected ? 'text-emerald-200' : 'text-slate-400 dark:text-slate-500'}`}>{idx + 1}.</span>
                                   <span className="truncate">{formatAirmanName(item.airman.rank)} {item.airman.name}</span>
                                   {(item.assignment.dutyCode === 'IDAC' || item.assignment.dutyCode === 'IDA') && item.assignment.idaShift && (
-                                    <span className={`ml-1 text-[9.5px] font-bold ${isSelected ? 'text-amber-300' : 'text-blue-600 dark:text-blue-400'}`}>
+                                    <span className={`ml-1 text-[9.5px] font-bold ${isSelected ? 'text-amber-300' : 'text-emerald-600 dark:text-emerald-400'}`}>
                                       ({item.assignment.idaShift[0]})
                                     </span>
                                   )}
@@ -3196,7 +3196,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                   }}
                                   className={`ml-1 p-0.5 rounded transition-colors shrink-0 cursor-pointer ${
                                     isSelected
-                                      ? 'text-blue-200 hover:text-white hover:bg-rose-500/80'
+                                      ? 'text-emerald-200 hover:text-white hover:bg-rose-500/80'
                                       : 'text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50'
                                   }`}
                                   title={`Deselect ${formatAirmanName(item.airman.rank)} ${item.airman.name}`}
@@ -3217,10 +3217,10 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
 
           {/* IDAC Dynamic Shift Picker (Shows detailed airmen for each shift — 155 UASU only) */}
           {is155Uasu && (onlyIdac || ['IDAC', 'IDA', 'IDA C', 'IDA_C', 'IDAC CENTER', 'IDA CENTER'].includes(activeDutyCode as string)) && (
-            <div className="p-3 bg-blue-50/80 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-800 space-y-2 animate-fadeIn">
+            <div className="p-3 bg-emerald-50/80 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-2 animate-fadeIn">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-blue-950 dark:text-blue-100 flex items-center space-x-1.5">
-                  <Clock className="w-4 h-4 text-blue-600" />
+                <label className="text-xs font-black text-emerald-950 dark:text-emerald-100 flex items-center space-x-1.5">
+                  <Clock className="w-4 h-4 text-emerald-600" />
                   <span>{onlyIdac ? '1. Select IDAC Shift Slot:' : 'Select IDAC Shift (Auto-filtered by Duty Ratio):'}</span>
                   {onlyIdac && (
                     <button
@@ -3250,7 +3250,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                     </button>
                   )}
                 </label>
-                <span className="text-xs text-blue-700 dark:text-blue-300 font-bold">
+                <span className="text-xs text-emerald-700 dark:text-emerald-300 font-bold">
                   {activeFlight !== 'All' ? `${activeFlight} Flight` : 'All Flights'}
                 </span>
               </div>
@@ -3320,14 +3320,14 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                         }}
                         className={`p-2.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-start ${
                           isShiftSelected
-                            ? 'bg-blue-600 text-white border-white shadow-md duty-box-selected'
-                            : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-blue-200 dark:border-blue-900/80 hover:border-blue-400'
+                            ? 'bg-emerald-600 text-white border-white shadow-md duty-box-selected'
+                            : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-emerald-200 dark:border-emerald-900/80 hover:border-emerald-400'
                         } ${shiftBorderAlertClass}`}
                       >
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="font-black text-xs flex items-center gap-1.5">
                             {isShiftSelected && (
-                              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white text-blue-700 shrink-0 shadow-2xs">
+                              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white text-emerald-700 shrink-0 shadow-2xs">
                                 <Check className="w-3 h-3 stroke-[3.5]" />
                               </span>
                             )}
@@ -3343,8 +3343,8 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                 : isShiftUnder
                                 ? 'bg-amber-400 text-slate-950 shadow-xs ring-1 ring-white/40'
                                 : isShiftSelected
-                                ? 'bg-white text-blue-900'
-                                : 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
+                                ? 'bg-white text-emerald-900'
+                                : 'bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200'
                             }`}
                           >
                             {shiftAssigned.length}{shiftQuota > 0 ? `/${shiftQuota}` : ''}
@@ -3353,7 +3353,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
 
                         <div className="space-y-1">
                           {shiftAssigned.length === 0 && unfulfilledFlights.length === 0 ? (
-                            <span className={`text-[10.5px] italic ${isShiftSelected ? 'text-blue-100' : 'text-slate-400'}`}>
+                            <span className={`text-[10.5px] italic ${isShiftSelected ? 'text-emerald-100' : 'text-slate-400'}`}>
                               — None Assigned
                             </span>
                           ) : (
@@ -3362,7 +3362,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                 <div
                                   key={`${item.airman.id}-${s}-${idx}`}
                                   className={`text-[11px] px-2 py-1 rounded-lg font-bold truncate flex items-center justify-between group ${
-                                    isShiftSelected ? 'bg-blue-700/90 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
+                                    isShiftSelected ? 'bg-emerald-700/90 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
                                   }`}
                                   title={`${formatAirmanName(item.airman.rank)} ${item.airman.name} (${item.airman.flightName})`}
                                 >
@@ -3382,7 +3382,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                       setActiveIdaShift(s);
                                       handleToggleAssignAirman(item.airman, 'unassign', 'IDAC', s);
                                     }}
-                                    className="text-blue-200 hover:text-white dark:hover:text-rose-300 ml-1 p-0.5 rounded hover:bg-blue-800/60 transition-colors shrink-0 cursor-pointer"
+                                    className="text-emerald-200 hover:text-white dark:hover:text-rose-300 ml-1 p-0.5 rounded hover:bg-emerald-800/60 transition-colors shrink-0 cursor-pointer"
                                     title={`Deselect ${formatAirmanName(item.airman.rank)} ${item.airman.name}`}
                                   >
                                     <X className="w-3 h-3" />
@@ -3393,7 +3393,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                                 <div
                                   key={`unfulfilled-${s}-${fltIdx}`}
                                   className={`text-[11px] px-2 py-1 rounded-lg font-bold truncate border border-dashed ${
-                                    isShiftSelected ? 'bg-blue-800/40 text-blue-200 border-blue-500/50' : 'bg-slate-50 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 border-slate-300 dark:border-slate-700'
+                                    isShiftSelected ? 'bg-emerald-800/40 text-emerald-200 border-emerald-500/50' : 'bg-slate-50 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 border-slate-300 dark:border-slate-700'
                                   }`}
                                 >
                                   <span className="opacity-70 mr-1.5">{shiftAssigned.length + fltIdx + 1}.</span>
@@ -3520,7 +3520,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                     isSelected
                       ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 border-slate-900 dark:border-slate-100 shadow-xs cursor-pointer'
                       : isRatioFlight
-                      ? 'bg-blue-50/70 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700/80 hover:border-blue-400 cursor-pointer'
+                      ? 'bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/80 hover:border-emerald-400 cursor-pointer'
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400 cursor-pointer'
                   }`}
                 >
@@ -3534,7 +3534,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                         isOverFltQuota
                           ? 'bg-rose-600 text-white shadow-2xs'
                           : isMatchedFltQuota
-                          ? 'bg-blue-600 text-white shadow-2xs'
+                          ? 'bg-emerald-600 text-white shadow-2xs'
                           : isSelected
                           ? 'bg-amber-400 text-slate-950 shadow-2xs'
                           : 'bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700'
@@ -3551,7 +3551,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
             {/* Currently Assigned Status Pill */}
             <div className="flex items-center space-x-2">
               <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                Assigned: <strong className="text-blue-600">{currentlyAssignedCount}</strong>
+                Assigned: <strong className="text-emerald-600">{currentlyAssignedCount}</strong>
                 {currentRequiredQuota > 0 && (
                   <span> / {currentRequiredQuota} Quota</span>
                 )}
@@ -3601,7 +3601,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                   )}
                 </button>
 
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
                   {candidatePersonnel.length} Airmen
                 </span>
               </div>
@@ -3665,7 +3665,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                 value={searchQuery || ''}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name, rank, BD no, trade..."
-                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500"
+                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500"
               />
               {searchQuery && (
                 <button
@@ -3763,20 +3763,20 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                           : isMultiLockedSelected
                           ? 'bg-amber-500 text-white border-amber-600 shadow-xs ring-2 ring-amber-400/50 cursor-pointer'
                           : !isAirmenLocked && isCurrentDutyAssigned
-                          ? 'bg-blue-600 text-white border-blue-700 shadow-xs ring-2 ring-blue-400/40 cursor-pointer'
-                          : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400 cursor-pointer'
+                          ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs ring-2 ring-emerald-400/40 cursor-pointer'
+                          : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer'
                       }`}
                     >
                       {/* Left: Pure Rank & Name */}
                       <div className="flex items-center space-x-2 truncate mr-2">
                         {isProcessing ? (
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-500 shrink-0" />
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-500 shrink-0" />
                         ) : isMultiLockedSelected ? (
                           <div className="w-4 h-4 rounded-md bg-white text-amber-600 flex items-center justify-center shrink-0">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </div>
                         ) : !isAirmenLocked && isCurrentDutyAssigned ? (
-                          <div className="w-4 h-4 rounded-md bg-white text-blue-700 flex items-center justify-center shrink-0">
+                          <div className="w-4 h-4 rounded-md bg-white text-emerald-700 flex items-center justify-center shrink-0">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </div>
                         ) : isDisabled ? (
@@ -3824,7 +3824,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                             - {statusInfo.label}
                           </span>
                         ) : statusInfo.type === 'IDAC' ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             - {statusInfo.label}
                           </span>
                         ) : statusInfo.type === 'AIRPORT' ? (
@@ -3832,7 +3832,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                             - Airport
                           </span>
                         ) : statusInfo.type === 'NIGHT_OFF' ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             - {statusInfo.label}
                           </span>
                         ) : statusInfo.type !== 'ON_PARADE' ? (
@@ -3892,7 +3892,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                   onClick={() => handleApplyPendingChanges()}
                   className={`px-4 py-2 text-xs font-black rounded-xl shadow-xs transition-all inline-flex items-center gap-1.5 ${
                     hasUnsavedChanges
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white ring-2 ring-blue-500/30 cursor-pointer'
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-500/30 cursor-pointer'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                   }`}
                 >
@@ -3979,7 +3979,7 @@ export const AssignDutyModal: React.FC<AssignDutyModalProps> = ({
                     type="button"
                     disabled={isApplyingPending}
                     onClick={() => handleApplyPendingChanges(unsavedPrompt.pendingAction)}
-                    className="px-4 py-2 text-xs font-black rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    className="px-4 py-2 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                   >
                     {isApplyingPending ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />

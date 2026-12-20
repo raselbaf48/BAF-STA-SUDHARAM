@@ -1301,7 +1301,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
                 type="button"
                 onClick={() => handleSetPreset('today')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                  activePreset === 'today' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
+                  activePreset === 'today' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Today
@@ -1310,7 +1310,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
                 type="button"
                 onClick={() => handleSetPreset('7days')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                  activePreset === '7days' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
+                  activePreset === '7days' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 7 Days
@@ -1319,7 +1319,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
                 type="button"
                 onClick={() => handleSetPreset('15days')}
                 className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                  activePreset === '15days' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
+                  activePreset === '15days' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 15 Days
@@ -1408,7 +1408,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
             onClick={handleCopyStateText}
             className={`flex items-center space-x-1.5 px-3 sm:px-4 py-2 rounded-xl font-black text-xs sm:text-sm shadow-lg transition-all cursor-pointer ${
               copiedText
-                ? 'bg-blue-500 text-white'
+                ? 'bg-emerald-500 text-white'
                 : 'bg-slate-700 hover:bg-slate-600 text-white border border-slate-600'
             }`}
             title="Copy State as Formatted Text"
@@ -1419,7 +1419,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
 
           <button
             onClick={onDownloadDocx || (() => exportHtmlToWord('print-parade-state-content', `${getPdfTitle()}.doc`, 'landscape'))}
-            className="flex items-center space-x-2 px-3 sm:px-5 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-blue-900/20 transition-all cursor-pointer"
+            className="flex items-center space-x-2 px-3 sm:px-5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"
             title="Export Document"
           >
             <FileDown className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1430,7 +1430,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
               document.title = getPdfTitle();
               window.print();
             }}
-            className="flex items-center space-x-2 px-3 sm:px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-blue-900/20 transition-all cursor-pointer"
+            className="flex items-center space-x-2 px-3 sm:px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"
           >
             <Printer className="w-4 h-4 sm:w-5 sm:h-5" />
             <span>Official Export / Print</span>
@@ -1542,7 +1542,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
  <PrintConfidentialShell showOnScreen>
  {loading ? (
  <div className="py-20 text-center text-slate-400">
- <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-500" />
+ <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-emerald-500" />
  <p className="text-sm font-bold">Loading Official Parade State...</p>
  </div>
  ) : isMultiDay ? (
@@ -2271,7 +2271,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
 
  {/* Success Message */}
  {disposalSuccessMsg && (
- <div className="p-3 bg-blue-100 dark:bg-blue-950/90 text-blue-900 dark:text-blue-200 rounded-xl border border-blue-300 dark:border-blue-800 text-xs font-bold animate-fadeIn">
+ <div className="p-3 bg-emerald-100 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-200 rounded-xl border border-emerald-300 dark:border-emerald-800 text-xs font-bold animate-fadeIn">
  {disposalSuccessMsg}
  </div>
  )}
@@ -2291,7 +2291,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
  setDisposalFromDate(e.target.value);
  setDisposalToDate(e.target.value);
  }}
- className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:border-blue-500 shadow-xs"
+ className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:border-emerald-500 shadow-xs"
  required
  />
  </div>
@@ -2329,7 +2329,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
  }}
  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all truncate ${isEditingDisposals ? 'pr-6 opacity-80 cursor-default bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 ' : 'cursor-pointer'} ${
  isSelected
- ? 'ring-2 ring-blue-500 border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-xs'
+ ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 shadow-xs'
  : (!isEditingDisposals ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600' : '')
  }`}
  >
@@ -2498,7 +2498,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
  {/* Selection Toolbar */}
  <div className="flex items-center justify-between px-1 text-xs">
  <span className="text-slate-600 dark:text-slate-400 font-medium">
- Available: <strong className="text-blue-700 dark:text-blue-400 font-bold">{availableOnParade.length}</strong> / {flightAirmen.length} in {disposalFlight}
+ Available: <strong className="text-emerald-700 dark:text-emerald-400 font-bold">{availableOnParade.length}</strong> / {flightAirmen.length} in {disposalFlight}
  {selectedDisposalAirmenIds.length > 0 && (
  <span className="ml-2 font-bold text-purple-600 dark:text-purple-400">
  ({selectedDisposalAirmenIds.length} Selected)
@@ -2555,7 +2555,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
  <span className="font-bold text-slate-900 dark:text-white ">{formatAirmanName(a.rank)}</span> {a.name} <span className="text-[11px] text-slate-400">({a.trade})</span>
  </span>
  </div>
- <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0 ml-2">
+ <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0 ml-2">
  On Parade
  </span>
                       </div>
@@ -2748,7 +2748,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
                           }}
                           className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all truncate ${isEditingDisposals ? 'pr-6 opacity-80 cursor-default bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'cursor-pointer'} ${
                             isSelected
-                              ? 'ring-2 ring-blue-500 border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100 shadow-xs'
+                              ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 shadow-xs'
                               : (!isEditingDisposals ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600' : '')
                           }`}
                         >
@@ -2817,7 +2817,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
                 type="button"
                 onClick={() => handleSaveEditDisposal()}
                 disabled={editDisposalLoading || !editDisposalCategory || (editDisposalCategory === 'OTHERS' && !editDisposalCustomTitle.trim())}
-                className="px-5 py-2 text-xs font-black text-white bg-blue-600 hover:bg-blue-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-blue-900/20 cursor-pointer"
+                className="px-5 py-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl disabled:opacity-50 transition-all shadow-md shadow-emerald-900/20 cursor-pointer"
               >
                 {editDisposalLoading ? 'Applying...' : 'Apply Changes'}
               </button>

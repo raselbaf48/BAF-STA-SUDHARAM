@@ -601,7 +601,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
       {/* Header & Controls */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2 text-blue-700 dark:text-blue-400 text-xs font-black uppercase tracking-wider">
+          <div className="flex items-center space-x-2 text-emerald-700 dark:text-emerald-400 text-xs font-black uppercase tracking-wider">
             <Calendar className="w-4 h-4" />
             <span>Workforce Management • {getActiveOfficeIdentity().officeName}</span>
           </div>
@@ -639,7 +639,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
               className="flex items-center space-x-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
               title="View Entry History, revert wrong entries, or edit"
             >
-              <History className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>History</span>
             </button>
           )}
@@ -653,7 +653,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
               setIncludeF295(false);
               setShowGrantLeaveModal(true);
             }}
-            className="flex items-center space-x-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
+            className="flex items-center space-x-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Grant Leave</span>
@@ -674,7 +674,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'OnLeave' ? null : 'OnLeave')}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'OnLeave' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'OnLeave' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
           <div className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
             Currently On Leave
           </div>
@@ -686,7 +686,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'Casual' ? null : 'Casual')}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Casual' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Casual' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
           <div className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
             Casual Leave
           </div>
@@ -698,7 +698,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'Annual' ? null : 'Annual')}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Annual' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Annual' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
           <div className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
             Annual Leave
           </div>
@@ -710,7 +710,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'Recreation' ? null : 'Recreation')}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Recreation' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Recreation' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
           <div className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
             Recreation Leave
           </div>
@@ -722,11 +722,11 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
 
         <div 
           onClick={() => setSummaryFilter(summaryFilter === 'Total' ? null : 'Total')}
-          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Total' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}>
+          className={`bg-white dark:bg-slate-900 border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${summaryFilter === 'Total' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}>
           <div className="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
             Total Leave
           </div>
-          <div className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">
+          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
             {totalNetLeave} <span className="text-xs font-semibold text-slate-400">Days</span>
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
@@ -746,7 +746,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                 onClick={() => setSelectedFlight(fl)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all shrink-0 ${
                   selectedFlight === fl
-                    ? 'bg-blue-600 text-white shadow-xs'
+                    ? 'bg-emerald-600 text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
@@ -780,7 +780,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
             placeholder="Search by name, BD, trade..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-blue-500"
+            className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
           />
         </div>
       </div>
@@ -806,7 +806,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                 <th className="py-3 px-3 text-center bg-indigo-50 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-300">
                   Recreation Leave
                 </th>
-                <th className="py-3 px-3 text-center bg-blue-50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-300 font-black">
+                <th className="py-3 px-3 text-center bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-300 font-black">
                   Net Days
                 </th>
                 <th className="py-3 px-3 text-center text-slate-600 dark:text-slate-300 bg-purple-50 dark:bg-purple-950/20 font-black">
@@ -820,7 +820,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
               {loading ? (
                 <tr>
                   <td colSpan={12} className="py-8 text-center text-slate-400">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-blue-500" />
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-500" />
                     Loading Leave Register...
                   </td>
                 </tr>
@@ -866,7 +866,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                             e.stopPropagation();
                             if (onViewProfile) onViewProfile(airman, { initialTab: 'history', initialCategory: 'LEAVE', historyOnly: true, allowEditDelete: role !== 'USER', initialYear: Number(selectedYear) });
                           }}
-                          className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline text-left cursor-pointer"
+                          className="hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline text-left cursor-pointer"
                           title="Click to view & edit leave history"
                         >
                           {airman.name}
@@ -907,9 +907,9 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                           <span className="text-slate-300 dark:text-slate-600">0</span>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-center font-mono font-black text-blue-700 dark:text-blue-300 bg-blue-50/50 dark:bg-blue-950/20">
+                      <td className="py-3 px-3 text-center font-mono font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/20">
                         {rec.totalLeaveDays > 0 ? (
-                          <span className="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/70 rounded-full font-black text-xs">
+                          <span className="px-2.5 py-1 bg-emerald-100 dark:bg-emerald-900/70 rounded-full font-black text-xs">
                             {rec.totalLeaveDays} Days
                           </span>
                         ) : (
@@ -931,7 +931,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                             On {rec.currentLeaveType || 'Leave'}
                           </span>
                         ) : (
-                          <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                             Available
                           </span>
                         )}
@@ -954,7 +954,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold">
                   <Calendar className="w-4 h-4" />
                 </div>
                 <div>
@@ -973,7 +973,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
             </div>
 
             {leaveSuccessMsg && (
-              <div className="p-3 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 text-blue-800 dark:text-blue-200 text-xs font-bold rounded-xl text-center">
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-800 dark:text-emerald-200 text-xs font-bold rounded-xl text-center">
                 {leaveSuccessMsg}
               </div>
             )}
@@ -1147,8 +1147,8 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                         onClick={() => handlePresetToggle(days)}
                         className={`py-1.5 px-1 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs text-center border ${
                           isSelected
-                            ? 'bg-blue-600 text-white border-blue-600 ring-2 ring-blue-500/50 shadow-sm'
-                            : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-300'
+                            ? 'bg-emerald-600 text-white border-emerald-600 ring-2 ring-emerald-500/50 shadow-sm'
+                            : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-300'
                         }`}
                         title={isSelected ? `Click to unselect ${days} days` : `Select ${days} days leave`}
                       >
@@ -1174,7 +1174,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                           const val = Math.max(1, parseInt(e.target.value, 10) || 1);
                           handleCustomLeaveDaysChange(val);
                         }}
-                        className="w-16 px-2 py-1 text-xs font-black text-center bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-16 px-2 py-1 text-xs font-black text-center bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white outline-none focus:ring-1 focus:ring-emerald-500"
                         placeholder="Days"
                       />
                       <span className="text-xs text-slate-500 font-semibold">Days</span>
@@ -1186,7 +1186,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                     onClick={() => handleCustomLeaveDaysChange(customLeaveDays)}
                     className={`px-3 py-1 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
                       isCustomPresetActive
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:bg-slate-200'
                     }`}
                   >
@@ -1279,7 +1279,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                   <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
                     Leave Type
                   </label>
-                  <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400">
+                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                     Duration: {leaveDurationDays} Day{leaveDurationDays > 1 ? 's' : ''}
                   </span>
                 </div>
@@ -1344,14 +1344,14 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
               </div>
 
               {/* Real-time duration & Military F-295 summary badge */}
-              <div className="p-3.5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-xs space-y-1.5">
-                <div className="flex items-center justify-between font-bold text-blue-900 dark:text-blue-200">
+              <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs space-y-1.5">
+                <div className="flex items-center justify-between font-bold text-emerald-900 dark:text-emerald-200">
                   <span>Net Leave Balance Count:</span>
-                  <span className="text-sm font-black text-blue-700 dark:text-blue-400">
+                  <span className="text-sm font-black text-emerald-700 dark:text-emerald-400">
                     {modalDaysCalc.netLeaveDays} Day{modalDaysCalc.netLeaveDays > 1 ? 's' : ''}
                   </span>
                 </div>
-                <div className="text-[11px] text-blue-800 dark:text-blue-300 flex items-center justify-between border-t border-blue-200/60 dark:border-blue-800/60 pt-1.5">
+                <div className="text-[11px] text-emerald-800 dark:text-emerald-300 flex items-center justify-between border-t border-emerald-200/60 dark:border-emerald-800/60 pt-1.5">
                   <span>Total Calendar Span: <strong>{modalDaysCalc.totalCalendarDays} Days</strong></span>
                   {modalDaysCalc.f295Days > 0 ? (
                     <span className="font-bold text-purple-700 dark:text-purple-300 bg-purple-100/80 dark:bg-purple-900/60 px-2 py-0.5 rounded-md">
@@ -1375,7 +1375,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                 <button
                   type="submit"
                   disabled={savingLeave}
-                  className="px-5 py-2 text-xs font-black text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition-colors disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
+                  className="px-5 py-2 text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
                 >
                   {savingLeave ? (
                     <>

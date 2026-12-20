@@ -487,7 +487,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 p-4 select-none overflow-x-hidden transition-colors">
-      <div className="fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-blue-500/10 rounded-full blur-3xl pointer-events-none z-0" />
+      <div className="fixed top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none z-0" />
       <div className="fixed bottom-10 right-10 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none z-0" />
 
       <div className="w-full max-w-[440px] relative z-10">
@@ -496,7 +496,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
             <button
               type="button"
               onClick={onCancel}
-              className="px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer shadow-sm"
+              className="px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer shadow-sm"
             >
               Back to Login
             </button>
@@ -508,7 +508,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
           <div className="flex flex-col items-center text-center space-y-2">
             <div
               onClick={onLogoSecretClick}
-              className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/15 to-sky-500/15 border border-blue-500/30 flex items-center justify-center p-2 shadow-inner cursor-pointer active:scale-95 transition-transform"
+              className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-sky-500/15 border border-emerald-500/30 flex items-center justify-center p-2 shadow-inner cursor-pointer active:scale-95 transition-transform"
               title="Office Emblem"
             >
               <img
@@ -525,7 +525,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
               />
             </div>
 
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-500/30 text-blue-700 dark:text-blue-400 text-[10px] font-black uppercase tracking-widest">
+            <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-black uppercase tracking-widest">
               <Shield className="w-3 h-3" />
               <span>MULTI-OFFICE WORKSPACE PORTAL</span>
             </div>
@@ -568,17 +568,17 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                   setMode('NEW_OFFICE');
                   setWizardStep(1);
                 }}
-                className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 border border-slate-200 dark:border-slate-700/80 hover:border-blue-500/50 transition-all flex items-start gap-3.5 text-left group cursor-pointer shadow-sm"
+                className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700/80 hover:border-emerald-500/50 transition-all flex items-start gap-3.5 text-left group cursor-pointer shadow-sm"
               >
-                <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+                <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-black text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    <span className="text-sm font-black text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                       Setup New Office
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                       For Admins
                     </span>
                   </div>
@@ -634,9 +634,9 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                       key={item.step}
                       className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-[11px] font-bold transition-all ${
                         isActive
-                          ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+                          ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
                           : isDone
-                          ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
                           : 'bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800'
                       }`}
                     >
@@ -664,7 +664,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                         }
                       }}
                       placeholder="e.g. 155 UASU BAF or 21 SQN BAF"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       required
                       autoFocus
                     />
@@ -679,7 +679,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                       value={officeBase}
                       onChange={(e) => setOfficeBase(e.target.value)}
                       placeholder="e.g. BAF BASE ZHR"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       required
                     />
                     <div className="flex flex-wrap gap-1 pt-0.5">
@@ -690,8 +690,8 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                           onClick={() => setOfficeBase(b)}
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors cursor-pointer ${
                             officeBase.trim().toUpperCase() === b
-                              ? 'bg-blue-600 text-white border-blue-500'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500/50'
+                              ? 'bg-emerald-600 text-white border-emerald-500'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'
                           }`}
                         >
                           {b}
@@ -709,7 +709,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                       value={officeSlogan}
                       onChange={(e) => setOfficeSlogan(e.target.value)}
                       placeholder="e.g. Intel • Surveillance • Strike"
-                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
@@ -723,7 +723,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                         value={officeLogo}
                         onChange={(e) => setOfficeLogo(e.target.value)}
                         placeholder="Upload emblem image or enter image URL"
-                        className="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       />
                       <input
                         ref={fileInputRef}
@@ -757,7 +757,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-colors"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-colors"
                     >
                       <span>Next: Office Code</span>
                       <ArrowRight className="w-4 h-4" />
@@ -769,10 +769,10 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
               {/* STEP 2: OFFICE WORKSPACE CODE & JOIN PIN (NO FIREBASE JSON!) */}
               {wizardStep === 2 && (
                 <form onSubmit={handleStep2Next} className="space-y-4 text-left">
-                  <div className="p-3.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 flex items-start gap-3">
-                    <CloudCheck className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                  <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 flex items-start gap-3">
+                    <CloudCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <div className="text-xs text-slate-700 dark:text-slate-300 space-y-0.5">
-                      <div className="font-black text-blue-800 dark:text-blue-300">
+                      <div className="font-black text-emerald-800 dark:text-emerald-300">
                         Automatic Cloud & Local Workspace Sync
                       </div>
                       <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -789,7 +789,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                       <button
                         type="button"
                         onClick={handleRegenerateCode}
-                        className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>Auto-Generate</span>
@@ -807,7 +807,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                           setCodeVerified(false);
                         }}
                         placeholder="e.g. 155-UASU or HQ-ADMIN"
-                        className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-black tracking-wider text-slate-900 dark:text-blue-400 focus:outline-none focus:border-blue-500"
+                        className="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-black tracking-wider text-slate-900 dark:text-emerald-400 focus:outline-none focus:border-emerald-500"
                         required
                       />
                     </div>
@@ -828,12 +828,12 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                         value={officeJoinPin}
                         onChange={(e) => setOfficeJoinPin(e.target.value.replace(/[^0-9]/g, ''))}
                         placeholder="Leave blank for open join, or set e.g. 1124"
-                        className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       />
                       <button
                         type="button"
                         onClick={() => setShowJoinPin(!showJoinPin)}
-                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-blue-500 cursor-pointer"
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-500 cursor-pointer"
                       >
                         {showJoinPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -844,24 +844,24 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                     type="button"
                     onClick={handleVerifyWorkspaceCode}
                     disabled={isVerifyingCode || !officeCode.trim()}
-                    className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-slate-300 dark:border-slate-700 hover:border-blue-500/50 text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+                    className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 border border-slate-300 dark:border-slate-700 hover:border-emerald-500/50 text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                   >
                     {isVerifyingCode ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                        <Loader2 className="w-4 h-4 animate-spin text-emerald-500" />
                         <span>Verifying Workspace Code...</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                         <span>Verify & Reserve Office Code ({officeCode || '...'})</span>
                       </>
                     )}
                   </button>
 
                   {codeVerified && (
-                    <div className="p-3 bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center gap-2 text-xs text-blue-800 dark:text-blue-200">
-                      <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                    <div className="p-3 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-200">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span>
                         Office Code <strong className="font-mono">{officeCode}</strong> is ready for cloud sync.
                       </span>
@@ -882,7 +882,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-colors"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-colors"
                     >
                       <span>Next: Admin Account</span>
                       <ArrowRight className="w-4 h-4" />
@@ -905,7 +905,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                         value={adminUserId}
                         onChange={(e) => setAdminUserId(e.target.value.replace(/[^0-9]/g, ''))}
                         placeholder="e.g. 1001 or 45012"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                         required
                         autoFocus
                       />
@@ -922,13 +922,13 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                           value={adminPin}
                           onChange={(e) => setAdminPin(e.target.value.replace(/[^0-9]/g, ''))}
                           placeholder="e.g. 1124"
-                          className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                          className="w-full px-3.5 py-2.5 pr-10 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                           required
                         />
                         <button
                           type="button"
                           onClick={() => setShowAdminPin(!showAdminPin)}
-                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-blue-500 cursor-pointer"
+                          className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-emerald-500 cursor-pointer"
                         >
                           {showAdminPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -946,7 +946,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                         value={adminName}
                         onChange={(e) => setAdminName(e.target.value)}
                         placeholder="Office Administrator"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       />
                     </div>
 
@@ -959,19 +959,19 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                         value={adminRank}
                         onChange={(e) => setAdminRank(e.target.value)}
                         placeholder="e.g. Sgt / Admin"
-                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                        className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
                     <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-500" />
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                       <span>Ready to Launch: {officeName}</span>
                     </div>
                     <p>
                       Office Code:{' '}
-                      <span className="font-mono font-bold text-blue-600 dark:text-blue-400">
+                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
                         {officeCode}
                       </span>
                       {officeJoinPin ? ` • Join PIN: ${officeJoinPin}` : ' • Open Staff Join'}
@@ -993,7 +993,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isFinalizing}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-colors disabled:opacity-50"
+                      className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg cursor-pointer transition-colors disabled:opacity-50"
                     >
                       {isFinalizing ? (
                         <>

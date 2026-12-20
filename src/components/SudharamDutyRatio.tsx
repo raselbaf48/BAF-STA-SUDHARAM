@@ -189,7 +189,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
     const w = weeklySummary(d);
     return (
       <div className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-lg border px-3 py-1.5 text-[11px] sm:text-xs font-black ${w.ok
-        ? 'border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-[#1e293b] text-blue-800 dark:text-blue-200'
+        ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-[#1e293b] text-emerald-800 dark:text-emerald-200'
         : 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300'}`}>
         <span>Required/week: {fmtNum(w.required)} (1st: {fmtNum(w.reqPerShift)}, 2nd: {fmtNum(w.reqPerShift)})</span>
         <span aria-hidden="true">•</span>
@@ -207,7 +207,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-xl font-black text-slate-900 dark:text-white">
-          <Sliders className="w-5 h-5 text-blue-600" /> Duty Ratio Matrix
+          <Sliders className="w-5 h-5 text-emerald-600" /> Duty Ratio Matrix
         </h1>
       </div>
 
@@ -229,9 +229,9 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
           <div className="fixed inset-0 z-[200] overflow-y-auto bg-slate-100 dark:bg-[#0b1120]">
             <div className="mx-auto flex min-h-full w-full max-w-[980px] flex-col px-2.5 py-2.5 sm:px-4 sm:py-3">
               <div className="mb-2.5 flex flex-nowrap items-center gap-2">
-                <button type="button" onClick={()=>setEditSer(null)} className="flex shrink-0 items-center gap-1 px-2 py-1.5 sm:px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-black cursor-pointer"><ArrowLeft className="w-4 h-4" /> Back<span className="hidden sm:inline">&nbsp;to Duty List</span></button>
+                <button type="button" onClick={()=>setEditSer(null)} className="flex shrink-0 items-center gap-1 px-2 py-1.5 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-black cursor-pointer"><ArrowLeft className="w-4 h-4" /> Back<span className="hidden sm:inline">&nbsp;to Duty List</span></button>
                 <h2 className="flex-1 min-w-0 truncate text-center text-sm sm:text-lg font-black tracking-wide text-slate-900 dark:text-white underline underline-offset-4">{d.serNo}. {d.name.toUpperCase()}</h2>
-                <button type="button" onClick={()=>setEditSer(null)} className="shrink-0 px-3 sm:px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer">Done</button>
+                <button type="button" onClick={()=>setEditSer(null)} className="shrink-0 px-3 sm:px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">Done</button>
               </div>
               <div className="grid items-start gap-2.5 md:grid-cols-2">
                   <section className="flex flex-col justify-center rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-white dark:bg-[#111a2e] px-3 py-2.5 shadow-sm">
@@ -261,7 +261,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                   <section className="flex flex-col justify-center rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-white dark:bg-[#111a2e] px-3 py-2.5 shadow-sm">
                     <div className="mb-1.5 flex items-center justify-between text-xs font-black"><span>4. Eligible Rank</span><span className="text-[11px] font-bold text-slate-500">Eligible Pers: {eligibleCount(d)}</span></div>
                     <div className="flex flex-wrap gap-1.5">{allRanks.map(r=>(
-                      <label key={r} className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border text-xs font-bold cursor-pointer ${d.eligible.ranks.includes(r)?'border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200':'border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#0f172a]'}`}>
+                      <label key={r} className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border text-xs font-bold cursor-pointer ${d.eligible.ranks.includes(r)?'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200':'border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#0f172a]'}`}>
                         <input type="checkbox" checked={d.eligible.ranks.includes(r)} onChange={()=>updateDuty(d.serNo,x=>({...x,eligible:{ranks:toggleIn(x.eligible.ranks,r)}}))} />{r}</label>))}
                     </div>
                   </section>
@@ -269,8 +269,8 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                     <div className="text-xs font-black mb-1.5">STATE RULES (PARADE & PT)</div>
                     <div className="grid grid-cols-3 gap-1.5">
                     {([['onParade','On Parade'],['dutyOff','Duty Off'],['onPT','On PT']] as const).map(([k,label])=>(
-                      <label key={k} className={`flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border text-[11px] sm:text-xs font-black cursor-pointer ${d.stateRules?.[k]?'border-blue-500 bg-blue-50 dark:bg-blue-950/40':'border-slate-200 dark:border-slate-700'}`}>{label}
-                        <input type="checkbox" checked={!!d.stateRules?.[k]} onChange={e=>updateDuty(d.serNo,x=>({...x,stateRules:{...x.stateRules,[k]:e.target.checked}}))} className="h-4 w-4 shrink-0 accent-blue-600" /></label>
+                      <label key={k} className={`flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border text-[11px] sm:text-xs font-black cursor-pointer ${d.stateRules?.[k]?'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40':'border-slate-200 dark:border-slate-700'}`}>{label}
+                        <input type="checkbox" checked={!!d.stateRules?.[k]} onChange={e=>updateDuty(d.serNo,x=>({...x,stateRules:{...x.stateRules,[k]:e.target.checked}}))} className="h-4 w-4 shrink-0 accent-emerald-600" /></label>
                     ))}
                     </div>
                   </section>
@@ -290,7 +290,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                   <div className="flex items-center gap-3 shrink-0">
                     <button type="button" title={d.enabled === false ? 'Enable duty' : 'Disable duty'}
                       onClick={() => updateDuty(d.serNo, x => ({ ...x, enabled: x.enabled === false ? true : false }))}
-                      className="cursor-pointer"><Power className={`w-5 h-5 ${d.enabled === false ? 'text-slate-500' : 'text-blue-400'}`} /></button>
+                      className="cursor-pointer"><Power className={`w-5 h-5 ${d.enabled === false ? 'text-slate-500' : 'text-emerald-400'}`} /></button>
                     <button type="button" onClick={() => { setGearShift('1st'); setEditSer(d.serNo); }} className="cursor-pointer" title="Duty Settings" aria-label={`Settings ${d.name}`}>
                       <Settings className="w-5 h-5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" />
                     </button>
@@ -315,7 +315,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
             <div className="flex flex-wrap justify-center gap-2 pb-3">
               {[...duties].sort((a,b)=>a.serNo-b.serNo).slice(0,3).map(d=>(
                 <button key={d.serNo} type="button" onClick={()=>setDistSer(d.serNo)}
-                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer ${sel?.serNo===d.serNo ? 'bg-blue-600 text-white shadow' : 'border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-[#1e293b] text-blue-800 dark:text-blue-200'}`}>
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black cursor-pointer ${sel?.serNo===d.serNo ? 'bg-emerald-600 text-white shadow' : 'border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-[#1e293b] text-emerald-800 dark:text-emerald-200'}`}>
                   {d.serNo}. {d.name}
                 </button>
               ))}
@@ -324,7 +324,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
             {sel?.post === 'Armory' && (
               <div className="flex flex-wrap items-center justify-center gap-2 pb-3">
                 <label className="text-xs font-black">Duty Sequence
-                  <select value={armorySeq} onChange={e => setArmorySeq(e.target.value)} className="ml-2 px-3 py-2 rounded-xl border border-blue-300 dark:border-blue-800 bg-white dark:bg-[#1e293b] text-xs sm:text-sm font-black">
+                  <select value={armorySeq} onChange={e => setArmorySeq(e.target.value)} className="ml-2 px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#1e293b] text-xs sm:text-sm font-black">
                     <option value="2nd-1st-S/by">2nd → 1st → S/by (Exact)</option>
                     <option value="1st-2nd-S/by">1st → 2nd → S/by</option>
                     <option value="1st-2nd-1st-S/by">1st → 2nd → 1st → S/by</option>
@@ -339,7 +339,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
             <div className="overflow-x-auto">
             <table className="w-full text-xs" style={{ borderCollapse: 'collapse' }}>
               <thead>
-                <tr className="bg-blue-700 text-white">
+                <tr className="bg-emerald-700 text-white">
                   <th className="px-2 py-2 text-left font-black">Ser No</th>
                   <th className="px-2 py-2 text-left font-black">BD NO</th>
                   <th className="px-2 py-2 text-left font-black">Rank</th>
@@ -354,7 +354,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
               </thead>
               <tbody>
                 {elig.map((a, i) => (
-                  <tr key={a.bdNo} className={i % 2 ? 'bg-blue-50/60 dark:bg-[#1e293b]/50' : ''}>
+                  <tr key={a.bdNo} className={i % 2 ? 'bg-emerald-50/60 dark:bg-[#1e293b]/50' : ''}>
                     <td className="px-2 py-1.5 font-bold">{a.serNo ?? i + 1}</td>
                     <td className="px-2 py-1.5 font-mono font-bold">{a.bdNo}</td>
                     <td className="px-2 py-1.5 font-bold">{a.rank}</td>
@@ -378,7 +378,7 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                                 title="1 click = 1st, 2 click = 2nd, 3 click = reset"
                                 aria-label={`Shift box ${bi + 1}: ${b || 'blank'}`}
                                 className={`min-w-[52px] px-2 py-2 rounded-lg border-2 text-xs font-black cursor-pointer transition-colors ${b === '1st'
-                                  ? 'border-blue-700 bg-blue-700 text-white'
+                                  ? 'border-emerald-700 bg-emerald-700 text-white'
                                   : b === '2nd'
                                     ? 'border-slate-700 bg-slate-700 text-white dark:border-slate-200 dark:bg-slate-200 dark:text-slate-900'
                                     : 'border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-transparent text-slate-400'}`}>

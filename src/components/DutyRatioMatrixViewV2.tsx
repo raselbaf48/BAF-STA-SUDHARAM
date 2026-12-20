@@ -737,9 +737,9 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
   // Color schemes for each table matching official sheet colors
   const tableColorMap: Record<string, { header: string; badge: string; border: string }> = {
     security_duty: {
-      header: 'bg-blue-700 text-white dark:bg-blue-900',
-      badge: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200',
-      border: 'border-blue-300 dark:border-blue-800',
+      header: 'bg-emerald-700 text-white dark:bg-emerald-900',
+      badge: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+      border: 'border-emerald-300 dark:border-emerald-800',
     },
     nazirpara_tf: {
       header: 'bg-amber-500 text-slate-950 font-black dark:bg-amber-600',
@@ -757,9 +757,9 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
       border: 'border-yellow-300 dark:border-yellow-700',
     },
     idac_an: {
-      header: 'bg-slate-700 text-slate-100 dark:bg-blue-800',
-      badge: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200',
-      border: 'border-blue-300 dark:border-blue-800',
+      header: 'bg-slate-700 text-slate-100 dark:bg-emerald-800',
+      badge: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+      border: 'border-emerald-300 dark:border-emerald-800',
     },
     idac_nt: {
       header: 'bg-red-600 text-white dark:bg-red-800',
@@ -772,9 +772,9 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
       border: 'border-purple-300 dark:border-purple-800',
     },
     halishahar_duty: {
-      header: 'bg-blue-700 text-white dark:bg-blue-900',
-      badge: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200',
-      border: 'border-blue-300 dark:border-blue-800',
+      header: 'bg-emerald-700 text-white dark:bg-emerald-900',
+      badge: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
+      border: 'border-emerald-300 dark:border-emerald-800',
     },
   };
 
@@ -1107,8 +1107,8 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-2 self-end md:self-auto">
           {isSaved && (
-            <div className="px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-300 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center space-x-1.5 animate-fadeIn">
-              <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <div className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center space-x-1.5 animate-fadeIn">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>Saved</span>
             </div>
           )}
@@ -1187,7 +1187,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
             className={`px-4 py-1.5 active:scale-95 text-white text-xs font-bold rounded-lg shadow-xs flex items-center gap-1.5 cursor-pointer transition-all ${
               hasUnsavedChanges
                 ? 'bg-amber-600 hover:bg-amber-700 ring-2 ring-amber-400/60 shadow-md'
-                : 'bg-blue-600 hover:bg-blue-700'
+                : 'bg-emerald-600 hover:bg-emerald-700'
             }`}
             title="Save and apply current duty ratio changes"
           >
@@ -1245,7 +1245,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                     handleRequestDateChange(activeTodayVer.applyFromDate);
                   }
                 }}
-                className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
+                className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
               >
                 View Active Today
               </button>
@@ -1253,8 +1253,8 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
           </div>
         )}
         {restoredDraftNotice && hasUnsavedChanges && (
-          <div className="mt-2 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-700/80 text-blue-800 dark:text-blue-300 text-[11px] font-semibold flex items-center gap-1.5 shadow-xs animate-fadeIn">
-            <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+          <div className="mt-2 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700/80 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold flex items-center gap-1.5 shadow-xs animate-fadeIn">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>পূর্ববর্তী সেশনের অসংরক্ষিত পরিবর্তনগুলো পুনরুদ্ধার করা হয়েছে — কার্যকর করতে Save &amp; Apply চাপুন।</span>
           </div>
         )}
@@ -1309,7 +1309,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                 }}
                 className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                   weeklyPreset === 'THIS_WEEK'
-                    ? 'bg-blue-600 text-white shadow-xs font-black'
+                    ? 'bg-emerald-600 text-white shadow-xs font-black'
                     : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
                 }`}
               >
@@ -1325,7 +1325,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                 }}
                 className={`px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                   weeklyPreset === 'NEXT_WEEK'
-                    ? 'bg-blue-600 text-white shadow-xs font-black'
+                    ? 'bg-emerald-600 text-white shadow-xs font-black'
                     : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
                 }`}
               >
@@ -1436,11 +1436,11 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
             </div>
 
             {autoAllocateToast && (
-              <div className="fixed top-20 right-4 z-50 bg-blue-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-3 border border-blue-400/40 animate-in fade-in slide-in-from-top-4">
+              <div className="fixed top-20 right-4 z-50 bg-emerald-600 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-3 border border-emerald-400/40 animate-in fade-in slide-in-from-top-4">
                 <Sparkles className="w-5 h-5 text-amber-300 shrink-0" />
                 <div>
                   <div className="font-bold text-sm">{allocatedModeInfo.mode}</div>
-                  <div className="text-xs text-blue-100">{allocatedModeInfo.desc}</div>
+                  <div className="text-xs text-emerald-100">{allocatedModeInfo.desc}</div>
                 </div>
               </div>
             )}
@@ -1469,7 +1469,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                         }`}
                         title="Click cell for 1/0, right-click or double-click for 2"
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full ${dutyCellInputMode === 'click' ? 'bg-blue-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full ${dutyCellInputMode === 'click' ? 'bg-emerald-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
                         <span>Click System</span>
                         <span className={`text-[10px] px-1 py-0.2 rounded font-extrabold ${dutyCellInputMode === 'click' ? 'bg-white/20 text-white' : 'bg-slate-300/60 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
                           {dutyCellInputMode === 'click' ? 'ON' : 'OFF'}
@@ -1485,7 +1485,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                         }`}
                         title="Use + / - buttons inside each cell to adjust duty count"
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full ${dutyCellInputMode === 'stepper' ? 'bg-blue-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full ${dutyCellInputMode === 'stepper' ? 'bg-emerald-300' : 'bg-slate-400 dark:bg-slate-600'}`} />
                         <span>+ / - System</span>
                         <span className={`text-[10px] px-1 py-0.2 rounded font-extrabold ${dutyCellInputMode === 'stepper' ? 'bg-white/20 text-white' : 'bg-slate-300/60 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
                           {dutyCellInputMode === 'stepper' ? 'ON' : 'OFF'}
@@ -1588,8 +1588,8 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                   <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
                     {selectedFlightFilter === 'Overall' ? (
                       <>
-                        <span className="inline-flex items-center space-x-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded-md">
-                          <span className="w-2 h-2 rounded-full bg-blue-500 inline-block"></span>
+                        <span className="inline-flex items-center space-x-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-md">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
                           <span>Target Matched</span>
                         </span>
                         <span className="inline-flex items-center space-x-1.5 bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-400 px-2.5 py-1 rounded-md">
@@ -1619,8 +1619,8 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                           <span className="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>
                           <span>-1 Under (Light Blue)</span>
                         </span>
-                        <span className="inline-flex items-center space-x-1.5 bg-blue-600/25 text-blue-800 dark:text-blue-200 border border-blue-600/50 px-2.5 py-1 rounded-md font-bold">
-                          <span className="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>
+                        <span className="inline-flex items-center space-x-1.5 bg-emerald-600/25 text-emerald-800 dark:text-emerald-200 border border-emerald-600/50 px-2.5 py-1 rounded-md font-bold">
+                          <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>
                           <span>-2 Under (Dark Blue)</span>
                         </span>
                       </>
@@ -1643,7 +1643,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
           let colors = {
             header: 'bg-slate-800 text-white',
           };
-          if (table.id === 'security_duty') colors.header = 'bg-blue-900/90 text-white';
+          if (table.id === 'security_duty') colors.header = 'bg-emerald-900/90 text-white';
           if (table.id === 'nazirpara_tf') colors.header = 'bg-purple-900/90 text-white';
           if (table.id === 'base_tf') colors.header = 'bg-indigo-900/90 text-white';
 
@@ -1861,7 +1861,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                               : isDayShortage
                                                 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400 font-bold'
                                                 : isPositive
-                                                  ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                                   : 'text-slate-400 dark:text-slate-600'
                                           }`}
                                         >
@@ -1886,7 +1886,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                             ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 font-black'
                                             : isDayShortage
                                               ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-1.5 border-amber-400 dark:border-amber-400 font-bold'
-                                              : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                                              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                         }`}
                                       >
                                         {val}
@@ -1922,7 +1922,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                             ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/40 font-black'
                                             : periodSum < tgt
                                               ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/60 font-bold'
-                                              : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/40 font-bold'
+                                              : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-bold'
                                         }`}>
                                           <span className="font-black text-[11px] sm:text-[12px]">{periodSum}</span>
                                           <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">/</span>
@@ -1993,7 +1993,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                     ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 font-black'
                                     : isDayShortage
                                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/60 font-bold'
-                                      : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                 }`}>
                                   <span className="text-[11px] leading-tight font-black">{dailySum}</span>
                                   <span className="text-[8px] leading-none opacity-80 font-bold">/{dailyReq}</span>
@@ -2004,7 +2004,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                     ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 font-black'
                                     : isDayShortage
                                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-1.5 border-amber-400 font-bold'
-                                      : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                 }`}>
                                   {dailySum}
                                 </span>
@@ -2030,7 +2030,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                       ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/40 font-black'
                                       : isTotalShortage
                                         ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/60 font-bold'
-                                        : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/40 font-bold'
+                                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-bold'
                                   }`}>
                                     <span className="font-black text-[11px] sm:text-[12px]">{periodTableSum}</span>
                                     <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">/</span>
@@ -2098,7 +2098,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                 {officeHasFlights && t.eligibleFlights && !t.eligibleFlights.includes(fl) ? (
                                   <span className="text-slate-400">N/A</span>
                                 ) : (
-                                  <span className={val === tgt ? 'text-blue-600 dark:text-blue-400' : 'text-indigo-600 dark:text-indigo-400'}>
+                                  <span className={val === tgt ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}>
                                     {val}
                                   </span>
                                 )}
@@ -2373,7 +2373,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                           : isDayShortage
                                             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400 font-bold'
                                             : isPositive
-                                              ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                               : 'text-slate-400 dark:text-slate-600'
                                       }`}
                                     >
@@ -2398,7 +2398,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                         ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/40 font-black'
                                         : isDayShortage
                                           ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-1.5 border-amber-400 dark:border-amber-400 font-bold'
-                                          : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                     }`}
                                   >
                                     {val}
@@ -2429,7 +2429,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                     ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/40 font-black'
                                     : isShortage
                                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/60 font-bold'
-                                      : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/40 font-bold'
+                                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-bold'
                                 }`}>
                                   <span className="font-black text-[11px] sm:text-[12px]">{periodRowSum}</span>
                                   <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">/</span>
@@ -2492,7 +2492,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                             } else if (dailySum < minAllowed) {
                               const diff = minAllowed - dailySum;
                               if (diff >= 2) {
-                                badgeClass = 'bg-blue-600/30 text-blue-800 dark:text-blue-200 border border-blue-600 dark:border-blue-400 font-black ring-1 ring-blue-600/50 shadow-xs';
+                                badgeClass = 'bg-emerald-600/30 text-emerald-800 dark:text-emerald-200 border border-emerald-600 dark:border-emerald-400 font-black ring-1 ring-emerald-600/50 shadow-xs';
                                 diffDesc = `-${diff} below min target (${minAllowed})`;
                               } else {
                                 badgeClass = 'bg-sky-400/25 text-sky-700 dark:text-sky-300 border border-sky-400 dark:border-sky-400 font-bold ring-1 ring-sky-400/50 shadow-xs';
@@ -2544,7 +2544,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                                     ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/40 font-black'
                                     : isTotalShortage
                                       ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/60 font-bold'
-                                      : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/40 font-bold'
+                                      : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-bold'
                                 }`}>
                                   <span className="font-black text-[11px] sm:text-[12px]">{periodFlightTotal}</span>
                                   <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">/</span>
@@ -2872,7 +2872,7 @@ desc: `সব ডিউটি ${allocModeLabel(overallAllocMode)}, শুধু 
                     loadMatrixForDate(action.nextDate);
                   }
                 }}
-                className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Save & Continue</span>

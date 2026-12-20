@@ -246,7 +246,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
         <div className="flex flex-col items-center justify-center mb-4 gap-4 relative">
           <div className="text-center">
             <h1 className="text-xl font-black text-slate-900 dark:text-slate-100 flex items-center justify-center space-x-2">
-              <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <BarChart3 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
               <span>Duty Analysis & Fairness Equity Monitor</span>
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -270,9 +270,9 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
               <div className="relative">
                 <button
                   onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-                  className="flex items-center justify-center space-x-2 text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs w-auto"
+                  className="flex items-center justify-center space-x-2 text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs w-auto"
                 >
-                  <Calendar className="w-4 h-4 text-blue-500" />
+                  <Calendar className="w-4 h-4 text-emerald-500" />
                   <span>{monthNames[currentMonth - 1]} {currentYear}</span>
                 </button>
 
@@ -332,7 +332,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                                 isHoliday
                                   ? 'bg-rose-500/15 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-black border border-rose-500/30 hover:bg-rose-500/25'
                                   : isWorkingWeekend
-                                  ? 'bg-blue-500/15 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-black border border-blue-500/40 hover:bg-blue-500/25'
+                                  ? 'bg-emerald-500/15 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-black border border-emerald-500/40 hover:bg-emerald-500/25'
                                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold'
                               }`}
                             >
@@ -340,7 +340,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                               {isHoliday ? (
                                 <span className="text-[6.5px] leading-none font-black text-rose-500 mt-0.5">H</span>
                               ) : isWorkingWeekend ? (
-                                <span className="text-[6.5px] leading-none font-black text-blue-600 dark:text-blue-400 mt-0.5">W</span>
+                                <span className="text-[6.5px] leading-none font-black text-emerald-600 dark:text-emerald-400 mt-0.5">W</span>
                               ) : null}
                             </button>
                           );
@@ -353,7 +353,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                           <span>Holiday (H)</span>
                         </div>
                         <div className="flex items-center space-x-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
                           <span>Work Fri/Sat (W)</span>
                         </div>
                       </div>
@@ -394,7 +394,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
 
       {loading ? (
         <div className="p-16 text-center text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-500" />
+          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-500" />
           <p className="text-xs font-bold">Calculating Duty Analytics...</p>
         </div>
       ) : (
@@ -422,7 +422,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                     onClick={() => setSelectedFlight(fl)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                       selectedFlight === fl
-                        ? 'bg-blue-600 text-white shadow-xs'
+                        ? 'bg-emerald-600 text-white shadow-xs'
                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >
@@ -434,7 +434,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
 
             {selectedFlight ? (
               <div className="flex items-center space-x-2">
-                <span className="text-xs font-black text-blue-700 dark:text-blue-300 bg-blue-100/80 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800 px-3 py-1 rounded-xl">
+                <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-3 py-1 rounded-xl">
                   Showing: {selectedFlight} Flight
                 </span>
                 <button
@@ -535,13 +535,13 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                 <button
                   key={fl.flightName}
                   onClick={() => setSelectedFlight(selectedFlight === fl.flightName ? null : fl.flightName)}
-                  className={`text-left p-4 rounded-2xl border transition-all shadow-xs ${selectedFlight === fl.flightName ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 ring-1 ring-blue-500' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                  className={`text-left p-4 rounded-2xl border transition-all shadow-xs ${selectedFlight === fl.flightName ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-500 ring-1 ring-emerald-500' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                 >
                   <div className="flex items-center justify-between mb-3">
                     <span className="font-black text-sm text-slate-900 dark:text-slate-100">
                       {fl.flightName} Flight
                     </span>
-                    <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                    <span className="text-xs font-black px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                       Avg: {fl.avgPerAirman}
                     </span>
                   </div>
@@ -560,7 +560,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-300">
                       <span className="text-[11px] font-medium">Halishahar Taskforce:</span>
-                      <span className="font-mono font-black text-blue-600 dark:text-blue-400">{fl.totalHalishahar}</span>
+                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400">{fl.totalHalishahar}</span>
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-300">
                       <span className="text-[11px] font-medium">Airfield Duty:</span>
@@ -568,11 +568,11 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                     </div>
                     <div className="flex justify-between text-slate-600 dark:text-slate-300">
                       <span className="text-[11px] font-medium">IDAC Duty:</span>
-                      <span className="font-mono font-black text-blue-600 dark:text-blue-400">{fl.totalIDAC}</span>
+                      <span className="font-mono font-black text-emerald-600 dark:text-emerald-400">{fl.totalIDAC}</span>
                     </div>
                     <div className="flex justify-between text-slate-900 dark:text-slate-100 font-black border-t border-slate-200 dark:border-slate-700 pt-2 text-xs">
                       <span>Total Assigned Duties:</span>
-                      <span className="text-blue-600 dark:text-blue-400 font-mono text-sm font-black">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-mono text-sm font-black">
                         {fl.totalAll}
                       </span>
                     </div>
@@ -599,7 +599,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                       <div>
                         <button
                           onClick={() => airman && onViewProfile(airman)}
-                          className="font-black text-slate-900 dark:text-slate-100 hover:text-blue-600 text-left"
+                          className="font-black text-slate-900 dark:text-slate-100 hover:text-emerald-600 text-left"
                         >
                           {s.rank} {s.airmanName}
                         </button>
@@ -621,7 +621,7 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
 
             {/* Lowest Duty Load */}
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 max-h-[500px] overflow-y-auto">
-              <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center space-x-2 sticky top-0 bg-white dark:bg-slate-900 py-2">
+              <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center space-x-2 sticky top-0 bg-white dark:bg-slate-900 py-2">
                 <Award className="w-4 h-4" />
                 <span>{selectedFlight ? `Lowest Duty Load (${selectedFlight} Flight)` : 'Lowest Duty Load Personnel (Top 5)'}</span>
               </h3>
@@ -634,14 +634,14 @@ export const DutyAnalytics: React.FC<DutyAnalyticsProps> = ({ airmen, onViewProf
                       <div>
                         <button
                           onClick={() => airman && onViewProfile(airman)}
-                          className="font-black text-slate-900 dark:text-slate-100 hover:text-blue-600 text-left"
+                          className="font-black text-slate-900 dark:text-slate-100 hover:text-emerald-600 text-left"
                         >
                           {s.rank} {s.airmanName}
                         </button>
                         <p className="text-[11px] text-slate-400 font-semibold">{s.flightName} Flight</p>
                       </div>
                       <div className="text-right">
-                        <span className="font-black text-sm text-blue-600 dark:text-blue-400 font-mono">
+                        <span className="font-black text-sm text-emerald-600 dark:text-emerald-400 font-mono">
                           {effectiveCount} Duties
                         </span>
                         <div className="text-[10px] text-slate-400 font-medium">
@@ -753,7 +753,7 @@ const DutyDetailsModal: React.FC<{
         <tr>
           <th className="px-3 py-2.5 font-black text-slate-600 dark:text-slate-300 border-b border-r border-slate-200 dark:border-slate-700 w-12 text-center">Ser</th>
           <th className="px-3 py-2.5 font-black text-slate-600 dark:text-slate-300 border-b border-r border-slate-200 dark:border-slate-700 whitespace-nowrap" style={{ width: '1%' }}>Name</th>
-          <th className="px-3 py-2.5 font-black text-blue-600 dark:text-blue-400 border-b border-r border-slate-200 dark:border-slate-700 w-16 text-center">Total</th>
+          <th className="px-3 py-2.5 font-black text-emerald-600 dark:text-emerald-400 border-b border-r border-slate-200 dark:border-slate-700 w-16 text-center">Total</th>
           {daysArray.map(day => {
             const dateObj = new Date(currentYear, currentMonth - 1, day);
             const dayOfWeek = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
@@ -772,11 +772,11 @@ const DutyDetailsModal: React.FC<{
             <td className="px-3 py-2 border-b border-r border-slate-200 dark:border-slate-700 text-center font-bold text-slate-500">
               {idx + 1}
             </td>
-            <td className="px-3 py-2 border-b border-r border-slate-200 dark:border-slate-700 font-bold text-slate-900 dark:text-slate-100 cursor-pointer hover:text-blue-600 whitespace-nowrap" onClick={() => onViewProfile(airman)}>
+            <td className="px-3 py-2 border-b border-r border-slate-200 dark:border-slate-700 font-bold text-slate-900 dark:text-slate-100 cursor-pointer hover:text-emerald-600 whitespace-nowrap" onClick={() => onViewProfile(airman)}>
               {airman.rank} {airman.name}
             </td>
             <td className="px-3 py-2 border-b border-r border-slate-200 dark:border-slate-700 text-center">
-              <span className="inline-flex items-center justify-center min-w-[28px] h-7 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 font-black rounded-lg text-[13px]">
+              <span className="inline-flex items-center justify-center min-w-[28px] h-7 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 font-black rounded-lg text-[13px]">
                 {relevantAssignments.filter(a => matchAirmanId(a.airmanId, airman.id)).length}
               </span>
             </td>
@@ -805,7 +805,7 @@ const DutyDetailsModal: React.FC<{
               return (
                 <td key={day} className="p-0 border-b border-r border-slate-200 dark:border-slate-700 text-center relative group">
                   {assignmentsOnDate.length > 0 ? (
-                    <div className="w-full h-full min-h-[30px] flex flex-col items-center justify-center bg-blue-50 dark:bg-blue-900/20" title={assignmentsOnDate.map(a => a.dutyCode).join(', ')}>
+                    <div className="w-full h-full min-h-[30px] flex flex-col items-center justify-center bg-emerald-50 dark:bg-emerald-900/20" title={assignmentsOnDate.map(a => a.dutyCode).join(', ')}>
                       {assignmentsOnDate.map((a, i) => {
                         let label = a.dutyCode;
                         if (dutyId === 'IDAC' || dutyId === 'ALL') {
@@ -821,7 +821,7 @@ const DutyDetailsModal: React.FC<{
                           label = label.substring(0, 3);
                         }
                         return (
-                          <span key={i} className="text-[9px] leading-tight font-black text-blue-700 dark:text-blue-400">
+                          <span key={i} className="text-[9px] leading-tight font-black text-emerald-700 dark:text-emerald-400">
                             {label}
                           </span>
                         );
@@ -843,7 +843,7 @@ const DutyDetailsModal: React.FC<{
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 justify-between items-center bg-slate-50 dark:bg-slate-800/50 print:bg-white print:border-none print:px-0 print:py-2 print:text-black">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center space-x-2">
-              <Layers className="w-5 h-5 text-blue-600" />
+              <Layers className="w-5 h-5 text-emerald-600" />
               <span>{dutyId} Duty Matrix - {currentMonth}/{currentYear}</span>
             </h2>
             <p className="text-xs text-slate-500 font-semibold mt-1">
@@ -870,7 +870,7 @@ const DutyDetailsModal: React.FC<{
                   onClick={() => setModalFlight(fl)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                     modalFlight === fl
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-emerald-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -907,7 +907,7 @@ const DutyDetailsModal: React.FC<{
             <div className="flex items-center space-x-3 text-white">
               <button
                 onClick={() => window.print()}
-                className="flex items-center space-x-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-black text-sm shadow-lg shadow-blue-900/20 transition-all cursor-pointer"
+                className="flex items-center space-x-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-sm shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"
               >
                 <Printer className="w-5 h-5" />
                 <span>Official Export / Print</span>
