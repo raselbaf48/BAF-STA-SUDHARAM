@@ -30,6 +30,7 @@ import {
   Unlock,
   LogOut,
   ClipboardList,
+  BookOpen,
   Activity,
   UserCircle,
   User,
@@ -55,6 +56,7 @@ export type SidebarTab =
   | 'register'
   | 'duty-roster'
   | 'duty-ratio'
+  | 'book-out-register'
   | 'analytics'
   | 'conflicts'
   | 'downloads';
@@ -356,6 +358,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   {renderNavButton('duty-roster', <FileText className="w-4 h-4 shrink-0" />, 'Duty Roster', 'Duty Roster Period & Export', undefined, isMobileDrawer)}
                   {renderNavButton('duty-ratio', <Sliders className="w-4 h-4 shrink-0" />, 'Duty Ratio Matrix', 'Duty Ratio Matrix', undefined, isMobileDrawer)}
+                  {renderNavButton('book-out-register', <BookOpen className="w-4 h-4 shrink-0" />, 'Book Out Register', 'Book Out Register — date wise Time Out / Time In', undefined, isMobileDrawer)}
                 </motion.div>
               )}
             </AnimatePresence>

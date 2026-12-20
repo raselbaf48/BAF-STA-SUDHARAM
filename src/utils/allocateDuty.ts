@@ -141,8 +141,93 @@ const solve = (
   return dfs(0) ? rows : null;
 };
 
-// Allocate one post strictly from Distribution. Relaxes only the minimum
-// day-difference (never count/sequence) if the exact rules cannot fill.
+// Exact Days Interval solver (user rule, 2026-12-20): interval = exact gap
+// days with NO duty after a duty; the next duty MUST fall exactly
+// interval+1 days later, in any shift (e.g. Rasel/Touhidul interval 3:
+// duty today, next 3 days no duty, 4th day duty must). `exactMin` = only
+// persons with interval >= exactMin get the hard exact rule; the rest keep
+// min-difference = interval and are prioritised once overdue. Shift-box
+// sequence and Duty/Week count are preferences (combo scoring), because
+// exact interval for everyone at once cannot fill 2 duties/day with the
+// current MT Garage intervals (verified by exhaustive search: no first-day
+// pair works over 7 or 15 days), so allocateStrict tries exact-for-all
+// first, then exact for interval=3 (Rasel/Touhidul), then the old solver.
+const exactSolve = (
+  people: AllocPerson[], days: number, firstName: string, secondName: string,
+  exactMin: number, nodeLimit: number,
+): { first: AllocPerson; second: AllocPerson }[] | null => {
+  const targets = dutyTargets(people, days);
+  const rows: { first: AllocPerson; second: AllocPerson }[] = [];
+  const last = new Map<string, number>();
+  const pos = new Map<string, number>();
+  const count = new Map<string, number>(people.map(p => [p.name, 0]));
+  let nodes = 0;
+  const isExact = (p: AllocPerson) => p.interval > 0 && (exactMin <= 1 || Math.round(p.interval) === exactMin);
+  const pref = (p: AllocPerson) => p.seq[(pos.get(p.name) || 0) % p.seq.length];
+  const available = (p: AllocPerson, day: number) => {
+    const l = last.get(p.name);
+    if (l === undefined) return true;
+    // Exact persons: no duty during the interval gap days.
+    return isExact(p) ? day - l > p.interval : day - l >= Math.max(1, Math.round(p.interval) || 1);
+  };
+  const dfs = (day: number): boolean => {
+    if (day >= days) return true;
+    if (++nodes > nodeLimit) return false;
+    const mandatory = people.filter(p => isExact(p) && last.get(p.name) !== undefined && day - (last.get(p.name) as number) === Math.round(p.interval) + 1);
+    if (mandatory.length > 2) return false;
+    type Combo = { first: AllocPerson; second: AllocPerson; score: number };
+    const combos: Combo[] = [];
+    const gen = (shiftIdx: number, cur: AllocPerson[], used: Set<string>) => {
+      if (shiftIdx === 2) {
+        if (!mandatory.every(p => used.has(p.name))) return;
+        let score = 0;
+        cur.forEach((p, i) => {
+          const shift = i === 0 ? '1st' : '2nd';
+          if (pref(p) === shift) score += 4;
+          if (p.seq.includes(shift)) score += 1;
+          score += Math.max(-3, Math.min(3, (targets.get(p.name) || 0) - (count.get(p.name) || 0)));
+          const l = last.get(p.name);
+          if (l !== undefined && day - l >= Math.round(p.interval) + 1) score += 3; // overdue exact day
+        });
+        combos.push({ first: cur[0], second: cur[1], score });
+        return;
+      }
+      const shift = shiftIdx === 0 ? '1st' : '2nd';
+      const cand = day === 0
+        ? people.filter(p => p.name === (shift === '1st' ? firstName : secondName))
+        : people.filter(p => !used.has(p.name) && available(p, day));
+      for (const p of cand) { cur.push(p); used.add(p.name); gen(shiftIdx + 1, cur, used); used.delete(p.name); cur.pop(); }
+    };
+    gen(0, [], new Set());
+    combos.sort((a, b) => b.score - a.score);
+    for (const combo of combos) {
+      const saved = [combo.first, combo.second].map((p, i) => {
+        const shift = i === 0 ? '1st' : '2nd';
+        const entry = { p, last: last.get(p.name), pos: pos.get(p.name) };
+        if (!pos.has(p.name)) pos.set(p.name, Math.max(0, p.seq.indexOf(shift)));
+        pos.set(p.name, (pos.get(p.name) || 0) + 1);
+        last.set(p.name, day);
+        count.set(p.name, (count.get(p.name) || 0) + 1);
+        return entry;
+      });
+      rows.push({ first: combo.first, second: combo.second });
+      if (dfs(day + 1)) return true;
+      rows.pop();
+      for (const e of saved) {
+        count.set(e.p.name, (count.get(e.p.name) || 0) - 1);
+        if (e.last === undefined) last.delete(e.p.name); else last.set(e.p.name, e.last);
+        if (e.pos === undefined) pos.delete(e.p.name); else pos.set(e.p.name, e.pos);
+      }
+      if (nodes > nodeLimit) return false;
+    }
+    return false;
+  };
+  return dfs(0) ? rows : null;
+};
+
+// Allocate one post strictly from Distribution. Exact Days Interval first
+// (see exactSolve), then relaxes only the minimum day-difference.
+
 export const allocateStrict = (
   allPeople: AllocPerson[], days: number, firstName: string, secondName: string,
   sbyEligible: (p: AllocPerson) => boolean,
@@ -150,8 +235,11 @@ export const allocateStrict = (
   const people = allPeople.filter(p => p.perWeek > 0 && p.seq.length > 0);
   if (!people.length || days <= 0) return [];
   const baseDiff = (p: AllocPerson) => Math.max(1, Math.round(p.interval) || 1);
-  let rows: { first: AllocPerson; second: AllocPerson }[] | null = null;
-  for (const relax of [0, 1, 2, 3]) {
+  // Exact interval: everyone first, then interval=3 (Rasel/Touhidul rule).
+  let rows: { first: AllocPerson; second: AllocPerson }[] | null =
+    exactSolve(people, days, firstName, secondName, 1, 400000) ||
+    exactSolve(people, days, firstName, secondName, 3, 400000);
+  for (const relax of rows ? [] : [0, 1, 2, 3]) {
     rows = solve(people, days, firstName, secondName, p => Math.max(1, baseDiff(p) - relax), 400000);
     if (rows) break;
   }

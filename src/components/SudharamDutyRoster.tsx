@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileText, FileType, Printer, Calendar as CalendarIcon, X } from 'lucide-react';
+import { Download, FileText, FileType, Printer, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { CalendarPickerModal } from './CalendarPickerModal';
 import { PageSetupBar } from './PageSetupBar';
 import type { PageSetupConfig } from '../utils/pageSetup';
@@ -176,7 +176,7 @@ const allocatePost = (post: string, pattern: Row[], from: string, to: string, fi
 };
 
 // Print font: Arial 12 by default (settable in Page Setup above preview).
-const makeCell = (fontSize: number): React.CSSProperties => ({ border: '1px solid #000', padding: '4px 4px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, lineHeight: 1, color: '#000', background: '#fff', whiteSpace: 'nowrap', verticalAlign: 'middle', boxSizing: 'border-box' });
+const makeCell = (fontSize: number): React.CSSProperties => ({ border: '1px solid #000', padding: '4px 2px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: `${fontSize}pt`, lineHeight: 1, color: '#000', background: '#fff', whiteSpace: 'nowrap', verticalAlign: 'middle', boxSizing: 'border-box' });
 // Only 1st/2nd Shift name cells (and the long Rmks note) may wrap.
 const wrapCell = (fontSize: number): React.CSSProperties => ({ ...makeCell(fontSize), whiteSpace: 'normal', wordBreak: 'normal', overflowWrap: 'break-word' });
 // Header as two clean lines: "1st Shift Duty" / "(1800-0000)"
@@ -197,11 +197,19 @@ const autofitWidths = (sections: Section[]): number[] => {
     vals.forEach((v, i) => { max[i] = Math.max(max[i], textEm(v || '')); });
   }
   // + padding/border allowance in em; BD NO columns get extra so 6 digits never clip.
-  const weights = max.map((m, i) => m + (i === 1 || i === 3 ? 0.95 : 0.65));
+  max[6] = Math.max(max[6], textEm('Duty Offr') * 1.14 + 0.3); // heading fully inside cell
+  const weights = max.map((m, i) => m * (i === 2 || i === 4 ? 0.96 : 1.02) + (i === 1 || i === 3 ? 0.42 : i === 2 || i === 4 ? 0.18 : 0.26));
   const total = weights.reduce((a, b) => a + b, 0);
   return weights.map(w => (w / total) * 100);
 };
-const PrintTable: React.FC<{ chunk: Chunk; fontSize: number; colWidths: number[] }> = ({ chunk, fontSize, colWidths }) => { const cell = makeCell(fontSize); const wrap = wrapCell(fontSize); const headCell: React.CSSProperties = { ...cell, fontWeight: 700, textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.12 };
+const PrintTable: React.FC<{ chunk: Chunk; fontSize: number; colWidths: number[] }> = ({ chunk, fontSize, colWidths }) => {
+  // Every body row exactly the same height (preview + PDF): fixed height +
+  // overflow hidden, so merged-look WO/Rmks text in the middle rows can
+  // never stretch its row taller than the others.
+  const rowH = Math.round(fontSize * 4 / 3) + 9;
+  const cell: React.CSSProperties = { ...makeCell(fontSize), height: `${rowH}px`, maxHeight: `${rowH}px`, overflow: 'hidden' };
+  const wrap: React.CSSProperties = { ...wrapCell(fontSize), height: `${rowH}px`, maxHeight: `${rowH}px`, overflow: 'hidden' };
+  const headCell: React.CSSProperties = { ...makeCell(fontSize), fontWeight: 700, textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.12, overflow: 'hidden', whiteSpace: 'nowrap' };
   // Duty Offr / Rmks look vertically merged, but are rendered as one cell per
   // row (no rowSpan): html2canvas (PDF export) drops rowSpan text and its
   // right/bottom borders, leaving a blank faint area. Per-row cells with only
@@ -233,15 +241,15 @@ const PrintTable: React.FC<{ chunk: Chunk; fontSize: number; colWidths: number[]
       </tr></thead>
       <tbody>
         {chunk.rows.map((r, i) => (
-          <tr key={r.date + i}>
+          <tr key={r.date + i} style={{ height: `${rowH}px` }}>
             <td style={cell}>{r.date}</td>
             {chunk.showBd && <td style={{ ...cell, textAlign: 'center' }}>{r.bd1}</td>}
             <td style={wrap} colSpan={chunk.showBd ? 1 : 2}>{r.first}</td>
             {chunk.showBd && <td style={{ ...cell, textAlign: 'center' }}>{r.bd2}</td>}
             <td style={wrap} colSpan={chunk.showBd ? 1 : 2}>{r.second}</td>
             <td style={cell}>{r.sby}</td>
-            <td style={mergedCell(i, { fontWeight: 700, whiteSpace: 'normal', padding: '4px 2px' })}>{i === mid ? 'WO' : i === mid + 1 ? 'Mehedee' : ''}</td>
-            <td style={mergedCell(i, { whiteSpace: 'normal', padding: '4px 2px' })}>{rmksLines[i - rmksStart] || ''}</td>
+            <td style={mergedCell(i, { fontWeight: 400, whiteSpace: 'nowrap', padding: '4px 2px' })}>{i === mid ? 'WO' : i === mid + 1 ? 'Mehedee' : ''}</td>
+            <td style={mergedCell(i, { whiteSpace: 'nowrap', padding: '4px 2px' })}>{rmksLines[i - rmksStart] || ''}</td>
           </tr>
         ))}
       </tbody>
@@ -316,16 +324,18 @@ export const SudharamDutyRoster: React.FC<any> = () => {
     return alloc && alloc.length === days.length ? alloc.map((r, i) => ({ ...r, date: days[i].date })) : days;
   };
   const setPreset = (days: number) => { const d = new Date(from + 'T00:00:00'); d.setDate(d.getDate() + days - 1); setTo(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`); };
+  const shiftDate = (which: 'from' | 'to', delta: number) => {
+    const cur = which === 'from' ? from : to;
+    const d = new Date(cur + 'T00:00:00'); d.setDate(d.getDate() + delta);
+    const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if (which === 'from') setFrom(iso); else setTo(iso);
+  };
   const [pageSetup, setPageSetup] = useState<PageSetupConfig>(() => {
     try { return { paperSize: 'a4', orientation: 'landscape', margin: 'narrow', ...JSON.parse(localStorage.getItem('baf_sta_sudharam_roster_page_setup') || '{}') }; }
     catch { return { paperSize: 'a4', orientation: 'landscape', margin: 'narrow' }; }
   });
-  const [fontSize, setFontSize] = useState<number>(() => {
-    const saved = Number(localStorage.getItem('baf_sta_sudharam_roster_font_size'));
-    return saved >= 10 && saved <= 14 ? saved : 12; // Arial 12 default
-  });
+  const fontSize = 12; // Arial 12 fixed (font option removed)
   useEffect(() => { try { localStorage.setItem('baf_sta_sudharam_roster_page_setup', JSON.stringify(pageSetup)); } catch {} }, [pageSetup]);
-  useEffect(() => { try { localStorage.setItem('baf_sta_sudharam_roster_font_size', String(fontSize)); } catch {} }, [fontSize]);
   const PAPER_MM: Record<string, [number, number]> = { a4: [210, 297], letter: [216, 279], legal: [216, 356], a3: [297, 420] };
   const [shortMm, longMm] = PAPER_MM[pageSetup.paperSize] || PAPER_MM.a4;
   const pageW = pageSetup.orientation === 'portrait' ? shortMm : longMm;
@@ -343,7 +353,19 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       const clip = el.parentElement as HTMLElement | null;
       const prevClip = clip ? { height: clip.style.height, overflow: clip.style.overflow } : null;
       if (clip) { clip.style.height = 'auto'; clip.style.overflow = 'visible'; }
-      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', width: el.offsetWidth, height: el.offsetHeight, windowWidth: el.offsetWidth + 40 });
+      // html2canvas renders cell text lower than the browser preview
+      // (baseline offset: text merges with the row's bottom line in the
+      // actual PDF). Compensate in the PDF capture clone only: shift cell
+      // text up by moving padding from top to bottom (total unchanged,
+      // so row heights/pagination stay identical to preview).
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', width: el.offsetWidth, height: el.offsetHeight, windowWidth: el.offsetWidth + 40,
+        onclone: (doc: Document) => {
+          doc.querySelectorAll('.sudharam-print-page td, .sudharam-print-page th').forEach(node => {
+            const c = node as HTMLElement;
+            c.style.paddingTop = '0px';
+            c.style.paddingBottom = '8px';
+          });
+        } });
       if (clip && prevClip) { clip.style.height = prevClip.height; clip.style.overflow = prevClip.overflow; }
       el.style.transform = prev;
       if (i > 0) pdf.addPage(pageSetup.paperSize, pageSetup.orientation);
@@ -366,7 +388,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
   const exportWord = () => {
     setExportOpen(false);
     const pagesHtml = Array.from(document.querySelectorAll('.sudharam-print-page')).map(el => (el as HTMLElement).outerHTML).join('<br clear="all" style="page-break-before:always"/>');
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:${pageW}mm ${pageH}mm;margin:${marginMm}mm}body{font-family:Arial;font-size:${fontSize}pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px;font-family:Arial;white-space:nowrap;vertical-align:middle;line-height:1;font-size:${fontSize}pt}</style></head><body>${pagesHtml}</body></html>`;
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:${pageW}mm ${pageH}mm;margin:${marginMm}mm}body{font-family:Arial;font-size:${fontSize}pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px 2px;font-family:Arial;white-space:nowrap;vertical-align:middle;line-height:1;font-size:${fontSize}pt}</style></head><body>${pagesHtml}</body></html>`;
     triggerFileDownload(new Blob(['\ufeff' + html], { type: 'application/msword' }), fileBase + '.doc');
   };
   useEffect(() => {
@@ -411,8 +433,16 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h1 className="text-xl font-black text-slate-900 dark:text-white">Duty Roster</h1>
         <div className="flex items-end gap-2">
-          <label className="text-[11px] font-bold">From<button type="button" onClick={() => setCalTarget('from')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(from)}</button></label>
-          <label className="text-[11px] font-bold">To<button type="button" onClick={() => setCalTarget('to')} className="flex items-center gap-1.5 mt-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold cursor-pointer"><CalendarIcon className="w-3.5 h-3.5" />{fmtDt(to)}</button></label>
+          {(['from', 'to'] as const).map(which => (
+            <div key={which} className="flex flex-col items-center">
+              <span className="text-[11px] font-bold text-center">{which === 'from' ? 'From' : 'To'}</span>
+              <div className="flex items-center gap-0.5 mt-1">
+                <button type="button" aria-label={`${which} previous day`} onClick={() => shiftDate(which, -1)} className="p-1 rounded-md hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
+                <button type="button" onClick={() => setCalTarget(which)} className="px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-xs font-bold text-center cursor-pointer">{fmtDt(which === 'from' ? from : to)}</button>
+                <button type="button" aria-label={`${which} next day`} onClick={() => shiftDate(which, 1)} className="p-1 rounded-md hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+              </div>
+            </div>
+          ))}
           <div className="flex gap-1.5 pb-0.5">
             <button type="button" onClick={() => setPreset(7)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer">7 Days</button>
             <button type="button" onClick={() => setPreset(15)} className="px-2.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-[#064e3b] cursor-pointer">15 Days</button>
@@ -431,11 +461,11 @@ export const SudharamDutyRoster: React.FC<any> = () => {
       </div>
       {/* Page Setup — above preview, preview/print update with it */}
       <div className="print:hidden">
-        <PageSetupBar value={pageSetup} onChange={setPageSetup} showMargin fontSize={fontSize} onFontSizeChange={setFontSize} defaultLabel="Default: A4 Landscape • Narrow Margin • Arial 12" />
+        <PageSetupBar value={pageSetup} onChange={setPageSetup} showMargin defaultLabel="Default: A4 Landscape • Narrow Margin" />
       </div>
       {/* Allocate — button above preview; options open in a separate window */}
-      <div className="print:hidden flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setAllocOpen(true)} className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Allocate</button>
+      <div className="print:hidden flex flex-wrap items-center justify-center gap-3 py-1">
+        <button type="button" onClick={() => setAllocOpen(true)} className="px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition text-white text-base font-black tracking-wide shadow-lg shadow-emerald-600/30 cursor-pointer">Allocate</button>
         {allocMsg && <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">{allocMsg}</span>}
       </div>
       {allocOpen && (
@@ -496,7 +526,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
                     <div style={{ marginTop: '2.5mm' }}>
                       <div style={{ fontWeight: 700, fontSize: `${fontSize}pt` }}>Patrol Duty</div>
                       <table className="sudharam-roster-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', marginTop: '1mm' }}>
-                        <colgroup><col style={{ width: `${((fmtDt(from) + ' to ' + fmtDt(to)).length + 1.5) / ((fmtDt(from) + ' to ' + fmtDt(to)).length + 'Flt Lt Ahsan/WO Mehedee/Sgt Yusuf'.length + 3) * 100}%` }} /><col /></colgroup>
+                        <colgroup><col style={{ width: `${(textEm(fmtDt(from) + ' to ' + fmtDt(to)) + 0.5) / (textEm(fmtDt(from) + ' to ' + fmtDt(to)) + textEm('Flt Lt Ahsan/WO Mehedee/Sgt Yusuf') + 1) * 100}%` }} /><col /></colgroup>
                         <thead><tr><th style={{ ...headCell, textAlign: 'center', verticalAlign: 'middle' }}>Date</th><th style={{ ...headCell, textAlign: 'center', verticalAlign: 'middle' }}>Duty Pers</th></tr></thead>
                         <tbody><tr><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>{fmtDt(from)} to {fmtDt(to)}</td><td style={{ ...cell, textAlign: 'center', verticalAlign: 'middle' }}>Flt Lt Ahsan/WO Mehedee/Sgt Yusuf</td></tr></tbody>
                       </table>

@@ -73,6 +73,7 @@ const loadAirmanProfileModal = () => import('./components/AirmanProfileModal').t
 const loadAddEditAirmanModal = () => import('./components/AddEditAirmanModal').then((m) => ({ default: m.AddEditAirmanModal }));
 const loadPdfDutyImportModal = () => import('./components/PdfDutyImportModal').then((m) => ({ default: m.PdfDutyImportModal }));
 const loadDownloadsView = () => import('./components/DownloadsView').then((m) => ({ default: m.DownloadsView }));
+const loadBookOutRegister = () => import('./components/BookOutRegister').then((m) => ({ default: m.BookOutRegister }));
 const loadSettingsModal = () => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }));
 const loadAdminPasscodeModal = () => import('./components/AdminPasscodeModal').then((m) => ({ default: m.AdminPasscodeModal }));
 const loadStandaloneBackupPage = () => import('./components/StandaloneBackupPage').then((m) => ({ default: m.StandaloneBackupPage }));
@@ -84,6 +85,7 @@ const AirmanProfileModal = React.lazy(loadAirmanProfileModal);
 const AddEditAirmanModal = React.lazy(loadAddEditAirmanModal);
 const PdfDutyImportModal = React.lazy(loadPdfDutyImportModal);
 const DownloadsView = React.lazy(loadDownloadsView);
+const BookOutRegister = React.lazy(loadBookOutRegister);
 const SettingsModal = React.lazy(loadSettingsModal);
 const AdminPasscodeModal = React.lazy(loadAdminPasscodeModal);
 const StandaloneBackupPage = React.lazy(loadStandaloneBackupPage);
@@ -1178,6 +1180,8 @@ export default function App() {
         );
       case "duty-ratio":
         return <DutyRatioMatrixView airmen={airmen} />;
+      case "book-out-register":
+        return <BookOutRegister airmen={airmen} />;
       case "downloads":
         return <DownloadsView />;
       default:

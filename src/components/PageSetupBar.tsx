@@ -64,23 +64,8 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
           })}
         </div>
 
-        {/* Orientation Toggle (Landscape / Portrait) */}
+        {/* Orientation Toggle (Portrait / Landscape) */}
         <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold space-x-0.5">
-          <button
-            type="button"
-            disabled={Boolean(lockOrientation && lockOrientation !== 'landscape')}
-            onClick={() => handleOrientationChange('landscape')}
-            className={`flex items-center space-x-1 px-2 py-0.5 rounded-md transition-all ${
-              lockOrientation && lockOrientation !== 'landscape'
-                ? 'opacity-40 cursor-not-allowed text-slate-400'
-                : effectiveOrientation === 'landscape'
-                ? 'bg-emerald-600 text-white shadow-xs font-black cursor-pointer'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 cursor-pointer'
-            }`}
-          >
-            <RectangleHorizontal className="w-3.5 h-3.5 shrink-0" />
-            <span>Landscape</span>
-          </button>
           <button
             type="button"
             disabled={Boolean(lockOrientation && lockOrientation !== 'portrait')}
@@ -96,6 +81,21 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
           >
             <RectangleVertical className="w-3.5 h-3.5 shrink-0" />
             <span>Portrait</span>
+          </button>
+          <button
+            type="button"
+            disabled={Boolean(lockOrientation && lockOrientation !== 'landscape')}
+            onClick={() => handleOrientationChange('landscape')}
+            className={`flex items-center space-x-1 px-2 py-0.5 rounded-md transition-all ${
+              lockOrientation && lockOrientation !== 'landscape'
+                ? 'opacity-40 cursor-not-allowed text-slate-400'
+                : effectiveOrientation === 'landscape'
+                ? 'bg-emerald-600 text-white shadow-xs font-black cursor-pointer'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 cursor-pointer'
+            }`}
+          >
+            <RectangleHorizontal className="w-3.5 h-3.5 shrink-0" />
+            <span>Landscape</span>
           </button>
         </div>
 
