@@ -208,7 +208,7 @@ export async function connectGoogleDrive(): Promise<{ user: User; accessToken: s
       } catch (authErr: any) {
         if (authErr.code === 'auth/unauthorized-domain' || authErr.message?.includes('unauthorized-domain')) {
           console.warn('[DriveAuth] Preview domain not authorized in Firebase Console. Using primary owner profile for Drive connection.');
-          email = 'raselbaf48@gmail.com';
+          email = 'rasel399486@gmail.com';
           name = 'MD Rasel Hossen';
         } else {
           throw authErr;

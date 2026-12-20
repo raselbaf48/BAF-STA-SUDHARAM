@@ -4,6 +4,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   User as FirebaseUserType,
@@ -165,7 +166,7 @@ export interface GlobalUserOfficeEntry {
   updatedAt: string;
 }
 
-export const PRIMARY_DEFAULT_FIREBASE_OWNER_EMAIL = 'raselbaf48@gmail.com';
+export const PRIMARY_DEFAULT_FIREBASE_OWNER_EMAIL = 'rasel399486@gmail.com';
 export const PRIMARY_155_FIREBASE_OVERRIDE_KEY = 'baf_155_firebase_override_v1';
 
 export interface OfficeFirebaseConfig {
@@ -449,15 +450,7 @@ export function generateOfficeCodeFromName(officeName: string): string {
 }
 
 export function getPrimary155FirebaseOverride(): OfficeFirebaseConfig | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = getRawLocalStorageItem(PRIMARY_155_FIREBASE_OVERRIDE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.apiKey && parsed.projectId) {
-      return parsed as OfficeFirebaseConfig;
-    }
-  } catch {}
+  // BAF STA SUDHARAM has its own Firebase project; a 155 override must never apply here.
   return null;
 }
 
@@ -555,6 +548,7 @@ export function validateCustomOfficePayload(raw: any): CustomOfficeConfig | null
 
   // Automatically migrate only configs referencing retired legacy projects or mismatched DBs on the SAME primary project
   const isRetiredDefaultProject =
+    rawFb.projectId !== firebaseConfigData.projectId ||
     rawFb.projectId === 'gen-lang-client-0251225792' ||
     rawFb.projectId === 'steady-weft-wf6jr' ||
     rawFb.firestoreDatabaseId === 'ai-studio-155uasubaf-80277d05-254c-4645-916d-5b54fa108313' ||
@@ -776,8 +770,20 @@ const urlSetupConfig = checkAndApplyUrlSetupParam();
 // Only the Live deployed app pushes and pulls data with Firebase Cloud.
 // ============================================================================
 export function isAiStudioPracticeEnvironment(): boolean {
-  // BAF STA SUDHARAM is a single-office local app: never pull/push the
-  // Office Management (155 UASU) Firebase data into this app.
+  if (typeof window === 'undefined') return true;
+  try {
+    if (window.localStorage.getItem('baf_force_practice_mode') === 'true') return true;
+    // Explicit opt-in for local cloud testing only.
+    if (window.localStorage.getItem('baf_force_cloud_sync') === 'true') return false;
+  } catch {}
+  const host = window.location.hostname.toLowerCase();
+  // Live site and native shells (Capacitor serves from localhost, Wails from wails.localhost).
+  if (host === 'baf-stn-sudharam.pages.dev' || host === 'wails.localhost') return false;
+  try {
+    const cap = (window as any).Capacitor;
+    if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return false;
+  } catch {}
+  // localhost, preview deployments (*.baf-stn-sudharam.pages.dev) and anything else stay local-only.
   return true;
 }
 
@@ -947,6 +953,45 @@ function initDynamicOfficeFirebase(customCfg?: CustomOfficeConfig | null): void 
 }
 
 initDynamicOfficeFirebase(activeCustomOffice);
+
+// Internal shared app account so Firestore rules can require request.auth != null
+// without changing the app's own USER ID + PIN login UI. First device creates it.
+const CLOUD_APP_EMAIL = 'app@baf-sta-sudharam.app';
+const CLOUD_APP_PASSWORD = 'BafStaSudharam#2026CloudSync';
+let cloudAuthPromise: Promise<boolean> | null = null;
+export function ensureCloudAuth(): Promise<boolean> {
+  if (!isFirebaseConfigured || IS_AI_STUDIO_PRACTICE_MODE || !officeAuthInstance) return Promise.resolve(false);
+  if (officeAuthInstance.currentUser) return Promise.resolve(true);
+  if (!cloudAuthPromise) {
+    cloudAuthPromise = (async () => {
+      try {
+        await signInWithEmailAndPassword(officeAuthInstance!, CLOUD_APP_EMAIL, CLOUD_APP_PASSWORD);
+        return true;
+      } catch (err: any) {
+        const code = String(err?.code || '');
+        if (code.includes('user-not-found') || code.includes('invalid-credential') || code.includes('invalid-login-credentials')) {
+          try {
+            await createUserWithEmailAndPassword(officeAuthInstance!, CLOUD_APP_EMAIL, CLOUD_APP_PASSWORD);
+            return true;
+          } catch (e2: any) {
+            if (String(e2?.code || '').includes('email-already-in-use')) {
+              try { await signInWithEmailAndPassword(officeAuthInstance!, CLOUD_APP_EMAIL, CLOUD_APP_PASSWORD); return true; } catch {}
+            }
+            console.warn('[Firebase] Cloud auth create failed:', e2?.code || e2);
+            return false;
+          }
+        }
+        console.warn('[Firebase] Cloud auth sign-in failed:', code || err);
+        return false;
+      } finally {
+        // Allow retry on next sync if this attempt failed.
+        setTimeout(() => { if (!officeAuthInstance?.currentUser) cloudAuthPromise = null; }, 0);
+      }
+    })();
+  }
+  return cloudAuthPromise;
+}
+if (isFirebaseConfigured && !IS_AI_STUDIO_PRACTICE_MODE) void ensureCloudAuth();
 
 export function saveCustomOfficeConfig(
   config: CustomOfficeConfig,
@@ -2566,7 +2611,7 @@ export async function toggleRegisteredOfficeStatus(
       officeSlogan: defProf.officeSlogan || 'BAF STA SUDHARAM',
       officeBase: defProf.officeBase || 'BAF BASE ZHR',
       officeCode: 'BAF-STN-SUDHARAM',
-      projectId: firebaseConfigData.projectId || 'steady-weft-wf6jr',
+      projectId: firebaseConfigData.projectId || 'baf-sta-sudharam',
       firebaseConfig: buildAutoCloudFirebaseConfig(defProf.officeName || '155 UASU BAF', '155-UASU'),
       totalUsers: getRealtimeOfficeUserCount('155-UASU', 48),
       status: nextStatus,
@@ -3226,7 +3271,7 @@ export function getRegisteredOfficesLocal(): RegisteredOfficeRecord[] {
       officeBase: defProf.officeBase || 'BAF BASE ZHR',
       officeCode: defaultCode,
       ownerEmail: owner155 || PRIMARY_DEFAULT_FIREBASE_OWNER_EMAIL,
-      projectId: fb155.projectId || firebaseConfigData.projectId || 'steady-weft-wf6jr',
+      projectId: fb155.projectId || firebaseConfigData.projectId || 'baf-sta-sudharam',
       firebaseConfig: {
         ...fb155,
         ownerEmail: owner155 || PRIMARY_DEFAULT_FIREBASE_OWNER_EMAIL,

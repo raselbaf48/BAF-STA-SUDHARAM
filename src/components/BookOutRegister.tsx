@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Trash2, LogOut, LogIn, X, Check, Users, User } from 'lucide-react';
 import type { Airman } from '../types';
 import { DateNavigator } from './DateNavigator';
+import { collection, doc, getDocs, setDoc } from 'firebase/firestore/lite';
+import { dbLite, ensureCloudAuth, isFirebaseConfigured } from '../firebase';
 
 // Book Out — Dashboard-e History-er pase option. Click korle Place + Time Out
 // (2 info). Individual = login kora user nije; Multiple = aksathe onek jon
@@ -10,16 +12,81 @@ import { DateNavigator } from './DateNavigator';
 // Time Out onujayi serial (same time-e seniority), delete sudhu master admin.
 export type BookOutEntry = {
   id: string; bdNo: string; rank: string; name: string; trade?: string;
-  date: string; place: string; timeOut: string; timeIn: string;
+  date: string; place: string; timeOut: string; timeIn: string; updatedAt?: string;
 };
 export type BookOutUser = { bdNo: string; rank: string; name: string; trade?: string } | null;
 const KEY = 'baf_stn_sudharam_book_out_v1';
 export const loadBookOut = (): BookOutEntry[] => {
   try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 };
+// ---- Cloud sync (Firestore book_out_entries, one doc per entry, tombstone on delete) ----
+const BOOK_OUT_COLLECTION = 'book_out_entries';
+let bookOutPullPromise: Promise<void> | null = null;
+const stampRows = (rows: BookOutEntry[], prev: BookOutEntry[]): BookOutEntry[] => {
+  const prevById = new Map(prev.map(r => [r.id, r]));
+  const now = new Date().toISOString();
+  return rows.map(r => {
+    const p = prevById.get(r.id);
+    const changed = !p || p.timeIn !== r.timeIn || p.place !== r.place || p.timeOut !== r.timeOut || p.date !== r.date;
+    return changed ? { ...r, updatedAt: now } : r;
+  });
+};
+const pushBookOutCloud = (rows: BookOutEntry[], prev: BookOutEntry[]) => {
+  if (!isFirebaseConfigured || !dbLite) return;
+  const nextIds = new Set(rows.map(r => r.id));
+  const tombstones = prev.filter(r => !nextIds.has(r.id));
+  void (async () => {
+    try {
+      await ensureCloudAuth();
+      const now = new Date().toISOString();
+      await Promise.all([
+        ...rows.map(r => setDoc(doc(dbLite, BOOK_OUT_COLLECTION, r.id), { ...r, updatedAt: r.updatedAt || now, isDeleted: false }, { merge: true })),
+        ...tombstones.map(r => setDoc(doc(dbLite, BOOK_OUT_COLLECTION, r.id), { ...r, updatedAt: now, isDeleted: true }, { merge: true })),
+      ]);
+    } catch (e) { console.warn('[BookOut] cloud push failed (kept local):', e); }
+  })();
+};
+// Pull + merge by id/updatedAt; local-only rows are uploaded, never wiped.
+export const pullBookOutCloud = (): Promise<void> => {
+  if (!isFirebaseConfigured || !dbLite) return Promise.resolve();
+  if (bookOutPullPromise) return bookOutPullPromise;
+  bookOutPullPromise = (async () => {
+    try {
+      await ensureCloudAuth();
+      const snap = await getDocs(collection(dbLite, BOOK_OUT_COLLECTION));
+      const local = loadBookOut();
+      const byId = new Map<string, BookOutEntry & { isDeleted?: boolean }>();
+      local.forEach(r => byId.set(r.id, r));
+      let changed = false;
+      snap.forEach(d => {
+        const c = d.data() as BookOutEntry & { isDeleted?: boolean };
+        if (!c || !c.id) return;
+        const l = byId.get(c.id);
+        const cMs = Date.parse(c.updatedAt || '') || 0;
+        const lMs = Date.parse(l?.updatedAt || '') || 0;
+        if (!l || cMs > lMs) { byId.set(c.id, c); changed = true; }
+      });
+      const merged = [...byId.values()].filter(r => !r.isDeleted)
+        .map(({ isDeleted, ...r }) => r as BookOutEntry);
+      // Upload anything cloud does not have yet (first device seeds the register).
+      const cloudIds = new Set<string>(); snap.forEach(d => cloudIds.add(d.id));
+      const missing = merged.filter(r => !cloudIds.has(r.id));
+      if (changed) {
+        try { localStorage.setItem(KEY, JSON.stringify(merged)); } catch {}
+        window.dispatchEvent(new Event('baf_book_out_changed'));
+      }
+      if (missing.length) pushBookOutCloud(merged, []);
+    } catch (e) { console.warn('[BookOut] cloud pull failed (kept local):', e); }
+    finally { bookOutPullPromise = null; }
+  })();
+  return bookOutPullPromise;
+};
 export const saveBookOut = (rows: BookOutEntry[]) => {
-  try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch {}
+  const prev = loadBookOut();
+  const stamped = stampRows(rows, prev);
+  try { localStorage.setItem(KEY, JSON.stringify(stamped)); } catch {}
   window.dispatchEvent(new Event('baf_book_out_changed'));
+  pushBookOutCloud(stamped, prev);
 };
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const nowTime = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -57,6 +124,7 @@ const seniorityCmp = (a: { rank: string; bdNo: string; seniority?: number }, b: 
 
 const useBookOut = () => {
   const [rows, setRows] = useState<BookOutEntry[]>(loadBookOut);
+  useEffect(() => { void pullBookOutCloud(); }, []);
   useEffect(() => {
     const sync = () => setRows(loadBookOut());
     window.addEventListener('baf_book_out_changed', sync);

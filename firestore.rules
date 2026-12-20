@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // BAF STA SUDHARAM: app signs in internally with its shared app account
+    // (Email/Password), so every legitimate client request is authenticated.
+    function signedIn() { return request.auth != null; }
+
+    match /airmen/{doc}          { allow read, write: if signedIn(); }
+    match /duty_assignments/{doc} { allow read, write: if signedIn(); }
+    match /parade_states/{doc}   { allow read, write: if signedIn(); }
+    match /user_profiles/{doc}   { allow read, write: if signedIn(); }
+    match /app_settings/{doc}    { allow read, write: if signedIn(); }
+    match /system_meta/{doc}     { allow read, write: if signedIn(); }
+    match /presence/{doc}        { allow read, write: if signedIn(); }
+    match /book_out_entries/{doc} { allow read, write: if signedIn(); }
+    match /registered_offices/{doc} { allow read, write: if signedIn(); }
+    match /test/{doc}            { allow read, write: if signedIn(); }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
