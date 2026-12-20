@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PrintConfidentialShell } from './PrintConfidentialShell';
 import { Airman } from '../types';
-import { Printer, X, Download } from 'lucide-react';
+import { Printer, X, Download, FileText, FileType, ChevronDown } from 'lucide-react';
+import { exportElementToPdf } from '../utils/pdfExport';
 import { exportHtmlToWord } from '../utils/htmlExport';
 import { exportAirmenExcel, formatShortDate } from '../utils/csvExport';
 import { FileSpreadsheet } from 'lucide-react';
@@ -22,6 +23,7 @@ export const PrintableNominalRollModal: React.FC<PrintableNominalRollModalProps>
   variant = "nominal",
   onClose,
 }) => {
+  const [exportOpen, setExportOpen] = useState(false);
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>(
     variant === 'biodata' ? 'landscape' : 'portrait'
   );
@@ -77,6 +79,15 @@ export const PrintableNominalRollModal: React.FC<PrintableNominalRollModalProps>
     exportAirmenExcel(airmen, variant, filename);
   };
 
+  const handleExportPdf = async () => {
+    setExportOpen(false);
+    await exportElementToPdf({
+      elementId: 'print-nominal-roll-content',
+      fileName: `${defaultDocName}.pdf`,
+      orientation,
+      marginMm: 6,
+    });
+  };
   const handlePrint = () => {
     document.title = getPdfTitle();
     setTimeout(() => {
@@ -134,21 +145,26 @@ export const PrintableNominalRollModal: React.FC<PrintableNominalRollModalProps>
             </button>
           </div>
 
-          <button
-            onClick={() => exportHtmlToWord('print-nominal-roll-content', `${defaultDocName}.doc`, orientation)}
-            className="flex items-center justify-center space-x-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer border border-slate-700"
-          >
-            <Download className="w-4 h-4" />
-            <span className="text-center">Export Doc</span>
-          </button>
-          <button
-            onClick={handleExportExcel}
-            className="flex items-center justify-center space-x-1.5 px-3 py-2 bg-emerald-800/80 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition-colors cursor-pointer border border-emerald-600/40"
-            title="Export full register as formatted Excel spreadsheet"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
-            <span className="text-center">Export Excel</span>
-          </button>
+          {/* Export option — Official Print-er pase (PDF / Word / Excel / Print) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setExportOpen(o => !o)}
+              className="flex items-center justify-center space-x-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs transition-colors cursor-pointer border border-emerald-500"
+            >
+              <Download className="w-4 h-4" />
+              <span className="text-center">Export</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+            </button>
+            {exportOpen && (
+              <div className="absolute right-0 top-full mt-1 z-50 w-44 rounded-xl border border-slate-700 bg-slate-800 shadow-2xl overflow-hidden">
+                <button type="button" onClick={handleExportPdf} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"><FileText className="w-4 h-4" /> PDF</button>
+                <button type="button" onClick={() => { setExportOpen(false); exportHtmlToWord('print-nominal-roll-content', `${defaultDocName}.doc`, orientation); }} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"><FileType className="w-4 h-4" /> Word</button>
+                <button type="button" onClick={() => { setExportOpen(false); handleExportExcel(); }} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer" title="Export full register as formatted Excel spreadsheet"><FileSpreadsheet className="w-4 h-4 text-emerald-300" /> Excel</button>
+                <button type="button" onClick={() => { setExportOpen(false); handlePrint(); }} className="flex w-full items-center gap-2 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"><Printer className="w-4 h-4" /> Print</button>
+              </div>
+            )}
+          </div>
           <button
             onClick={handlePrint}
             className="flex items-center justify-center space-x-1.5 px-4 sm:px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs sm:text-sm shadow-lg shadow-emerald-900/20 transition-all cursor-pointer"

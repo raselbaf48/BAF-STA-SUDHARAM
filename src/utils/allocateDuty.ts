@@ -14,6 +14,9 @@ export type AllocPerson = {
 };
 
 export type AllocDay = { first: AllocPerson; second: AllocPerson; sby: string };
+// Manual anchors: per day index, persons the user set manually. Auto
+// allocation keeps them fixed and follows the rules from/around them.
+export type AllocAnchor = { first?: string; second?: string };
 
 // Duty-count targets over the range: proportional to Duty/Week, scaled so
 // the total fills exactly 2 duties/day, largest-remainder rounding.
@@ -38,14 +41,22 @@ type State = {
 const solve = (
   people: AllocPerson[], days: number, firstName: string, secondName: string,
   minDiffOf: (p: AllocPerson) => number, nodeLimit: number,
+  anchors?: (AllocAnchor | undefined)[],
 ): { first: AllocPerson; second: AllocPerson }[] | null => {
   const targets = dutyTargets(people, days);
   // User-selected 1st-day persons must get at least that one duty.
-  for (const n of [firstName, secondName]) {
-    if ((targets.get(n) || 0) < 1) {
+  const anchorNames = [...new Set([firstName, secondName,
+    ...(anchors || []).flatMap(a => [a?.first, a?.second]).filter(Boolean) as string[]])];
+  for (const n of anchorNames) {
+    // Target must cover every manual anchor duty for this person.
+    const need = Math.max(1, (anchors || []).filter(a => a?.first === n || a?.second === n).length
+      + ((firstName === n || secondName === n) && !anchors?.[0] ? 1 : 0));
+    while ((targets.get(n) || 0) < need) {
       const donor = people.filter(p => p.name !== n && (targets.get(p.name) || 0) > 1)
         .sort((a, b) => (targets.get(b.name) || 0) - (targets.get(a.name) || 0))[0];
-      if (donor) { targets.set(donor.name, (targets.get(donor.name) || 0) - 1); targets.set(n, 1); }
+      if (!donor) break;
+      targets.set(donor.name, (targets.get(donor.name) || 0) - 1);
+      targets.set(n, (targets.get(n) || 0) + 1);
     }
   }
   const st: State = {
@@ -115,19 +126,16 @@ const solve = (
   const dfs = (day: number): boolean => {
     if (day >= days) return people.every(p => (st.remaining.get(p.name) || 0) === 0);
     if (++nodes > nodeLimit) return false;
-    if (day === 0) {
-      const first = people.find(p => p.name === firstName);
-      const second = people.find(p => p.name === secondName && p.name !== firstName);
-      if (!first || !second) return false;
-      const u1 = book(first, 0, '1st'); const u2 = book(second, 0, '2nd');
-      rows.push({ first, second });
-      if (feasible(1) && dfs(1)) return true;
-      rows.pop(); u2(); u1();
-      return false;
-    }
-    for (const first of candidates('1st', day, '')) {
+    const anchor = anchors?.[day];
+    const firstCands = day === 0 || anchor?.first
+      ? people.filter(p => p.name === (anchor?.first || firstName))
+      : candidates('1st', day, '');
+    for (const first of firstCands) {
       const u1 = book(first, day, '1st');
-      for (const second of candidates('2nd', day, first.name)) {
+      const secondCands = day === 0 || anchor?.second
+        ? people.filter(p => p.name === (anchor?.second || secondName) && p.name !== first.name)
+        : candidates('2nd', day, first.name);
+      for (const second of secondCands) {
         const u2 = book(second, day, '2nd');
         rows.push({ first, second });
         if (feasible(day + 1) && dfs(day + 1)) return true;
@@ -155,6 +163,7 @@ const solve = (
 const exactSolve = (
   people: AllocPerson[], days: number, firstName: string, secondName: string,
   exactMin: number, nodeLimit: number,
+  anchors?: (AllocAnchor | undefined)[],
 ): { first: AllocPerson; second: AllocPerson }[] | null => {
   const targets = dutyTargets(people, days);
   const rows: { first: AllocPerson; second: AllocPerson }[] = [];
@@ -193,8 +202,9 @@ const exactSolve = (
         return;
       }
       const shift = shiftIdx === 0 ? '1st' : '2nd';
-      const cand = day === 0
-        ? people.filter(p => p.name === (shift === '1st' ? firstName : secondName))
+      const anchorName = shift === '1st' ? anchors?.[day]?.first : anchors?.[day]?.second;
+      const cand = day === 0 || anchorName
+        ? people.filter(p => p.name === (anchorName || (shift === '1st' ? firstName : secondName)) && !used.has(p.name))
         : people.filter(p => !used.has(p.name) && available(p, day));
       for (const p of cand) { cur.push(p); used.add(p.name); gen(shiftIdx + 1, cur, used); used.delete(p.name); cur.pop(); }
     };
@@ -231,21 +241,22 @@ const exactSolve = (
 export const allocateStrict = (
   allPeople: AllocPerson[], days: number, firstName: string, secondName: string,
   sbyEligible: (p: AllocPerson) => boolean,
+  anchors?: (AllocAnchor | undefined)[],
 ): AllocDay[] => {
   const people = allPeople.filter(p => p.perWeek > 0 && p.seq.length > 0);
   if (!people.length || days <= 0) return [];
   const baseDiff = (p: AllocPerson) => Math.max(1, Math.round(p.interval) || 1);
   // Exact interval: everyone first, then interval=3 (Rasel/Touhidul rule).
   let rows: { first: AllocPerson; second: AllocPerson }[] | null =
-    exactSolve(people, days, firstName, secondName, 1, 400000) ||
-    exactSolve(people, days, firstName, secondName, 3, 400000);
+    exactSolve(people, days, firstName, secondName, 1, 400000, anchors) ||
+    exactSolve(people, days, firstName, secondName, 3, 400000, anchors);
   for (const relax of rows ? [] : [0, 1, 2, 3]) {
-    rows = solve(people, days, firstName, secondName, p => Math.max(1, baseDiff(p) - relax), 400000);
+    rows = solve(people, days, firstName, secondName, p => Math.max(1, baseDiff(p) - relax), 400000, anchors);
     if (rows) break;
   }
   if (!rows) {
     // Last resort: sequence + count only (min difference 1).
-    rows = solve(people, days, firstName, secondName, () => 1, 400000) || [];
+    rows = solve(people, days, firstName, secondName, () => 1, 400000, anchors) || [];
   }
   // S/by: only low-duty (<=1/week) persons, no duty the day before/after.
   const dutyOn = rows.map(r => new Set([r.first.name, r.second.name]));

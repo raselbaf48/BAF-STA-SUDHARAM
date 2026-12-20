@@ -62,7 +62,7 @@ export async function buildRosterPdfBlob(opts: {
   const fitSize = (str: string, maxW: number, bold: boolean, base = fontSize) => {
     let size = base;
     setFont(size, bold);
-    while (size > 9 && pdf.getTextWidth(str) > maxW) { size -= 0.5; setFont(size, bold); }
+    while (size > Math.max(7, fontSize - 2) && pdf.getTextWidth(str) > maxW) { size -= 0.5; setFont(size, bold); }
     return size;
   };
   const cellText = (str: string, col: number, span: number, yTop: number, h: number, align: 'left' | 'center', bold = false) => {
@@ -109,13 +109,14 @@ export async function buildRosterPdfBlob(opts: {
     y += confH;
     if (pi === 0) {
       y += 0.5;
-      const titleH = 16 * 1.17 * PT;
-      setFont(16, true);
+      const titlePt = fontSize + 4;
+      const titleH = titlePt * 1.17 * PT;
+      setFont(titlePt, true);
       pdf.setTextColor(0, 0, 0);
-      textCentered('SECURITY DUTY ROSTER', pageW / 2, y + titleH / 2, 'center', 16);
+      textCentered('SECURITY DUTY ROSTER', pageW / 2, y + titleH / 2, 'center', titlePt);
       const tw = pdf.getTextWidth('SECURITY DUTY ROSTER');
       pdf.setDrawColor(0, 0, 0); pdf.setLineWidth(0.35);
-      const uy = y + titleH / 2 + 16 * PT * 0.42;
+      const uy = y + titleH / 2 + titlePt * PT * 0.42;
       pdf.line(pageW / 2 - tw / 2, uy, pageW / 2 + tw / 2, uy);
       y += titleH;
       const lineH = fontSize * 1.17 * PT;
