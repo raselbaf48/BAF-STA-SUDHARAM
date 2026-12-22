@@ -6,8 +6,9 @@ import {
   signOut,
   User,
 } from 'firebase/auth';
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore/lite';
+import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { dbLite, isFirebaseConfigured, IS_AI_STUDIO_PRACTICE_MODE, officeAuth, setCloudApproved } from '../firebase';
+import { recordLatestPinLocal } from '../utils/authSession';
 
 // Per-user cloud auth: USER ID (BD No) + PIN (>=6) maps to a personal
 // Firebase Auth account. No shared credential exists in the bundle.
@@ -36,8 +37,6 @@ export const CloudAuthGate: React.FC<Props> = ({ bdNo, name, rank, trade, childr
   const [pin2, setPin2] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [showApprovals, setShowApprovals] = useState(false);
-  const [requests, setRequests] = useState<any[]>([]);
 
   const checkApproval = async (u: User) => {
     try {
@@ -88,6 +87,8 @@ export const CloudAuthGate: React.FC<Props> = ({ bdNo, name, rank, trade, childr
         ? await createUserWithEmailAndPassword(officeAuth, email, pin)
         : await signInWithEmailAndPassword(officeAuth, email, pin);
       setUser(cred.user);
+      // Latest PIN for Master Admin display — local device only, never cloud.
+      recordLatestPinLocal(bdNo, pin);
       await checkApproval(cred.user);
     } catch (e: any) {
       const code = String(e?.code || '');
@@ -99,61 +100,9 @@ export const CloudAuthGate: React.FC<Props> = ({ bdNo, name, rank, trade, childr
     } finally { setBusy(false); }
   };
 
-  const loadRequests = async () => {
-    try {
-      const snap = await getDocs(collection(dbLite, 'access_requests'));
-      setRequests(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r: any) => r.status === 'pending'));
-    } catch { setRequests([]); }
-  };
-
-  const decide = async (r: any, approve: boolean, asAdmin = false) => {
-    try {
-      if (approve) {
-        await setDoc(doc(dbLite, 'approved_users', r.id), {
-          uid: r.id, bdNo: r.bdNo || '', name: r.name || '',
-          role: asAdmin ? 'admin' : 'user',
-          approvedBy: user?.uid || '', approvedAt: new Date().toISOString(),
-        });
-      }
-      await updateDoc(doc(dbLite, 'access_requests', r.id), { status: approve ? 'approved' : 'rejected', updatedAt: new Date().toISOString() });
-      await loadRequests();
-    } catch { /* rules deny non-admin */ }
-  };
 
   if (status === 'approved' || status === 'local') {
-    return (
-      <>
-        {children}
-        {status === 'approved' && role === 'admin' && (
-          <>
-            <button
-              onClick={() => { setShowApprovals(true); void loadRequests(); }}
-              className="fixed bottom-4 right-4 z-[90] px-3 py-2 rounded-full bg-emerald-700 text-white text-xs font-bold shadow-lg"
-            >Cloud Approvals</button>
-            {showApprovals && (
-              <div className="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-4" onClick={() => setShowApprovals(false)}>
-                <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-5 max-h-[80vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
-                  <h3 className="font-bold text-slate-800 dark:text-slate-100 mb-3">Cloud Access Requests</h3>
-                  {requests.length === 0 && <p className="text-sm text-slate-500">কোনো pending request নেই।</p>}
-                  {requests.map((r) => (
-                    <div key={r.id} className="border rounded-xl p-3 mb-2 text-sm">
-                      <div className="font-bold">{r.rank} {r.name}</div>
-                      <div className="text-slate-500">BD No: {r.bdNo} · {r.trade}</div>
-                      <div className="flex gap-2 mt-2">
-                        <button className="px-3 py-1 rounded bg-emerald-600 text-white font-bold" onClick={() => decide(r, true)}>Approve</button>
-                        <button className="px-3 py-1 rounded bg-slate-600 text-white font-bold" onClick={() => decide(r, true, true)}>Approve as Admin</button>
-                        <button className="px-3 py-1 rounded bg-red-600 text-white font-bold" onClick={() => decide(r, false)}>Reject</button>
-                      </div>
-                    </div>
-                  ))}
-                  <button className="mt-3 w-full py-2 rounded bg-slate-200 dark:bg-slate-800 font-bold" onClick={() => setShowApprovals(false)}>Close</button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-      </>
-    );
+    return <>{children}</>;
   }
 
   return (

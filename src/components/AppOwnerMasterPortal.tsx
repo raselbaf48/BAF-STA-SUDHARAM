@@ -116,6 +116,7 @@ import {
   provisionMasterOwnerInOffice,
   isMasterPinMatch,
   clearUserSession,
+  getLatestPinLocalMap,
 } from '../utils/authSession';
 import { localDb } from '../services/localDatabase';
 import { Airman } from '../types';
@@ -182,7 +183,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
   );
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'offices' | 'approvals' | 'cloud_pool' | 'cloud_quota' | 'maintenance' | 'settings'>(() => {
+  const [activeTab, setActiveTab] = useState<'usermgmt' | 'offices' | 'approvals' | 'cloud_pool' | 'cloud_quota' | 'maintenance' | 'settings'>(() => {
     const initialReqs = getPendingOfficeRequestsLocal();
     return initialReqs.some((r) => r.status === 'PENDING') ? 'approvals' : 'offices';
   });
@@ -418,11 +419,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
       cleanId === MASTER_USER_ID ||
       cleanDigits === MASTER_USER_ID;
 
-    const isValidPin =
-      isMasterPinMatch(cleanPin) ||
-      cleanPin === currentMasterCreds.masterPin ||
-      cleanPin === MASTER_USER_PIN ||
-      cleanPin === '1124';
+    const isValidPin = isMasterPinMatch(cleanPin);
 
     if (isValidMasterId && isValidPin) {
       sessionStorage.setItem('baf_master_owner_authenticated', 'true');
@@ -551,11 +548,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
         cleanId === MASTER_USER_ID ||
         cleanDigits === MASTER_USER_ID;
 
-      const isValidPin =
-        isMasterPinMatch(cleanPin) ||
-        cleanPin === currentMasterCreds.masterPin ||
-        cleanPin === MASTER_USER_PIN ||
-        cleanPin === '1124';
+      const isValidPin = isMasterPinMatch(cleanPin);
 
       if (isValidMasterId && isValidPin) {
         sessionStorage.setItem('baf_master_owner_authenticated', 'true');
@@ -1665,34 +1658,6 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   </span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('approvals');
-                    setMobileSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === 'approvals'
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <ClipboardCheck className="w-4 h-4 shrink-0" />
-                    <span>Approval Requests</span>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-black ${
-                      activeTab === 'approvals'
-                        ? 'bg-white/20 text-white'
-                        : pendingCount > 0
-                        ? 'bg-amber-500 text-white animate-pulse'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {pendingCount}
-                  </span>
-                </button>
 
                 <button
                   type="button"
@@ -1783,6 +1748,27 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   </span>
                 </button>
 
+                {([['usermgmt', 'User Management']] as const).map(([tabId, label]) => (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => { setActiveTab(tabId); setMobileSidebarOpen(false); }}
+                    className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                      activeTab === tabId
+                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Users className="w-4 h-4 shrink-0" />
+                      <span>{label}</span>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-black ${activeTab === tabId ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+                      {airmen.length}
+                    </span>
+                  </button>
+                ))}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -1858,7 +1844,9 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                    {activeTab === 'offices'
+                    {activeTab === 'usermgmt'
+                      ? 'User Management'
+                      : activeTab === 'offices'
                       ? 'Registered Office Workspaces'
                       : activeTab === 'approvals'
                       ? 'New Office Approval Queue'
@@ -1876,7 +1864,9 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {activeTab === 'offices'
+                  {activeTab === 'usermgmt'
+                    ? 'Sob user, role, latest PIN ar remove — sob ekhan theke.'
+                    : activeTab === 'offices'
                     ? 'Inspect, enter, disable/enable, or view login history for any registered office.'
                     : activeTab === 'approvals'
                     ? 'Review and approve new office setup requests submitted from the login portal.'
@@ -3334,6 +3324,84 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               })()}
 
               {/* TAB 3: MASTER PROFILE, ID & PIN CONFIGURATION */}
+
+              {activeTab === 'usermgmt' && (() => {
+                const detailed: any[] = (() => { try { return localDb.getDb().detailedUsers || []; } catch { return []; } })();
+                const byBd = new Map(detailed.map((u: any) => [String(u.bdNo || u.id || ''), u]));
+                const latestPins = getLatestPinLocalMap();
+                const rows = airmen.map((a: any) => {
+                  const u = byBd.get(String(a.bdNo || '')) || {};
+                  const pin = latestPins[String(a.bdNo || '').toLowerCase()] || u.latestPin || u.pin || u.password || '';
+                  return { bdNo: a.bdNo, rank: a.rank, name: a.name, trade: a.trade || a.brTrade || '', role: u.role || u.systemRole || 'USER', pin, status: u.status || 'ACTIVE' };
+                });
+                const setRole = (bdNo: string, role: string) => {
+                  try {
+                    const db = localDb.getDb();
+                    db.detailedUsers = (db.detailedUsers || []).map((u: any) =>
+                      String(u.bdNo || '') === String(bdNo) ? { ...u, role, updatedAt: new Date().toISOString() } : u);
+                    localDb.saveToStorage(db);
+                    setApprovalBanner(`BD ${bdNo} role ${role} kora hoyeche.`);
+                  } catch {}
+                };
+                const removeUser = (bdNo: string, name: string) => {
+                  if (!window.confirm(`${name} (BD ${bdNo}) user remove korba? Nominal Roll thakbe, sudhu login user bad jabe.`)) return;
+                  try {
+                    const db = localDb.getDb();
+                    db.detailedUsers = (db.detailedUsers || []).filter((u: any) => String(u.bdNo || '') !== String(bdNo));
+                    localDb.saveToStorage(db);
+                    setApprovalBanner(`BD ${bdNo} user remove kora hoyeche.`);
+                  } catch {}
+                };
+                return (
+                  <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                        <thead>
+                          <tr className="text-left text-white bg-emerald-700 dark:bg-emerald-800">
+                            <th className="px-3 py-2.5">BD No</th>
+                            <th className="px-3 py-2.5">Rank &amp; Name</th>
+                            <th className="px-3 py-2.5">Trade</th>
+                            <th className="px-3 py-2.5">Role</th>
+                            <th className="px-3 py-2.5">PIN</th>
+                            <th className="px-3 py-2.5">Status</th>
+                            <th className="px-3 py-2.5">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((r: any) => (
+                            <tr key={String(r.bdNo)} className="border-t border-slate-100 dark:border-slate-800">
+                              <td className="px-3 py-2.5 font-black text-emerald-700 dark:text-emerald-300">{r.bdNo}</td>
+                              <td className="px-3 py-2.5">{r.rank} {r.name}</td>
+                              <td className="px-3 py-2.5">{r.trade}</td>
+                              <td className="px-3 py-2.5">
+                                <select value={String(r.role).toUpperCase().includes('ADMIN') || String(r.role).toUpperCase() === 'OWNER' ? 'ADMIN' : 'USER'}
+                                  onChange={(e) => setRole(String(r.bdNo), e.target.value)}
+                                  className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold">
+                                  <option value="USER">USER</option>
+                                  <option value="ADMIN">ADMIN</option>
+                                </select>
+                              </td>
+                              <td className="px-3 py-2.5 font-mono font-black text-slate-900 dark:text-white">{r.pin || '—'}</td>
+                              <td className="px-3 py-2.5">{r.status}</td>
+                              <td className="px-3 py-2.5">
+                                <button type="button" onClick={() => removeUser(String(r.bdNo), `${r.rank} ${r.name}`)}
+                                  className="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-bold cursor-pointer">Remove</button>
+                              </td>
+                            </tr>
+                          ))}
+                          {rows.length === 0 && (
+                            <tr><td colSpan={7} className="px-3 py-6 text-center text-slate-400">Kono user nai.</td></tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="px-3 py-2.5 text-[11px] font-semibold text-slate-400 border-t border-slate-100 dark:border-slate-800">
+                      PIN column-e prottek user-er latest PIN dekhabe — user PIN change korlei ekhane update hobe. PIN sudhu ei device-e thake, cloud-e sync hoy na.
+                    </p>
+                  </div>
+                );
+              })()}
+
               {activeTab === 'settings' && (
                 <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-2xl space-y-5 shadow-sm">
                   <div className="flex items-start gap-3.5 border-b border-slate-200 dark:border-slate-800 pb-4">

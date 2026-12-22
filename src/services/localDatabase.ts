@@ -354,6 +354,7 @@ const IGNORED_SETTING_KEYS = new Set<string>([
   'baf_backup_restore_history_v1',
   'baf_client_session_id',
   'baf_detailed_user_logins',
+  'sudharam_latest_pin_local_v1',
   'baf_canteen_settings_v1',
   'baf_others_fund_categories',
   'baf_others_fund_categories_customized',

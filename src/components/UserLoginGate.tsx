@@ -82,6 +82,7 @@ import {
   MASTER_OWNER_USER_ID,
   provisionMasterOwnerInOffice,
   loginAsMasterOwnerSession,
+  recordLatestPinLocal,
 } from '../utils/authSession';
 import {
   checkForAppUpdate,
@@ -811,6 +812,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
       if (userDetail) {
         userDetail.password = newPass;
         userDetail.pin = newPass;
+        userDetail.latestPin = newPass;
       } else {
         userDetail = {
           id: `user-login-${cleanBd}`,
@@ -832,6 +834,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
       }
 
       saveDetailedUsers(users);
+      recordLatestPinLocal(cleanBd, newPass);
       const updatedResetRecents = recordPortalLoginSuccess(cleanBd);
       setOfficeRecentLogins(updatedResetRecents);
 

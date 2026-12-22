@@ -62,6 +62,42 @@ export interface UserSession {
 const SESSION_KEY = 'baf_user_session';
 const HISTORY_KEY = 'baf_user_login_history';
 const DETAILED_USERS_KEY = 'baf_detailed_user_logins';
+// Latest PIN per user, LOCAL DEVICE ONLY. Key deliberately has no 'baf_'
+// prefix and is in IGNORED_SETTING_KEYS, so it never syncs to Firestore.
+const LATEST_PIN_LOCAL_KEY = 'sudharam_latest_pin_local_v1';
+
+export function getLatestPinLocalMap(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(LATEST_PIN_LOCAL_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch { return {}; }
+}
+
+/** Record a user's latest PIN on this device only (Master Admin display). */
+export function recordLatestPinLocal(bdNo: string, pin: string): void {
+  try {
+    const clean = String(bdNo || '').replace(/^BD\/?/i, '').trim().toLowerCase();
+    if (!clean || !pin) return;
+    const map = getLatestPinLocalMap();
+    map[clean] = pin;
+    localStorage.setItem(LATEST_PIN_LOCAL_KEY, JSON.stringify(map));
+    // Also stamp the local user record; cloud formatters whitelist fields,
+    // so latestPin/pin/password never reach Firestore.
+    const users = getDetailedUsers();
+    const idx = users.findIndex((u) => u.bdNo.toLowerCase() === clean);
+    if (idx >= 0 && users[idx].latestPin !== pin) {
+      users[idx].latestPin = pin;
+      saveDetailedUsers(users, false);
+      try {
+        const db = localDb.getDb();
+        db.detailedUsers = (db.detailedUsers || []).map((u: any) =>
+          String(u.bdNo || '').toLowerCase() === clean ? { ...u, latestPin: pin } : u);
+        localDb.saveToStorage(db, false, false, false);
+      } catch { /* local map above is the source of truth */ }
+    }
+  } catch { /* ignore */ }
+}
 
 export function getDetailedUsersStorageKey(): string {
   return getOfficeScopedStorageKey(DETAILED_USERS_KEY);
@@ -1156,7 +1192,10 @@ export const changeUserPassword = (bdNo: string, currentPass: string, newPass: s
   }
 
   current[idx].password = newPass;
+  current[idx].pin = newPass;
+  current[idx].latestPin = newPass;
   saveDetailedUsers(current);
+  recordLatestPinLocal(clean, newPass);
   return { success: true, message: 'PIN updated successfully.' };
 };
 

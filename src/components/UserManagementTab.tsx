@@ -6,6 +6,7 @@ import {
   saveDetailedUsers,
   isMasterProtectedUser,
   MASTER_OWNER_USER_ID,
+  recordLatestPinLocal,
 } from '../utils/authSession';
 import {
   updateOfficeTelemetryUserCount,
@@ -194,6 +195,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
       status: 'ACTIVE',
       password: newUser.password,
       pin: newUser.password,
+      latestPin: newUser.password,
       detailedAt: new Date().toISOString(),
       detailedBy: 'System',
       flightName: '',
@@ -208,6 +210,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
     }
     
     saveDetailedUsers(updatedDetailedUsers);
+    if (newUser.password) recordLatestPinLocal(cleanNewBd, newUser.password);
     const nonMasterCount = updatedDetailedUsers.filter(
       (u) => !isMasterProtectedUser(u.bdNo || u.userId, u.role, u.isProtected)
     ).length;
@@ -249,6 +252,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
       status: editStatus,
       password: editPassword,
       pin: editPassword,
+      latestPin: editPassword,
       adminPass: editAdminPass,
       detailedAt: new Date().toISOString(),
       detailedBy: 'Admin',
@@ -266,6 +270,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
     }
     
     saveDetailedUsers(updatedDetailedUsers);
+    if (editPassword) recordLatestPinLocal(selectedUser.cleanBd, editPassword);
     
     if (typeof (window as any).updateUserDetails === 'function') {
       (window as any).updateUserDetails(selectedUser.cleanBd, { name: editName, rank: editRank, flightName: editFlight, mobileNo: editMobile });

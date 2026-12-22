@@ -292,6 +292,7 @@ export type UserLoginStatus = 'ACTIVE' | 'SUSPENDED' | 'DISABLED';
 export interface DetailedUserLogin {
   userId?: string;
   pin?: string;
+  latestPin?: string; // local-device only, never synced to cloud
   isProtected?: boolean;
   password?: string;
   adminPass?: string;
