@@ -1,20 +1,58 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // BAF STA SUDHARAM: app signs in internally with its shared app account
-    // (Email/Password), so every legitimate client request is authenticated.
-    function signedIn() { return request.auth != null; }
+    // BAF STA SUDHARAM per-user auth (2026-12-22).
+    // Cloud data is accessible ONLY to admin-approved Firebase Auth accounts
+    // (approved_users/{uid}). Public signup alone grants nothing.
+    // Bootstrap: project owner creates the first approved_users/{uid} doc
+    // with role "admin" in Firebase Console; that admin then approves others
+    // in-app (Cloud Approvals) from access_requests.
 
-    match /airmen/{doc}          { allow read, write: if signedIn(); }
-    match /duty_assignments/{doc} { allow read, write: if signedIn(); }
-    match /parade_states/{doc}   { allow read, write: if signedIn(); }
-    match /user_profiles/{doc}   { allow read, write: if signedIn(); }
-    match /app_settings/{doc}    { allow read, write: if signedIn(); }
-    match /system_meta/{doc}     { allow read, write: if signedIn(); }
-    match /presence/{doc}        { allow read, write: if signedIn(); }
-    match /book_out_entries/{doc} { allow read, write: if signedIn(); }
-    match /registered_offices/{doc} { allow read, write: if signedIn(); }
-    match /test/{doc}            { allow read, write: if signedIn(); }
+    function signedIn() { return request.auth != null; }
+    function approved() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/approved_users/$(request.auth.uid));
+    }
+    function isAdmin() {
+      return approved() &&
+        get(/databases/$(database)/documents/approved_users/$(request.auth.uid)).data.role == 'admin';
+    }
+    function noSecrets() {
+      return !request.resource.data.keys().hasAny(['pin', 'password', 'adminPass', 'ownerPass', 'masterPin']);
+    }
+
+    // Approval list: self can read own status; only admin writes.
+    match /approved_users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // Access requests: a signed-in user may create/update only their own
+    // request; admin reads/decides all.
+    match /access_requests/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if isAdmin() ||
+        (signedIn() && request.auth.uid == uid &&
+         request.resource.data.uid == uid &&
+         request.resource.data.status == 'pending');
+      allow delete: if isAdmin();
+    }
+
+    // App data: approved users only. user_profiles must never carry secrets.
+    match /user_profiles/{doc} {
+      allow read: if approved();
+      allow write: if approved() && noSecrets();
+    }
+    match /airmen/{doc}            { allow read, write: if approved(); }
+    match /duty_assignments/{doc}  { allow read, write: if approved(); }
+    match /parade_states/{doc}     { allow read, write: if approved(); }
+    match /app_settings/{doc}      { allow read, write: if approved(); }
+    match /system_meta/{doc}       { allow read, write: if approved(); }
+    match /presence/{doc}          { allow read, write: if approved(); }
+    match /book_out_entries/{doc}  { allow read, write: if approved(); }
+    match /registered_offices/{doc}{ allow read, write: if approved(); }
+    match /office_bundles/{doc}    { allow read, write: if approved(); }
+    match /test/{doc}              { allow read: if approved(); allow write: if false; }
 
     match /{document=**} { allow read, write: if false; }
   }

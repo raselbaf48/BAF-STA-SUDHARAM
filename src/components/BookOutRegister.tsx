@@ -37,7 +37,7 @@ const pushBookOutCloud = (rows: BookOutEntry[], prev: BookOutEntry[]) => {
   const tombstones = prev.filter(r => !nextIds.has(r.id));
   void (async () => {
     try {
-      await ensureCloudAuth();
+      if (!(await ensureCloudAuth())) return;
       const now = new Date().toISOString();
       await Promise.all([
         ...rows.map(r => setDoc(doc(dbLite, BOOK_OUT_COLLECTION, r.id), { ...r, updatedAt: r.updatedAt || now, isDeleted: false }, { merge: true })),
@@ -52,7 +52,7 @@ export const pullBookOutCloud = (): Promise<void> => {
   if (bookOutPullPromise) return bookOutPullPromise;
   bookOutPullPromise = (async () => {
     try {
-      await ensureCloudAuth();
+      if (!(await ensureCloudAuth())) return;
       const snap = await getDocs(collection(dbLite, BOOK_OUT_COLLECTION));
       const local = loadBookOut();
       const byId = new Map<string, BookOutEntry & { isDeleted?: boolean }>();

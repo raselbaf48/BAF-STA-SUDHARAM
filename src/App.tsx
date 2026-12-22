@@ -14,6 +14,7 @@ import { ParadeStateFormattedView } from './components/ParadeStateFormattedView'
 import { updatePresence } from './services/presenceService';
 import { getAppConfig, saveAppConfig, isFeatureActive, AppConfig } from './utils/appConfig';
 import { UserLoginGate } from './components/UserLoginGate';
+import { CloudAuthGate } from './components/CloudAuthGate';
 import { useGlobalTheme } from './utils/themeManager';
 
 class TabErrorBoundary extends Component<{ children: ReactNode; tabKey: string }, { hasError: boolean }> {
@@ -74,6 +75,7 @@ const loadAddEditAirmanModal = () => import('./components/AddEditAirmanModal').t
 const loadPdfDutyImportModal = () => import('./components/PdfDutyImportModal').then((m) => ({ default: m.PdfDutyImportModal }));
 const loadDownloadsView = () => import('./components/DownloadsView').then((m) => ({ default: m.DownloadsView }));
 const loadBookOutRegister = () => import('./components/BookOutRegister').then((m) => ({ default: m.BookOutRegister }));
+const loadTournament = () => import('./components/Tournament').then((m) => ({ default: m.Tournament }));
 const loadSettingsModal = () => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }));
 const loadAdminPasscodeModal = () => import('./components/AdminPasscodeModal').then((m) => ({ default: m.AdminPasscodeModal }));
 const loadStandaloneBackupPage = () => import('./components/StandaloneBackupPage').then((m) => ({ default: m.StandaloneBackupPage }));
@@ -86,6 +88,7 @@ const AddEditAirmanModal = React.lazy(loadAddEditAirmanModal);
 const PdfDutyImportModal = React.lazy(loadPdfDutyImportModal);
 const DownloadsView = React.lazy(loadDownloadsView);
 const BookOutRegister = React.lazy(loadBookOutRegister);
+const Tournament = React.lazy(loadTournament);
 const SettingsModal = React.lazy(loadSettingsModal);
 const AdminPasscodeModal = React.lazy(loadAdminPasscodeModal);
 const StandaloneBackupPage = React.lazy(loadStandaloneBackupPage);
@@ -1183,6 +1186,8 @@ export default function App() {
         return <DutyRatioMatrixView airmen={airmen} />;
       case "book-out-register":
         return <BookOutRegister airmen={airmen} role={role} />;
+      case "tournament":
+        return <Tournament />;
       case "downloads":
         return <DownloadsView />;
       default:
@@ -1225,6 +1230,7 @@ export default function App() {
   };
 
   return (
+    <CloudAuthGate bdNo={userSession.bdNo} name={userSession.name} rank={userSession.rank} trade={userSession.trade}>
     <div className={`min-h-screen transition-colors duration-200 ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
       <FirebaseQuotaPopupModal checkOnMount={justLoggedIn} onOpenChange={setIsQuotaPopupOpen} />
       <ExportFeedbackPopup />
@@ -1435,5 +1441,6 @@ export default function App() {
         />
       )}
     </div>
+    </CloudAuthGate>
   );
 }

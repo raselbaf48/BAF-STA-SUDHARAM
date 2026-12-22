@@ -954,44 +954,19 @@ function initDynamicOfficeFirebase(customCfg?: CustomOfficeConfig | null): void 
 
 initDynamicOfficeFirebase(activeCustomOffice);
 
-// Internal shared app account so Firestore rules can require request.auth != null
-// without changing the app's own USER ID + PIN login UI. First device creates it.
-const CLOUD_APP_EMAIL = 'app@baf-sta-sudharam.app';
-const CLOUD_APP_PASSWORD = 'BafStaSudharam#2026CloudSync';
-let cloudAuthPromise: Promise<boolean> | null = null;
+// Per-user cloud auth (2026-12-22): NO shared credential in the bundle.
+// Each user signs in with their own Firebase Auth account (USER ID + PIN>=6,
+// see components/CloudAuthGate.tsx). Sync is allowed only after that account
+// is on the approved list (approved_users/{uid}, enforced by Firestore rules).
+let cloudApproved = false;
+export function setCloudApproved(v: boolean): void { cloudApproved = v; }
+export function isCloudApproved(): boolean {
+  return cloudApproved && Boolean(officeAuthInstance?.currentUser);
+}
 export function ensureCloudAuth(): Promise<boolean> {
   if (!isFirebaseConfigured || IS_AI_STUDIO_PRACTICE_MODE || !officeAuthInstance) return Promise.resolve(false);
-  if (officeAuthInstance.currentUser) return Promise.resolve(true);
-  if (!cloudAuthPromise) {
-    cloudAuthPromise = (async () => {
-      try {
-        await signInWithEmailAndPassword(officeAuthInstance!, CLOUD_APP_EMAIL, CLOUD_APP_PASSWORD);
-        return true;
-      } catch (err: any) {
-        const code = String(err?.code || '');
-        if (code.includes('user-not-found') || code.includes('invalid-credential') || code.includes('invalid-login-credentials')) {
-          try {
-            await createUserWithEmailAndPassword(officeAuthInstance!, CLOUD_APP_EMAIL, CLOUD_APP_PASSWORD);
-            return true;
-          } catch (e2: any) {
-            if (String(e2?.code || '').includes('email-already-in-use')) {
-              try { await signInWithEmailAndPassword(officeAuthInstance!, CLOUD_APP_EMAIL, CLOUD_APP_PASSWORD); return true; } catch {}
-            }
-            console.warn('[Firebase] Cloud auth create failed:', e2?.code || e2);
-            return false;
-          }
-        }
-        console.warn('[Firebase] Cloud auth sign-in failed:', code || err);
-        return false;
-      } finally {
-        // Allow retry on next sync if this attempt failed.
-        setTimeout(() => { if (!officeAuthInstance?.currentUser) cloudAuthPromise = null; }, 0);
-      }
-    })();
-  }
-  return cloudAuthPromise;
+  return Promise.resolve(isCloudApproved());
 }
-if (isFirebaseConfigured && !IS_AI_STUDIO_PRACTICE_MODE) void ensureCloudAuth();
 
 export function saveCustomOfficeConfig(
   config: CustomOfficeConfig,
@@ -2400,28 +2375,7 @@ export async function saveMasterCredentials(
     } catch {}
     window.dispatchEvent(new CustomEvent('baf_master_credentials_updated', { detail: creds }));
   }
-  if (masterDbInstance && !isFirestoreQuotaExceeded()) {
-    try {
-      recordFirestoreQuotaUsage({
-        type: 'WRITE',
-        count: 1,
-        reason: 'Save Master Credentials & Profile',
-        collection: 'app_settings',
-      });
-      await setDoc(
-        doc(masterDbInstance, 'app_settings', MASTER_CREDENTIALS_STORAGE_KEY),
-        {
-          settingKey: MASTER_CREDENTIALS_STORAGE_KEY,
-          value: JSON.stringify(creds),
-          updatedAt: nowIso,
-          updatedBy: 'master_admin',
-        },
-        { merge: true }
-      );
-    } catch (err) {
-      if (isQuotaExceededError(err)) setFirestoreQuotaExceeded(true, (err as any)?.message);
-    }
-  }
+  // Master PIN is never synced to cloud (per-user Firebase Auth instead).
   return creds;
 }
 
@@ -2458,59 +2412,9 @@ function markMasterCooldownTimestamp(cooldownKey: string): number {
   return now;
 }
 
-export async function syncMasterCredentialsFromCloud(force = false): Promise<MasterCredentials> {
-  const local = getMasterCredentials();
-  if (!masterDbInstance || isFirestoreQuotaExceeded()) return local;
-  if (!force && isMasterCooldownActive('baf_cd_master_creds', lastMasterCredsSyncAt)) {
-    return local;
-  }
-  if (inFlightMasterCredsPromise) return inFlightMasterCredsPromise;
-
-  inFlightMasterCredsPromise = (async () => {
-    try {
-      lastMasterCredsSyncAt = markMasterCooldownTimestamp('baf_cd_master_creds');
-      recordFirestoreQuotaUsage({
-        type: 'READ',
-        count: 1,
-        reason: 'Sync Master Credentials from Cloud',
-        collection: 'app_settings',
-      });
-      const snap = await getDoc(doc(masterDbInstance!, 'app_settings', MASTER_CREDENTIALS_STORAGE_KEY));
-      if (snap.exists()) {
-        const data = snap.data();
-        const rawVal = data?.value;
-        if (rawVal) {
-          const parsed = typeof rawVal === 'string' ? JSON.parse(rawVal) : rawVal;
-          if (parsed && parsed.masterUserId && parsed.masterPin) {
-            const cloudTime = new Date(parsed.updatedAt || 0).getTime();
-            const localTime = new Date(local.updatedAt || 0).getTime();
-            if (cloudTime >= localTime) {
-              const next: MasterCredentials = {
-                masterUserId: String(parsed.masterUserId).trim(),
-                masterPin: String(parsed.masterPin).trim(),
-                masterName: String(parsed.masterName || local.masterName || DEFAULT_MASTER_NAME).trim() || DEFAULT_MASTER_NAME,
-                masterRank: String(parsed.masterRank || local.masterRank || DEFAULT_MASTER_RANK).trim() || DEFAULT_MASTER_RANK,
-                isCustomPin: Boolean(parsed.isCustomPin ?? true),
-                updatedAt: parsed.updatedAt || new Date().toISOString(),
-              };
-              setRawLocalStorageItem(MASTER_CREDENTIALS_STORAGE_KEY, JSON.stringify(next));
-              if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('baf_master_credentials_updated', { detail: next }));
-              }
-              return next;
-            }
-          }
-        }
-      }
-    } catch (err) {
-      if (isQuotaExceededError(err)) setFirestoreQuotaExceeded(true, (err as any)?.message);
-    } finally {
-      inFlightMasterCredsPromise = null;
-    }
-    return local;
-  })();
-
-  return inFlightMasterCredsPromise;
+export async function syncMasterCredentialsFromCloud(_force = false): Promise<MasterCredentials> {
+  // PINs are never read from cloud anymore; per-user Firebase Auth is the credential.
+  return getMasterCredentials();
 }
 
 export function getRemovedOfficeCodes(): string[] {
@@ -5320,9 +5224,6 @@ export async function approveOfficeRegistrationRequest(
         trade: String(requesterUserRecord.trade || 'Radio Fitt').slice(0, 128),
         role: String(requesterUserRecord.role || 'SUPER_ADMIN').slice(0, 32),
         status: 'ACTIVE',
-        password: String(requesterUserRecord.password || cleanBd).slice(0, 128),
-        pin: String(requesterUserRecord.pin || cleanBd).slice(0, 128),
-        adminPass: '1124',
         detailOrder: String(requesterUserRecord.detailOrder || '').slice(0, 128),
         detailedAt: nowIso,
         detailedBy: 'Master Admin Approval',

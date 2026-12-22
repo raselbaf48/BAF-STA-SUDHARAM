@@ -361,7 +361,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
     if (isFirebaseConfigured && dbLite) {
       void (async () => {
         try {
-          await ensureCloudAuth();
+          if (!(await ensureCloudAuth())) return;
           await setDoc(doc(dbLite, 'app_settings', 'roster_manual_v1'),
             { manual: JSON.stringify(nextManual), alloc: JSON.stringify(nextAlloc), updatedAt: new Date().toISOString() }, { merge: true });
         } catch (e) { console.warn('[Roster] cloud push failed (kept local):', e); }
@@ -372,7 +372,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
     if (!isFirebaseConfigured || !dbLite) return;
     void (async () => {
       try {
-        await ensureCloudAuth();
+        if (!(await ensureCloudAuth())) return;
         const snap = await getDoc(doc(dbLite, 'app_settings', 'roster_manual_v1'));
         if (!snap.exists()) return;
         const c: any = snap.data();

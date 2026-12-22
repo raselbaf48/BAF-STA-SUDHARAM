@@ -171,6 +171,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         return { category: 'SCHEDULE MANAGEMENT', title: 'Duty Analytics & Load Balance' };
       case 'conflicts':
         return { category: 'SCHEDULE MANAGEMENT', title: 'Duty Conflict Monitor & Rules' };
+      case 'tournament':
+        return { category: 'TOURNAMENT', title: 'Tournament — Badminton' };
       case 'downloads':
         return { category: 'SYSTEM', title: 'Downloads' };
       default:

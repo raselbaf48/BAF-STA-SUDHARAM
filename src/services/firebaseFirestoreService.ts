@@ -403,7 +403,7 @@ export async function probeFirebaseConnectionAndQuota(forceServerCheck = false):
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return { ok: false, quotaExceeded: false, errorMsg: 'Device is offline' };
   }
-  await ensureCloudAuth();
+  if (!(await ensureCloudAuth())) return { ok: false, quotaExceeded: false, errorMsg: 'Cloud login/approval pending' };
   if (!forceServerCheck && isFirestoreQuotaExceeded()) {
     return { ok: false, quotaExceeded: true, errorMsg: 'Firestore daily quota exceeded' };
   }
@@ -759,7 +759,7 @@ async function queryCollectionDocs(
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new Error(`Device offline while querying ${collectionId}`);
   }
-  await ensureCloudAuth();
+  if (!(await ensureCloudAuth())) return [];
   try {
     const colRef = collection(dbLite, collectionId);
     const q = sinceIso ? query(colRef, where('updatedAt', '>', sinceIso)) : colRef;
@@ -795,7 +795,7 @@ async function commitSetOps(
 ): Promise<number> {
   const ops = scopeWriteOpsForActiveOffice(rawOps);
   if (!isFirebaseConfigured || !dbLite || ops.length === 0) return 0;
-  await ensureCloudAuth();
+  if (!(await ensureCloudAuth())) return 0;
   if (isFirestoreQuotaExceeded()) return 0;
 
   let written = 0;
@@ -890,7 +890,7 @@ let inFlightManifestPromise: Promise<SyncManifest | null> | null = null;
 
 export async function fetchSyncManifestFromFirebase(force: boolean = false): Promise<SyncManifest | null> {
   if (!isFirebaseConfigured || !dbLite || isFirestoreQuotaExceeded()) return null;
-  await ensureCloudAuth();
+  if (!(await ensureCloudAuth())) return null;
   const manifestDocId = getSyncManifestDocId();
   const now = Date.now();
   if (
@@ -1018,7 +1018,7 @@ export async function publishSyncManifest(
   extraMeta?: { dataHash?: string; airmenCount?: number; assignmentsCount?: number; changedMonths?: string[] }
 ): Promise<void> {
   if (!isFirebaseConfigured || !dbLite || isFirestoreQuotaExceeded()) return;
-  await ensureCloudAuth();
+  if (!(await ensureCloudAuth())) return;
   const manifestDocId = getSyncManifestDocId();
   const nowIso = new Date().toISOString();
   const safeCollections = changedCollections
@@ -1460,10 +1460,6 @@ function formatUserProfileForFirestore(u: any, nowIso: string): { docId: string;
     ['trade', u?.trade, 128],
     ['role', u?.role, 32],
     ['status', u?.status, 32],
-    ['pin', u?.pin || u?.password, 128],
-    ['password', u?.password || u?.pin, 128],
-    ['adminPass', u?.adminPass, 128],
-    ['ownerPass', u?.ownerPass, 128],
     ['detailOrder', u?.detailOrder, 128],
     ['detailedAt', u?.detailedAt, 64],
     ['detailedBy', u?.detailedBy, 128],
@@ -1784,7 +1780,7 @@ export async function fetchSingleAppSettingDoc(settingKey: string, timeoutMs = 1
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     throw new Error(`Device offline while reading app_settings/${settingKey}`);
   }
-  await ensureCloudAuth();
+  if (!(await ensureCloudAuth())) return null;
   const scopedDocId = scopeAppSettingDocId(settingKey);
 
   const attemptOnce = async (isRetry: boolean): Promise<any | null> => {
