@@ -29,7 +29,13 @@ interface Props {
 
 export const CloudAuthGate: React.FC<Props> = ({ bdNo, name, rank, trade, children }) => {
   const cloudOn = isFirebaseConfigured && !IS_AI_STUDIO_PRACTICE_MODE && Boolean(officeAuth) && Boolean(dbLite);
-  const [status, setStatus] = useState<Status>(cloudOn ? 'checking' : 'local');
+  const approvedCacheKey = `baf_cloud_approved_${bdNo}`;
+  const [status, setStatus] = useState<Status>(() => {
+    if (!cloudOn) return 'local';
+    // Already-approved user: show app immediately, verify silently.
+    try { if (localStorage.getItem(approvedCacheKey) === '1') return 'approved'; } catch {}
+    return 'checking';
+  });
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<string>('');
   const [mode, setMode] = useState<'login' | 'register'>('register');
@@ -44,11 +50,13 @@ export const CloudAuthGate: React.FC<Props> = ({ bdNo, name, rank, trade, childr
       if (snap.exists()) {
         setRole(String(snap.data()?.role || 'user'));
         setCloudApproved(true);
+        try { localStorage.setItem(approvedCacheKey, '1'); } catch {}
         setStatus('approved');
         return true;
       }
     } catch { /* rules may deny until published */ }
     setCloudApproved(false);
+    try { localStorage.removeItem(approvedCacheKey); } catch {}
     // Record / refresh own access request for the admin.
     try {
       await setDoc(doc(dbLite, 'access_requests', u.uid), {
@@ -101,7 +109,9 @@ export const CloudAuthGate: React.FC<Props> = ({ bdNo, name, rank, trade, childr
   };
 
 
-  if (status === 'approved' || status === 'local') {
+  // Silent background check: app shows immediately, no Checking card flash.
+  // Gate appears only when PIN entry / pending approval is actually needed.
+  if (status === 'approved' || status === 'local' || status === 'checking') {
     return <>{children}</>;
   }
 
@@ -110,7 +120,6 @@ export const CloudAuthGate: React.FC<Props> = ({ bdNo, name, rank, trade, childr
       <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-xl max-w-sm w-full p-6">
         <h2 className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">BAF STA SUDHARAM</h2>
         <p className="text-sm text-slate-500 mt-1">Cloud sync-এর জন্য নিজের PIN দিয়ে login করো। USER ID: <b>{bdNo}</b></p>
-        {status === 'checking' && <p className="mt-4 text-sm">Checking…</p>}
         {status === 'pending' && (
           <div className="mt-4 text-sm space-y-3">
             <p>তোমার cloud account তৈরি হয়েছে, এখন <b>admin approval</b> লাগবে। Approve হলে cloud data sync হবে।</p>
