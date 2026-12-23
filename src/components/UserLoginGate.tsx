@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { CustomSelect } from './CustomPickers';
 import { Airman, DetailedUserLogin, Rank, FlightName, UserRole } from '../types';
 import { Logo155UASU } from './Logo155UASU';
 import { AppOwnerMasterPortal } from './AppOwnerMasterPortal';
@@ -1399,7 +1400,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                         const isFloating = isFocused || regBase.trim().length > 0;
                         return (
                           <div className="relative">
-                            <select
+                            <CustomSelect
                               id="reg-base"
                               value={regBase}
                               onChange={(e) => {
@@ -1433,7 +1434,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               >
                                 Custom
                               </option>
-                            </select>
+                            </CustomSelect>
                             <label
                               htmlFor="reg-base"
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
@@ -1676,7 +1677,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                         const isFloating = isFocused || regRank.trim().length > 0;
                         return (
                           <div className="relative">
-                            <select
+                            <CustomSelect
                               id="reg-rank"
                               value={regRank}
                               onChange={(e) => {
@@ -1712,7 +1713,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                                   {r}
                                 </option>
                               ))}
-                            </select>
+                            </CustomSelect>
                             <label
                               htmlFor="reg-rank"
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
@@ -1773,7 +1774,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                         const isFloating = isFocused || regTrade.trim().length > 0;
                         return (
                           <div className="relative">
-                            <select
+                            <CustomSelect
                               id="reg-trade"
                               value={regTrade}
                               onChange={(e) => {
@@ -1807,7 +1808,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               >
                                 Custom
                               </option>
-                            </select>
+                            </CustomSelect>
                             <label
                               htmlFor="reg-trade"
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${
@@ -1878,7 +1879,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                         const isFloating = isFocused || regUserRole.trim().length > 0;
                         return (
                           <div className="relative">
-                            <select
+                            <CustomSelect
                               id="reg-user-role"
                               value={regUserRole}
                               onChange={(e) => {
@@ -1904,7 +1905,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                               <option value="SUPER_ADMIN" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Super Admin</option>
                               <option value="ADMIN" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">Admin</option>
                               <option value="USER" className="text-slate-900 dark:text-white bg-white dark:bg-slate-900">User</option>
-                            </select>
+                            </CustomSelect>
                             <label
                               htmlFor="reg-user-role"
                               className={`absolute left-3.5 pointer-events-none transition-all duration-200 ease-out select-none uppercase ${

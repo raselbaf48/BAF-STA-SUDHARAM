@@ -1,4 +1,5 @@
 import { DateNavigator } from './DateNavigator';
+import { CustomSelect } from './CustomPickers';
 import { PrintConfidentialShell } from './PrintConfidentialShell';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -1389,7 +1390,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
             <div className="flex items-center space-x-1.5 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold">
               <Filter className="w-3.5 h-3.5 text-slate-400" />
               <span className="text-slate-400 font-semibold">{officeHasFlights ? 'Flt:' : 'Trade:'}</span>
-              <select
+              <CustomSelect
                 value={selectedFlight}
                 onChange={(e) => setSelectedFlight(e.target.value as any)}
                 className="bg-slate-800 text-white font-black outline-none cursor-pointer"
@@ -1398,7 +1399,7 @@ export const PrintableParadeStateModal: React.FC<PrintableParadeStateModalProps>
                 {unitGroupOptions.map((grp) => (
                   <option key={grp} value={grp}>{grp}</option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
           )}
 

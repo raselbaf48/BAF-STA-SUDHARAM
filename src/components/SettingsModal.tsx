@@ -38,6 +38,7 @@ import {
   Palette,
 } from 'lucide-react';
 import { Logo155UASU } from './Logo155UASU';
+import { CustomDateTimePicker } from './CustomPickers';
 import { syncDynamicOfficePwaManifest } from '../utils/dynamicPwaManifest';
 import { useGlobalTheme, THEME_STORAGE_KEY } from '../utils/themeManager';
 import { UserManagementTab } from './UserManagementTab';
@@ -1502,11 +1503,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                            <div className="space-y-1.5">
                               <label className="text-xs font-bold text-slate-500">Start Time</label>
-                              <input type="datetime-local" value={noticeDraft.startTime} onChange={(e) => setNoticeDraft({...noticeDraft, startTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white" />
+                              <CustomDateTimePicker  value={noticeDraft.startTime} onChange={(e) => setNoticeDraft({...noticeDraft, startTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white" />
                            </div>
                            <div className="space-y-1.5">
                               <label className="text-xs font-bold text-slate-500">End Time</label>
-                              <input type="datetime-local" value={noticeDraft.endTime} onChange={(e) => setNoticeDraft({...noticeDraft, endTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white" />
+                              <CustomDateTimePicker  value={noticeDraft.endTime} onChange={(e) => setNoticeDraft({...noticeDraft, endTime: e.target.value})} className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:border-emerald-500 text-slate-900 dark:text-white" />
                            </div>
                         </div>
                       )}

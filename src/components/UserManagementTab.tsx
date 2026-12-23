@@ -16,6 +16,7 @@ import {
   getMasterUserId,
 } from '../firebase';
 import { getAvailableTrades } from '../utils/tradeList';
+import { CustomSelect } from './CustomPickers';
 
 interface UserManagementTabProps {
   nominalAirmen: Airman[];
@@ -383,11 +384,11 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-500 uppercase">System Role</label>
                     {isEditingProfile && selectedUser.cleanBd !== '48456' ? (
-                      <select value={editRole} onChange={(e) => setEditRole(e.target.value as any)} className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
+                      <CustomSelect value={editRole} onChange={(e) => setEditRole(e.target.value as any)} className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
                         <option value="USER">Standard User</option>
                         <option value="ADMIN">Admin</option>
                         {isSuperAdmin && <option value="SUPER_ADMIN">Super Admin</option>}
-                      </select>
+                      </CustomSelect>
                     ) : (
                       <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedUser.role}</p>
                     )}
@@ -395,11 +396,11 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-500 uppercase">Account Status</label>
                     {isEditingProfile && selectedUser.cleanBd !== '48456' ? (
-                      <select value={editStatus} onChange={(e) => setEditStatus(e.target.value as any)} className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
+                      <CustomSelect value={editStatus} onChange={(e) => setEditStatus(e.target.value as any)} className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
                         <option value="ACTIVE">Active</option>
                         <option value="SUSPENDED">Suspended</option>
                         <option value="DISABLED">Disabled</option>
-                      </select>
+                      </CustomSelect>
                     ) : (
                       <p className="text-sm font-bold text-slate-900 dark:text-white">{selectedUser.status}</p>
                     )}
@@ -510,7 +511,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 {officeHasFlights ? (
-                  <select 
+                  <CustomSelect 
                     value={flightFilter} 
                     onChange={(e) => setFlightFilter(e.target.value)} 
                     className="flex-1 sm:w-36 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 outline-none h-10"
@@ -520,9 +521,9 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                     <option value="Avionics">Avionics</option>
                     <option value="GCS">GCS</option>
                     <option value="Admin">Admin</option>
-                  </select>
+                  </CustomSelect>
                 ) : (
-                  <select 
+                  <CustomSelect 
                     value={tradeFilter} 
                     onChange={(e) => setTradeFilter(e.target.value)} 
                     className="flex-1 sm:w-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 outline-none h-10"
@@ -531,9 +532,9 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                     {tradesList.map((tr) => (
                       <option key={tr} value={tr}>{tr}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 )}
-                <select 
+                <CustomSelect 
                   value={roleFilter} 
                   onChange={(e) => setRoleFilter(e.target.value as any)} 
                   className="flex-1 sm:w-32 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-2 py-2 text-sm text-slate-900 dark:text-white focus:border-emerald-500 outline-none h-10"
@@ -542,7 +543,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                   <option value="USER">User</option>
                   <option value="ADMIN">Admin</option>
                   <option value="SUPER_ADMIN">Super Admin</option>
-                </select>
+                </CustomSelect>
               </div>
               <button onClick={() => { setUserFormError(''); setIsAddingUser(true); }} className="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-colors whitespace-nowrap">
                 Add New User
@@ -613,11 +614,11 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
               <input type="text" placeholder="Name" value={newUser.name} onChange={e => setNewUser({...newUser, name: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
               <input type="text" placeholder="Rank" value={newUser.rank} onChange={e => setNewUser({...newUser, rank: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
               <input type="text" placeholder="Mobile No" value={newUser.mobileNo} onChange={e => setNewUser({...newUser, mobileNo: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500" />
-              <select value={newUser.role} onChange={e => setNewUser({...newUser, role: e.target.value as any})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500">
+              <CustomSelect value={newUser.role} onChange={e => setNewUser({...newUser, role: e.target.value as any})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500">
                 <option value="USER">User</option>
                 <option value="ADMIN">Admin</option>
                 <option value="SUPER_ADMIN">Super Admin</option>
-              </select>
+              </CustomSelect>
               <input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="User Login Portal PIN (Optional, only numbers)" value={newUser.password} onChange={e => setNewUser({...newUser, password: e.target.value.replace(/[^0-9]/g, '')})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-emerald-500 font-mono" />
             </div>
             <div className="flex justify-end gap-3 mt-6">

@@ -1,31 +1,12 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Universal calendar picker trigger: clicking anywhere in any date input opens the calendar */
-input[type="date"] {
-  cursor: pointer;
-}
-
-input[type="date"]::-webkit-calendar-picker-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0;
-  padding: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 :root {
   --font-bengali: 'Noto Serif Bengali', 'Tiro Bangla', 'Hind Siliguri', 'SolaimanLipi', 'Kalpurush', serif;
 }
 
 /* Eliminate 300ms mobile click delay & optimize touch responsiveness */
-html, body, button, a, input, select, textarea, [role="button"], .cursor-pointer {
+html, body, button, a, input, textarea, [role="button"], .cursor-pointer {
   touch-action: manipulation;
 }
 
@@ -386,15 +367,6 @@ body::-webkit-scrollbar-track,
 }
 .animate-countdown-bar {
   animation: countdownBar 4s linear forwards;
-}
-
-/* Date Input Enhancements: clicking anywhere on the box opens calendar */
-input[type="date"] {
-  cursor: pointer !important;
-}
-
-input[type="date"]::-webkit-calendar-picker-indicator {
-  cursor: pointer !important;
 }
 
 /* Smooth, slow, clearly visible page, section & modal transition animations */

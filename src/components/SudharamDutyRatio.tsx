@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Sliders, Settings, Power, Calendar, ArrowLeft } from 'lucide-react';
+import { CustomSelect } from './CustomPickers';
 
 // Duty Ratio Matrix — BAF STATION SUDHARAM
 // Duty List > Distribution: Nominal Roll names with Days Interval (gap days between duties),
@@ -237,9 +238,9 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
                   <section className="flex flex-col justify-center rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-white dark:bg-[#111a2e] px-3 py-2.5 shadow-sm">
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="block text-xs font-black">1. Ser No * (Mandatory)
-                        <select value={d.serNo} onChange={e=>{const t=Number(e.target.value); reorderDuty(d.serNo,t); setEditSer(t);}} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-sm font-bold">
+                        <CustomSelect value={d.serNo} onChange={e=>{const t=Number(e.target.value); reorderDuty(d.serNo,t); setEditSer(t);}} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-sm font-bold">
                           {duties.map(x=><option key={x.serNo} value={x.serNo}>{x.serNo}{x.serNo===d.serNo?' (Current Position)':''}</option>)}
-                        </select>
+                        </CustomSelect>
                         <span className="mt-0.5 block text-[11px] font-bold text-indigo-500">Total Duties: {duties.length}</span></label>
                       <label className="block text-xs font-black">Daily Req
                         <input type="number" min="0" max="50" value={d.dailyReq} onChange={e=>updateDuty(d.serNo,x=>({...x,dailyReq:Number(e.target.value)||0}))} className="mt-1 w-full px-2 py-1.5 rounded-lg border border-[#e2e8f0] dark:border-[#334155] bg-white dark:bg-[#1e293b] text-sm font-bold" /></label>
@@ -324,13 +325,13 @@ export const SudharamDutyRatio: React.FC<{ airmen?: any[] }> = ({ airmen = [] })
             {sel?.post === 'Armory' && (
               <div className="flex flex-wrap items-center justify-center gap-2 pb-3">
                 <label className="text-xs font-black">Duty Sequence
-                  <select value={armorySeq} onChange={e => setArmorySeq(e.target.value)} className="ml-2 px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#1e293b] text-xs sm:text-sm font-black">
+                  <CustomSelect value={armorySeq} onChange={e => setArmorySeq(e.target.value)} className="ml-2 px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#1e293b] text-xs sm:text-sm font-black">
                     <option value="2nd-1st-S/by">2nd → 1st → S/by (Exact)</option>
                     <option value="1st-2nd-S/by">1st → 2nd → S/by</option>
                     <option value="1st-2nd-1st-S/by">1st → 2nd → 1st → S/by</option>
                     <option value="2nd-1st-2nd-S/by">2nd → 1st → 2nd → S/by</option>
                     <option value="1st-S/by-2nd">1st → S/by → 2nd</option>
-                  </select>
+                  </CustomSelect>
                 </label>
                 <span className="text-[11px] font-bold text-slate-500">Allocate-এ এই sequence exact maintain হবে (৩ জন MODC)</span>
               </div>

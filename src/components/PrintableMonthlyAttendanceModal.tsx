@@ -19,6 +19,7 @@ import {
 import { getActiveOfficeIdentity, doesOfficeHaveFlights } from '../firebase';
 import { localDb } from '../services/localDatabase';
 import { getBiodataTrades } from '../utils/tradeList';
+import { CustomSelect } from './CustomPickers';
 
 interface PrintableMonthlyAttendanceModalProps {
   isOpen: boolean;
@@ -591,7 +592,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                   {officeHasFlights ? 'Flight' : 'Trade'}
                 </label>
-                <select
+                <CustomSelect
                   value={selectedFlight}
                   onChange={(e) => setSelectedFlight(e.target.value)}
                   className="w-full bg-slate-950 text-xs font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -611,11 +612,11 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                       </option>
                     ))
                   )}
-                </select>
+                </CustomSelect>
               </div>
               <div className="space-y-1">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Rank</label>
-                <select
+                <CustomSelect
                   value={selectedRank}
                   onChange={(e) => setSelectedRank(e.target.value)}
                   className="w-full bg-slate-950 text-xs font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -626,7 +627,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                       {rk} & Below
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
               </div>
             </div>
           </div>
@@ -676,7 +677,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <select
+              <CustomSelect
                 value={exportFullYear}
                 onChange={(e) => setExportFullYear(Number(e.target.value))}
                 className="sm:w-32 bg-slate-950 text-sm font-bold text-white border border-slate-700 rounded-xl px-3 py-2.5 outline-hidden focus:border-sky-500 cursor-pointer"
@@ -684,7 +685,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                 {yearOptions.map((y) => (
                   <option key={y} value={y}>{y}</option>
                 ))}
-              </select>
+              </CustomSelect>
               <button
                 type="button"
                 onClick={handleExportFullYearExcel}
@@ -713,7 +714,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">From Month</label>
                 <div className="grid grid-cols-2 gap-2">
-                  <select
+                  <CustomSelect
                     value={rangeFromMonth}
                     onChange={(e) => setRangeFromMonth(Number(e.target.value))}
                     className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -721,8 +722,8 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                     {MONTH_LABELS.map((mName, idx) => (
                       <option key={mName} value={idx + 1}>{mName}</option>
                     ))}
-                  </select>
-                  <select
+                  </CustomSelect>
+                  <CustomSelect
                     value={rangeFromYear}
                     onChange={(e) => setRangeFromYear(Number(e.target.value))}
                     className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -730,14 +731,14 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                     {yearOptions.map((y) => (
                       <option key={y} value={y}>{y}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">To Month</label>
                 <div className="grid grid-cols-2 gap-2">
-                  <select
+                  <CustomSelect
                     value={rangeToMonth}
                     onChange={(e) => setRangeToMonth(Number(e.target.value))}
                     className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -745,8 +746,8 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                     {MONTH_LABELS.map((mName, idx) => (
                       <option key={mName} value={idx + 1}>{mName}</option>
                     ))}
-                  </select>
-                  <select
+                  </CustomSelect>
+                  <CustomSelect
                     value={rangeToYear}
                     onChange={(e) => setRangeToYear(Number(e.target.value))}
                     className="w-full bg-slate-950 text-xs sm:text-sm font-bold text-white border border-slate-700 rounded-xl px-2.5 py-2.5 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -754,7 +755,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                     {yearOptions.map((y) => (
                       <option key={y} value={y}>{y}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
               </div>
             </div>
@@ -846,7 +847,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
           {/* Flight/Trade Dropdown */}
           <div className="flex items-center space-x-1">
             <label className="text-[11px] text-slate-400 font-medium">{officeHasFlights ? 'Flt:' : 'Trade:'}</label>
-            <select
+            <CustomSelect
               value={selectedFlight}
               onChange={(e) => setSelectedFlight(e.target.value)}
               className="bg-slate-900 text-xs font-bold text-white border border-slate-600 rounded-lg px-2 py-1 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -866,13 +867,13 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                   </option>
                 ))
               )}
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Rank Dropdown */}
           <div className="flex items-center space-x-1">
             <label className="text-[11px] text-slate-400 font-medium">Rank:</label>
-            <select
+            <CustomSelect
               value={selectedRank}
               onChange={(e) => setSelectedRank(e.target.value)}
               className="bg-slate-900 text-xs font-bold text-white border border-slate-600 rounded-lg px-2 py-1 outline-hidden focus:border-emerald-500 cursor-pointer"
@@ -883,7 +884,7 @@ export const PrintableMonthlyAttendanceModal: React.FC<PrintableMonthlyAttendanc
                   {rk} & Below
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
         </div>
 
