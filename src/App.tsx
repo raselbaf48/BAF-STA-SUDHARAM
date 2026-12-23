@@ -1187,7 +1187,7 @@ export default function App() {
       case "book-out-register":
         return <BookOutRegister airmen={airmen} role={role} />;
       case "tournament":
-        return <Tournament />;
+        return <Tournament airmen={airmen} />;
       case "downloads":
         return <DownloadsView />;
       default:
