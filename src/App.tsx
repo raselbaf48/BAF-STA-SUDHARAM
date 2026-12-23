@@ -1315,7 +1315,8 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-3">
             <div className="flex items-center space-x-2">
               {officeIdentity.officeLogo ? (
-                <img src={officeIdentity.officeLogo} alt="" className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 object-contain" />
+                <img src="/pwa-192x192-trans.png" alt="" className="h-6 w-6 sm:h-7 sm:w-7 shrink-0 object-contain"
+                  onError={(e) => { const el = e.currentTarget; if (!el.src.endsWith('/baf-logo.png')) el.src = '/baf-logo.png'; }} />
               ) : (
                 <Logo155UASU className="h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
               )}

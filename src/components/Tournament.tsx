@@ -18,7 +18,7 @@ const FORMAT = 'groups-v2';
 type Group = 'A' | 'B';
 interface Team { id: number; name: string; players: string; members: string[]; maxStrength: number; group: Group; }
 interface Fixture {
-  id: string; no: number; time: string; a: number; b: number;
+  id: string; no: number; time: string; date?: string; a: number; b: number;
   winner: number | null; score: string;
   group: Group; setKey: string; matchInSet: number; // 1..3
 }
@@ -64,7 +64,7 @@ function buildFixtures(teams: Team[], prev: Fixture[] = []): Fixture[] {
       const old = prev.find((f) => f.setKey === key && f.matchInSet === m);
       out.push({
         id: old?.id || `g${g}-${key}-m${m}`,
-        no, time: old?.time || '', a, b,
+        no, time: old?.time || '', date: old?.date || '', a, b,
         winner: old && (old.winner === a || old.winner === b) ? old.winner : null,
         score: old?.score || '', group: g, setKey: key, matchInSet: m,
       });
@@ -569,6 +569,30 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     </div>
   );
 
+  // ---- fixture date/time (per set; stored on all 3 match rows) ----
+  const setDateOf = (st: SetInfo) => st.matches.find((m) => m.date)?.date || '';
+  const setTimeOf = (st: SetInfo) => st.matches.find((m) => m.time)?.time || '';
+  const setSetDateTime = (st: SetInfo, patch: { date?: string; time?: string }) => {
+    const ids = new Set(st.matches.map((m) => m.id));
+    apply({ fixtures: fixtures.map((f) => ids.has(f.id) ? { ...f, ...patch } : f) });
+  };
+  const fmtDate = (iso: string) => {
+    if (!iso) return '';
+    const d = new Date(`${iso}T00:00:00`);
+    return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+  const fmtTime = (t: string) => {
+    if (!t) return '';
+    const [h, m] = t.split(':').map(Number);
+    if (isNaN(h)) return t;
+    const ap = h >= 12 ? 'PM' : 'AM';
+    return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, '0')} ${ap}`;
+  };
+  const todayIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  const datedSets = sets.filter((st) => setDateOf(st)).sort((x, y) => `${setDateOf(x)}${setTimeOf(x)}`.localeCompare(`${setDateOf(y)}${setTimeOf(y)}`));
+  const todaySets = datedSets.filter((st) => setDateOf(st) === todayIso);
+  const upcomingSets = datedSets.filter((st) => setDateOf(st) > todayIso);
+
   // Fixtures: professional sports fixture list (BWF/IPL style) — clean set
   // cards, team initials avatar circles, VS / score centre, subtle group
   // chip, no bulky blocks. Match No 1/2/3 inside each set (Group/Teams are
@@ -608,8 +632,23 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         return (
           <article key={st.key} className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 ring-1 ring-slate-300/80 dark:ring-slate-700 border-b-4 border-slate-300/70 dark:border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_-12px_rgba(15,23,42,0.35),0_22px_35px_-20px_rgba(15,23,42,0.55),0_10px_18px_-12px_rgba(15,23,42,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-10px_18px_-12px_rgba(0,0,0,0.8),0_22px_35px_-18px_rgba(0,0,0,0.9)]">
             {/* Card header */}
-            <div className="flex items-center gap-2 px-3.5 sm:px-5 pt-3">
+            <div className="flex flex-wrap items-center gap-2 px-3.5 sm:px-5 pt-3">
               {chip(`Group ${st.group}`)}
+              {!editTabs.fixtures && (setDateOf(st) || setTimeOf(st)) && (
+                <span className="text-[11px] sm:text-xs font-black text-slate-500 dark:text-slate-300">
+                  {[fmtDate(setDateOf(st)), fmtTime(setTimeOf(st))].filter(Boolean).join(' • ')}
+                </span>
+              )}
+              {editTabs.fixtures && (
+                <span className="flex items-center gap-1.5">
+                  <input type="date" aria-label="Match date" value={setDateOf(st)}
+                    onChange={(e) => setSetDateTime(st, { date: e.target.value })}
+                    className="rounded-lg bg-white dark:bg-slate-800 px-2 py-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 ring-1 ring-slate-200 dark:ring-slate-700" />
+                  <input type="time" aria-label="Match time" value={setTimeOf(st)}
+                    onChange={(e) => setSetDateTime(st, { time: e.target.value })}
+                    className="rounded-lg bg-white dark:bg-slate-800 px-2 py-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 ring-1 ring-slate-200 dark:ring-slate-700" />
+                </span>
+              )}
               {editTabs.fixtures && (
                 <button type="button" onClick={() => setManageDraft(manageDraft?.key === st.key ? null : { key: st.key, group: st.group, a: st.a, b: st.b })}
                   className={`ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] ring-1 cursor-pointer ${manageDraft?.key === st.key ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700'}`}>
@@ -675,7 +714,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                           ) : notNeeded ? (
                             <span className="font-semibold text-slate-400">Not needed</span>
                           ) : (
-                            <span className="font-semibold text-slate-400">{f.time || ''}</span>
+                            <span className="font-semibold text-slate-400"></span>
                           )}
                         </span>
                         <span className={`inline-flex items-center gap-1 text-base sm:text-lg font-black tabular-nums tracking-tight ${score ? 'text-slate-900 dark:text-white' : 'text-slate-300 dark:text-slate-600'}`}>
@@ -839,6 +878,24 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
               </div>
             </div>
           )}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-600/25 dark:border-emerald-400/25 shadow-xs px-4 py-3">
+            <div className="text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
+              {todaySets.length ? "Today's Match" : upcomingSets.length ? 'Upcoming Match' : "Today's Match"}
+            </div>
+            {(todaySets.length ? todaySets : upcomingSets.slice(0, 1)).map((st) => (
+              <div key={st.key} className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base font-black text-slate-900 dark:text-white">
+                <span>{teamName(st.a)}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">vs</span>
+                <span>{teamName(st.b)}</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  Group {st.group} • {[fmtDate(setDateOf(st)), fmtTime(setTimeOf(st))].filter(Boolean).join(' • ')}
+                </span>
+              </div>
+            ))}
+            {!todaySets.length && !upcomingSets.length && (
+              <p className="mt-1.5 text-sm font-bold text-slate-500 dark:text-slate-400">Ajke kono match nai. Fixtures tab-e Edit kore set-er Date + Time bosale ekhane dekhabe.</p>
+            )}
+          </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               ['Teams', `${teams.length} (Group A + B)`],
@@ -881,10 +938,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                         <input value={t.name} className={`${inputCls} flex-1 min-w-0`}
                           onChange={(e) => setState((st) => ({ ...st, teams: st.teams.map((x) => x.id === t.id ? { ...x, name: e.target.value } : x) }))}
                           onBlur={() => apply({ teams })} />
-                        <select value={t.group} onChange={(e) => changeGroup(t.id, e.target.value as Group)} className={`${inputCls} w-[104px] shrink-0`}>
-                          <option value="A">Group A</option>
-                          <option value="B">Group B</option>
-                        </select>
                       </>
                     ) : (
                       <>
@@ -893,7 +946,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                           <span className="truncate text-sm font-black text-slate-800 dark:text-slate-100">{t.name}</span>
                           <ChevronDown className={`w-4 h-4 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
                         </button>
-                        <span className="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">Group {t.group}</span>
                       </>
                     )}
                   </div>
@@ -980,7 +1032,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             })}
           </div>
           <p className="text-[11px] font-semibold text-slate-400">
-            Team-e click korle player-der nam dekhabe. Gear edit-e team name, group, Max Strength ar member add/remove kora jabe — same person 2 team-e thakbe na.
+            Team-e click korle player-der nam dekhabe. Gear edit-e team name, Max Strength ar member add/remove kora jabe — same person 2 team-e thakbe na. Group change shudhu Group tab theke hobe.
           </p>
         </div>
       )}

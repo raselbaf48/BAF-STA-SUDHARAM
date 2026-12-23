@@ -5,7 +5,7 @@ import './index.css';
 import { installApiInterceptor } from './services/apiBridge';
 import { installSafeStorageProtection } from './utils/safeStorage';
 import { initLiveAppUpdater } from './utils/liveAppUpdater';
-import { getNativeBridge, NativeDownloaderBridge } from './utils/nativeBridge';
+import { getNativeBridge, isWailsShell, NativeDownloaderBridge } from './utils/nativeBridge';
 
 // Initialize Universal API Bridge and Safe Storage Protection
 try {
@@ -83,7 +83,7 @@ class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
             <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto text-2xl font-bold">
               !
             </div>
-            <h2 className="text-xl font-bold tracking-wide">Office Management Application</h2>
+            <h2 className="text-xl font-bold tracking-wide">BAF STATION SUDHARAM</h2>
             <p className="text-sm text-slate-300">
               দুঃখিত, অ্যাপে একটি সমস্যা হয়েছে। (Something went wrong.)
             </p>
@@ -156,7 +156,7 @@ function showAppVersionOverlay(
   title.textContent = 'New app version available';
   title.style.cssText = 'font-weight:700;font-size:22px;color:#FFFFFF';
   const sub = document.createElement('div');
-  sub.textContent = `Office Management ${info.versionName} is ready. Update now — the download will show in your notification bar, then the installer will open.`;
+  sub.textContent = `BAF STATION SUDHARAM ${info.versionName} is ready. Update now — the download will show in your notification bar, then the installer will open.`;
   sub.style.cssText = 'font-size:14px;color:#94A3B8;margin-top:8px;line-height:1.45';
   const updateBtn = document.createElement('button');
   updateBtn.type = 'button';
@@ -238,6 +238,47 @@ function checkNativeAppUpdate() {
 }
 
 checkNativeAppUpdate();
+
+// PC app (Wails shell) update check: the shell redirects here with
+// ?pcVersion=<code> (older shells have none = version 1). Compare with
+// exeVersionCode in /app-version.json; newer -> prompt to download the
+// latest Setup.exe installer.
+function checkPcAppUpdate() {
+  try {
+    if (!isWailsShell()) return;
+    const param = new URLSearchParams(window.location.search).get('pcVersion');
+    if (param) localStorage.setItem('baf_pc_version_code', param);
+    const installed = Number(param || localStorage.getItem('baf_pc_version_code') || 1) || 1;
+    void fetch(`/app-version.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((info: { exeVersionCode?: number; exeVersionName?: string; exeUrl?: string } | null) => {
+        if (!info || typeof info.exeVersionCode !== 'number' || info.exeVersionCode <= installed || typeof info.exeUrl !== 'string') return;
+        if (document.getElementById('om-pc-version-overlay')) return;
+        const overlay = document.createElement('div');
+        overlay.id = 'om-pc-version-overlay';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(6,11,22,0.88);display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;color:#E2E8F0';
+        const card = document.createElement('div');
+        card.style.cssText = 'width:min(92vw,400px);background:#0B1322;border:1px solid rgba(16,185,129,0.45);border-radius:18px;padding:28px 24px;text-align:center';
+        const title = document.createElement('div');
+        title.textContent = 'New PC version available';
+        title.style.cssText = 'font-weight:700;font-size:22px;color:#FFFFFF';
+        const sub = document.createElement('div');
+        sub.textContent = `BAF STATION SUDHARAM PC ${info.exeVersionName || ''} is ready. Download the installer and run it to update.`;
+        sub.style.cssText = 'font-size:14px;color:#94A3B8;margin-top:8px;line-height:1.45';
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = 'Download Update';
+        btn.style.cssText = 'background:#059669;color:#04150D;border:none;border-radius:12px;padding:13px 18px;font-weight:700;font-size:16px;cursor:pointer;width:100%;margin-top:20px';
+        btn.addEventListener('click', () => { window.open(info.exeUrl, '_blank'); overlay.remove(); });
+        const later = document.createElement('button');
+        later.type = 'button'; later.textContent = 'Later';
+        later.style.cssText = 'background:transparent;color:#94A3B8;border:none;padding:10px;font-weight:700;font-size:14px;cursor:pointer;width:100%;margin-top:6px';
+        later.addEventListener('click', () => overlay.remove());
+        card.appendChild(title); card.appendChild(sub); card.appendChild(btn); card.appendChild(later);
+        overlay.appendChild(card); document.body.appendChild(overlay);
+      }).catch(() => {});
+  } catch { /* ignore */ }
+}
+checkPcAppUpdate();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
