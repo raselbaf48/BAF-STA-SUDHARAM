@@ -4,6 +4,7 @@ import { saveCustomDisposal, getSavedCustomDisposals } from '../utils/customDisp
 
 const FLYING_WING_UNITS = ['Flg WG HQ', '1 SQN BAF', '3 SQN BAF', '5 SQN BAF', '21 SQN BAF', '105 AJTU BAF', '155 UASU BAF', '301 SAM UNIT'];
 import { Printer, Settings, X, Plus } from 'lucide-react';
+import { CustomSelect } from './CustomPickers';
 
 interface FlyingWingUnitData {
   unit: string;
@@ -514,7 +515,7 @@ export function FlyingWingStateView({
                     </button>
                   )}
                 </div>
-                <select
+                <CustomSelect
                   value={selectedUnit}
                   onChange={(e) => setSelectedUnit(e.target.value)}
                   className="w-full px-3 py-2 text-sm font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 shadow-xs cursor-pointer"
@@ -524,7 +525,7 @@ export function FlyingWingStateView({
                   {FLYING_WING_UNITS.map(u => (
                     <option key={u} value={u}>{u}</option>
                   ))}
-                </select>
+                </CustomSelect>
                 {selectedUnit === '155 UASU BAF' && (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                     {unitsData.find(u => u.unit === '155 UASU BAF')?.isManual 

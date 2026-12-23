@@ -1,4 +1,5 @@
 import { DateNavigator } from './DateNavigator';
+import { CustomSelect } from './CustomPickers';
 import React, { useState, useEffect } from 'react';
 import { ActivityHistoryItem, Airman, DutyCategoryCode, IDAShift } from '../types';
 import { getCurrentUserSession } from '../utils/authSession';
@@ -372,7 +373,7 @@ export const EntryHistoryModal: React.FC<EntryHistoryModalProps> = ({
                 <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                   Airman / Personnel
                 </label>
-                <select
+                <CustomSelect
                   value={editAirmanId}
                   onChange={(e) => setEditAirmanId(e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none font-medium"
@@ -382,14 +383,14 @@ export const EntryHistoryModal: React.FC<EntryHistoryModalProps> = ({
                       {formatAirmanName(a.rank)} {a.name} ({a.flightName} - {a.bdNo})
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                   Duty Type
                 </label>
-                <select
+                <CustomSelect
                   value={editDutyCode}
                   onChange={(e) => setEditDutyCode(e.target.value as DutyCategoryCode)}
                   className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none font-medium"
@@ -399,7 +400,7 @@ export const EntryHistoryModal: React.FC<EntryHistoryModalProps> = ({
                       {dt.name} ({dt.code})
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
               </div>
 
               {(editDutyCode === 'IDAC' || editDutyCode === 'IDA') && (
@@ -407,7 +408,7 @@ export const EntryHistoryModal: React.FC<EntryHistoryModalProps> = ({
                   <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     IDAC Shift
                   </label>
-                  <select
+                  <CustomSelect
                     value={editIdaShift}
                     onChange={(e) => setEditIdaShift(e.target.value as IDAShift)}
                     className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 outline-none font-medium"
@@ -415,7 +416,7 @@ export const EntryHistoryModal: React.FC<EntryHistoryModalProps> = ({
                     <option value="Morning">Morning (08:00 - 14:00)</option>
                     <option value="Afternoon">Afternoon (14:00 - 20:00)</option>
                     <option value="Night">Night (20:00 - 08:00)</option>
-                  </select>
+                  </CustomSelect>
                 </div>
               )}
 

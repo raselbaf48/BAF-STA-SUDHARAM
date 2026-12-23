@@ -7,6 +7,7 @@ import { getFlightDutyQuotaForDate, getIdacShiftsForDateAndFlight, getFlightsFor
 
 
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
+import { CustomSelect } from './CustomPickers';
 interface IdacDutyAssignModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -283,7 +284,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Shift Time
                 </label>
-                <select
+                <CustomSelect
                   value={shift}
                   onChange={(e) => setShift(e.target.value as IDAShift)}
                   className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 cursor-pointer"
@@ -297,7 +298,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
                       </option>
                     );
                   })}
-                </select>
+                </CustomSelect>
               </div>
             </div>
 
@@ -331,7 +332,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Select Airman ({selectedFlight} Flight)
               </label>
-              <select
+              <CustomSelect
                 value={selectedAirmanId}
                 onChange={(e) => setSelectedAirmanId(e.target.value)}
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none focus:border-emerald-500 cursor-pointer"
@@ -341,7 +342,7 @@ export const IdacDutyAssignModal: React.FC<IdacDutyAssignModalProps> = ({
                     {formatAirmanName(a.rank)} {a.name} ({a.trade})
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
 
             {/* Notes */}

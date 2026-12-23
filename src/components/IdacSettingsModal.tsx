@@ -16,6 +16,7 @@ import { UserRole } from '../types';
 
 
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
+import { CustomTimePicker } from './CustomPickers';
 interface IdacSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -367,8 +368,8 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                     <div className="grid grid-cols-2 gap-3 text-xs">
                       <div>
                         <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Start Time</label>
-                        <input
-                          type="time"
+                        <CustomTimePicker
+                          
                           value={st.startTime}
                           onChange={(e) => handleShiftTimeChange(st.shift, 'startTime', e.target.value)}
                           className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:border-emerald-500 outline-none"
@@ -376,8 +377,8 @@ export const IdacSettingsModal: React.FC<IdacSettingsModalProps> = ({ isOpen, on
                       </div>
                       <div>
                         <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">End Time</label>
-                        <input
-                          type="time"
+                        <CustomTimePicker
+                          
                           value={st.endTime}
                           onChange={(e) => handleShiftTimeChange(st.shift, 'endTime', e.target.value)}
                           className="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-mono focus:border-emerald-500 outline-none"

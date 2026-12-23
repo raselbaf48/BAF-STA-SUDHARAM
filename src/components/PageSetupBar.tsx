@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sliders, RectangleHorizontal, RectangleVertical } from 'lucide-react';
 import { PAPER_SIZE_OPTIONS, PageSetupConfig, PaperSize, PageOrientationType, PageMarginType } from '../utils/pageSetup';
+import { CustomSelect } from './CustomPickers';
 
 interface PageSetupBarProps {
   value: PageSetupConfig;
@@ -113,10 +114,10 @@ export const PageSetupBar: React.FC<PageSetupBarProps> = ({ value, onChange, def
         {fontSize !== undefined && onFontSizeChange && (
           <label className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
             <span className="px-1.5 text-slate-500 dark:text-slate-400">Font: Arial</span>
-            <select value={fontSize} onChange={(e) => onFontSizeChange(Number(e.target.value))}
+            <CustomSelect value={fontSize} onChange={(e) => onFontSizeChange(Number(e.target.value))}
               className="rounded-md bg-white dark:bg-slate-700 px-1.5 py-0.5 font-black cursor-pointer" aria-label="Print font size">
               {[10, 11, 12, 13, 14].map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
+            </CustomSelect>
           </label>
         )}
       </div>

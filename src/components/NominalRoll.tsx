@@ -15,6 +15,7 @@ import { formatRank, formatAirmanName } from '../utils/rankFormatter';
 import { INITIAL_AIRMEN } from '../data/initialAirmen';
 import { getActiveOfficeIdentity, isDefault155UasuOffice, doesOfficeHaveFlights } from '../firebase';
 import { getBiodataTrades } from '../utils/tradeList';
+import { CustomDatePicker, CustomSelect } from './CustomPickers';
 interface NominalRollProps {
   variant?: 'nominal' | 'biodata';
   airmen: Airman[];
@@ -287,7 +288,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
             /* Flight Filter */
             <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs">
               <span className="text-slate-400 font-medium">Flight:</span>
-              <select
+              <CustomSelect
                 value={flightFilter}
                 onChange={(e) => setFlightFilter(e.target.value as any)}
                 className="bg-transparent font-black outline-none text-slate-900 dark:text-slate-100 cursor-pointer"
@@ -297,13 +298,13 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                     {fl === 'All' ? 'All Flights' : `${fl} Flight`}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
           ) : (
             /* Trade Filter (Replaces Flight Filter when Office has no Flight) */
             <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs">
               <span className="text-slate-400 font-medium">Trade:</span>
-              <select
+              <CustomSelect
                 value={tradeFilter}
                 onChange={(e) => setTradeFilter(e.target.value)}
                 className="bg-transparent font-black outline-none text-slate-900 dark:text-slate-100 cursor-pointer"
@@ -313,14 +314,14 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                     {tr === 'All' ? 'All Trades' : tr}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
           )}
 
           {/* Rank Filter */}
           <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs">
             <span className="text-slate-400 font-medium">Rank:</span>
-            <select
+            <CustomSelect
               value={rankFilter}
               onChange={(e) => setRankFilter(e.target.value as any)}
               className="bg-transparent font-black outline-none text-slate-900 dark:text-slate-100 cursor-pointer"
@@ -330,14 +331,14 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                   {rk === 'All' ? 'All Ranks' : rk}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
           
           {/* Status Filter */}
           {variant === 'biodata' && (
           <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs">
             <span className="text-slate-400 font-medium">Status:</span>
-            <select
+            <CustomSelect
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="bg-transparent font-black outline-none text-slate-900 dark:text-slate-100 cursor-pointer"
@@ -345,7 +346,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
               <option value="Total">Total</option>
               <option value="Active">Active</option>
               <option value="Previous Airmen">Previous Airmen</option>
-            </select>
+            </CustomSelect>
           </div>
           )}
         </div>
@@ -591,18 +592,9 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                           onClick={(e) => e.stopPropagation()}
                           onDoubleClick={(e) => e.stopPropagation()}
                         >
-                          <input
-                            type="date"
+                          <CustomDatePicker
+                            
                             autoFocus
-                            ref={(el) => {
-                              if (el) {
-                                try {
-                                  if (typeof el.showPicker === 'function') {
-                                    el.showPicker();
-                                  }
-                                } catch (err) {}
-                              }
-                            }}
                             value={editingDateValue}
                             onChange={(e) => setEditingDateValue(e.target.value)}
                             onBlur={async () => {

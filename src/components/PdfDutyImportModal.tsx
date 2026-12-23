@@ -27,6 +27,7 @@ import {
 import { Airman, FlightName, DutyCategoryCode, IDAShift, DocumentAnalysisResult } from '../types';
 import { DUTY_TYPES } from '../data/dutyTypes';
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
+import { CustomSelect } from './CustomPickers';
 interface UploadedFileItem {
   id: string;
   name: string;
@@ -559,7 +560,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                 <div className="flex items-center space-x-3 text-xs text-slate-500">
                   <div className="flex items-center space-x-1.5">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">Target Year:</span>
-                    <select
+                    <CustomSelect
                       value={targetYear}
                       onChange={(e) => setTargetYear(Number(e.target.value))}
                       className="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200"
@@ -567,12 +568,12 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                       <option value={2026}>2026</option>
                       <option value={2025}>2025</option>
                       <option value={2027}>2027</option>
-                    </select>
+                    </CustomSelect>
                   </div>
 
                   <div className="flex items-center space-x-1.5">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">Flight Scope:</span>
-                    <select
+                    <CustomSelect
                       value={targetFlight}
                       onChange={(e) => setTargetFlight(e.target.value as any)}
                       className="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 dark:text-slate-200"
@@ -582,7 +583,7 @@ export const PdfDutyImportModal: React.FC<PdfDutyImportModalProps> = ({
                       <option value="Mechanics">Mechanics (MECH FLT)</option>
                       <option value="GCS">GCS Flight</option>
                       <option value="Admin">Admin Flight</option>
-                    </select>
+                    </CustomSelect>
                   </div>
                 </div>
               </div>
@@ -882,7 +883,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                   </div>
 
                   {/* Date Filter */}
-                  <select
+                  <CustomSelect
                     value={selectedDateFilter}
                     onChange={(e) => setSelectedDateFilter(e.target.value)}
                     className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
@@ -893,10 +894,10 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                         {d.date} ({d.dayName})
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
 
                   {/* Duty Type Filter */}
-                  <select
+                  <CustomSelect
                     value={filterDutyCode}
                     onChange={(e) => setFilterDutyCode(e.target.value)}
                     className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
@@ -907,10 +908,10 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                         {d.name}
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
 
                   {/* Flight Filter */}
-                  <select
+                  <CustomSelect
                     value={filterFlight}
                     onChange={(e) => setFilterFlight(e.target.value)}
                     className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
@@ -920,10 +921,10 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                     <option value="Mechanics">Mechanics</option>
                     <option value="GCS">GCS</option>
                     <option value="Admin">Admin</option>
-                  </select>
+                  </CustomSelect>
 
                   {/* Match Status */}
-                  <select
+                  <CustomSelect
                     value={filterMatchStatus}
                     onChange={(e) => setFilterMatchStatus(e.target.value as any)}
                     className="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
@@ -931,7 +932,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                     <option value="ALL">All Statuses</option>
                     <option value="MATCHED">Matched Only</option>
                     <option value="UNMATCHED">Unmatched Only</option>
-                  </select>
+                  </CustomSelect>
                 </div>
 
                 {/* Bulk Actions */}
@@ -1025,7 +1026,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                                         {asn.dutyName || asn.dutyCode}
                                       </span>
                                       {asn.dutyCode === 'IDAC' && (
-                                        <select
+                                        <CustomSelect
                                           value={asn.idaShift || 'Morning'}
                                           onChange={(e) =>
                                             handleChangeIdaShift(dateEntry.date, idx, e.target.value as IDAShift)
@@ -1035,7 +1036,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                                           <option value="Morning">Morning</option>
                                           <option value="Afternoon">Afternoon</option>
                                           <option value="Night">Night</option>
-                                        </select>
+                                        </CustomSelect>
                                       )}
                                     </div>
                                     <span className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[180px]" title={asn.rawText}>
@@ -1047,7 +1048,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                                 {/* Center: Matched Airman Dropdown / Pill */}
                                 <div className="flex-1 min-w-[240px]">
                                   <div className="flex items-center space-x-2">
-                                    <select
+                                    <CustomSelect
                                       value={asn.matchedAirmanId || ''}
                                       onChange={(e) => handleChangeAirman(dateEntry.date, idx, e.target.value)}
                                       className={`w-full text-xs font-semibold rounded-lg px-2.5 py-1.5 border transition-all ${
@@ -1062,7 +1063,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                                           {formatAirmanName(a.rank)} {a.name} (BD/{a.bdNo}, {a.flightName} Flt)
                                         </option>
                                       ))}
-                                    </select>
+                                    </CustomSelect>
 
                                     {asn.confidence > 0 && (
                                       <span
@@ -1084,7 +1085,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
 
                                 {/* Right: Change duty category dropdown */}
                                 <div className="flex items-center space-x-2 shrink-0">
-                                  <select
+                                  <CustomSelect
                                     value={asn.dutyCode}
                                     onChange={(e) =>
                                       handleChangeDutyCode(dateEntry.date, idx, e.target.value as DutyCategoryCode)
@@ -1096,7 +1097,7 @@ Security GD: 509301 Cpl Rashed, 509999 LAC Jahid
                                         {dt.name}
                                       </option>
                                     ))}
-                                  </select>
+                                  </CustomSelect>
                                 </div>
                               </div>
                             );

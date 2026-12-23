@@ -3,6 +3,7 @@ import { Check, RefreshCw, ShieldCheck, Trash2, X } from 'lucide-react';
 import { collection, deleteDoc, doc, getDocs, setDoc } from 'firebase/firestore/lite';
 import { dbLite, isFirebaseConfigured, officeAuth } from '../firebase';
 import { getLoginHistory } from '../utils/authSession';
+import { CustomSelect } from './CustomPickers';
 
 // Master Control Panel cloud tabs (same system as OfficeMate):
 // Approvals (Approve / Make Admin / Reject) + Cloud Users (role toggle /
@@ -144,12 +145,12 @@ export const MasterCloudUsersPanel: React.FC = () => {
                 <tr key={u.uid} className="border-t border-slate-100 dark:border-slate-800">
                   <td className={`${td} font-black text-emerald-700 dark:text-emerald-300`}>{u.bdNo || '—'}</td>
                   <td className={td}>
-                    <select value={u.role === 'admin' ? 'admin' : 'user'} disabled={busy === u.uid}
+                    <CustomSelect value={u.role === 'admin' ? 'admin' : 'user'} disabled={busy === u.uid}
                       onChange={(e) => setRole(u, e.target.value)}
                       className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold cursor-pointer">
                       <option value="user">USER</option>
                       <option value="admin">ADMIN</option>
-                    </select>
+                    </CustomSelect>
                   </td>
                   <td className={td}>
                     <button type="button" disabled={busy === u.uid} onClick={() => remove(u)}

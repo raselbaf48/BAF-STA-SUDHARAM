@@ -18,6 +18,7 @@ import { getAirmanJoinDateISO, getAirmanLeftDateISO, isAirmanInUnitForMonth } fr
 import { getActiveOfficeIdentity, doesOfficeHaveFlights, isDefault155UasuOffice } from '../firebase';
 import { getBiodataTrades } from '../utils/tradeList';
 import { localDb } from '../services/localDatabase';
+import { CustomMonthPicker, CustomSelect } from './CustomPickers';
 interface RestoreItem {
   airmanId: string;
   date: string;
@@ -1015,12 +1016,12 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
               <ChevronLeft className="w-5 h-5" />
             </button>
             
-            <div className="relative px-6 flex items-center justify-center min-w-[200px]">
-               <span className="font-black text-lg text-slate-800 dark:text-slate-200 pointer-events-none">
-                  {isFullYearView ? 'Full Year (Jan-Dec)' : new Date(currentYear, currentMonth - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' })}
-               </span>
-               <input
-                  type="month"
+            <div className="relative px-2 flex items-center justify-center min-w-[200px]">
+               {isFullYearView && (
+                 <span className="font-black text-lg text-slate-800 dark:text-slate-200 pointer-events-none">Full Year (Jan-Dec)</span>
+               )}
+               <CustomMonthPicker
+                  
                   value={`${currentYear}-${currentMonth.toString().padStart(2, '0')}`}
                   onChange={(e) => {
                      const val = e.target.value;
@@ -1031,7 +1032,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                         setIsFullYearView(false);
                      }
                   }}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  className={isFullYearView ? "absolute inset-0 w-full h-full opacity-0 cursor-pointer" : "font-black text-lg text-slate-800 dark:text-slate-200 px-3 py-1.5 rounded-xl hover:bg-emerald-600/10 cursor-pointer"}
                />
             </div>
 
@@ -1136,7 +1137,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
           <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs">
             <span className="text-slate-400 font-medium">{hasFlights ? 'Flight:' : 'Trade:'}</span>
             {hasFlights ? (
-              <select
+              <CustomSelect
                 value={flightFilter}
                 onChange={(e) => setFlightFilter(e.target.value as any)}
                 className="bg-transparent font-bold outline-none text-slate-900 dark:text-slate-100 cursor-pointer"
@@ -1146,9 +1147,9 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                     {fl}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             ) : (
-              <select
+              <CustomSelect
                 value={tradeFilter}
                 onChange={(e) => setTradeFilter(e.target.value)}
                 className="bg-transparent font-bold outline-none text-slate-900 dark:text-slate-100 cursor-pointer"
@@ -1159,7 +1160,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                     {tr}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             )}
           </div>
 
@@ -2080,7 +2081,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                 </div>
 
                 {eligibleAirmen.length > 0 ? (
-                  <select
+                  <CustomSelect
                     value={bulkAirmanId}
                     onChange={(e) => setBulkAirmanId(e.target.value)}
                     className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 outline-none focus:border-emerald-500 cursor-pointer"
@@ -2118,7 +2119,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                         </option>
                       );
                     })}
-                  </select>
+                  </CustomSelect>
                 ) : (
                   <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl text-xs text-amber-800 dark:text-amber-300 font-bold">
                     ⚠️ No personnel found in {bulkFlight === 'All' ? 'unit' : `${bulkFlight} flight`} for {DUTY_TYPE_MAP.get(bulkDutyCode)?.name || bulkDutyCode}.
@@ -2440,7 +2441,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                         {cellEditProxyFlight ? `Covering by ${cellEditProxyFlight}` : `Assigned from own ${hasFlights ? 'flight' : 'trade'}`}
                       </span>
                     </div>
-                    <select
+                    <CustomSelect
                       disabled={isCellReadOnly}
                       value={cellEditProxyFlight}
                       onChange={(e) => setCellEditProxyFlight(e.target.value as FlightName | '')}
@@ -2454,7 +2455,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                             Proxy from {fl}
                           </option>
                         ))}
-                    </select>
+                    </CustomSelect>
                   </div>
                 )}
 
@@ -2467,7 +2468,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                       ? `Replace Airman (from ${cellEditModal.flight}):`
                       : `Select Airman (from ${cellEditModal.flight}):`}
                   </label>
-                  <select
+                  <CustomSelect
                     disabled={isCellReadOnly}
                     value={selectedReplacementAirmanId}
                     onChange={(e) => setSelectedReplacementAirmanId(e.target.value)}
@@ -2525,7 +2526,7 @@ export const MonthlyDutyRegister: React.FC<MonthlyDutyRegisterProps> = ({
                           </option>
                         );
                       })}
-                  </select>
+                  </CustomSelect>
                 </div>
 
                 {/* Optional Notes */}

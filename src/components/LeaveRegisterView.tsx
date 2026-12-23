@@ -11,6 +11,7 @@ import { getAirmanDisposalForRange, matchAirmanId } from '../utils/airmanDisposa
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
 import { getActiveOfficeIdentity, doesOfficeHaveFlights } from '../firebase';
 import { getBiodataTrades } from '../utils/tradeList';
+import { CustomSelect } from './CustomPickers';
 interface LeaveRegisterViewProps {
   role?: UserRole;
   airmen: Airman[];
@@ -618,7 +619,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
           {/* Year selector */}
           <div className="flex items-center bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
             <span className="text-slate-500 mr-2">Year:</span>
-            <select
+            <CustomSelect
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
               className="bg-transparent text-slate-900 dark:text-white font-black outline-none cursor-pointer"
@@ -626,7 +627,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
               <option value="2026">2026</option>
               <option value="2025">2025</option>
               <option value="2027">2027</option>
-            </select>
+            </CustomSelect>
           </div>
 
           {/* Refresh Button */}
@@ -758,7 +759,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
           /* Trade Filter (Replaces Flight Tabs when Office has no Flight) */
           <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs">
             <span className="text-slate-400 font-bold">Trade:</span>
-            <select
+            <CustomSelect
               value={selectedTrade}
               onChange={(e) => setSelectedTrade(e.target.value)}
               className="bg-transparent font-black outline-none text-slate-900 dark:text-white cursor-pointer"
@@ -768,7 +769,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                   {tr === 'All' ? 'All Trades' : tr}
                 </option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
         )}
 
@@ -1015,7 +1016,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                   <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
                     Filter by Trade
                   </label>
-                  <select
+                  <CustomSelect
                     value={grantLeaveTrade}
                     onChange={(e) => setGrantLeaveTrade(e.target.value)}
                     className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-900 dark:text-white outline-none"
@@ -1025,7 +1026,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                         {tr === 'All' ? 'All Trades' : tr}
                       </option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
               )}
 
@@ -1045,7 +1046,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                     🚫 Cannot modify past dates.
                   </div>
                 ) : (
-                  <select
+                  <CustomSelect
                   value={leaveAirmanId}
                   onChange={(e) => setLeaveAirmanId(e.target.value)}
                   className={`w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer ${
@@ -1072,7 +1073,7 @@ export const LeaveRegisterView: React.FC<LeaveRegisterViewProps> = ({
                       </option>
                     );
                   })}
-                </select>
+                </CustomSelect>
                 )}
                 {!leaveAirmanId && (
                   <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-1 font-semibold">
