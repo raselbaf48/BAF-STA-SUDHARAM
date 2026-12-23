@@ -358,12 +358,12 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
   // 1. If no User ID is typed (or no office matched yet): display "Office Management"
   // 2. If Master User ID is typed: display the selected office from the Office List
   // 3. If a regular User ID is typed and matches an office: display that office's name, logo, base, and slogan
-  const displayedOfficeName = 'BAF STA SUDHARAM';
+  const displayedOfficeName = 'BAF STATION SUDHARAM';
 
   const displayedOfficeLogo = '/baf-logo.png';
 
 
-  const displayedOfficeSubtitle = 'BAF STA SUDHARAM';
+  const displayedOfficeSubtitle = '';
 
   // Keep PWA Manifest & Icons synced with the currently matched/displayed office on the Login Portal,
   // so installing from here uses that office's name + logo.

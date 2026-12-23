@@ -121,7 +121,7 @@ function showUpdatingToastAndReload(targetSig: string) {
     title.style.cssText = 'font-weight:700;font-size:22px;color:#FFFFFF';
     const sub = document.createElement('div');
     sub.textContent =
-      'Office Management has been updated. Update now to use the latest version.';
+      'BAF STATION SUDHARAM has been updated. Update now to use the latest version.';
     sub.style.cssText = 'font-size:14px;color:#94A3B8;margin-top:8px;line-height:1.45';
     card.appendChild(title);
     card.appendChild(sub);
