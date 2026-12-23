@@ -48,7 +48,7 @@ export const UserLoginDetailModal: React.FC<UserLoginDetailModalProps> = ({
       const role = detailed ? detailed.role : (isDefaultOwner ? 'SUPER_ADMIN' : 'USER');
       const status = detailed ? detailed.status : 'ACTIVE';
       const password = detailed?.password || cleanBd;
-      const adminPass = detailed?.adminPass || (isDefaultOwner ? '1124' : '');
+      const adminPass = detailed?.adminPass || '';
       const ownerPass = detailed?.ownerPass || '';
       
       return {

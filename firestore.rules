@@ -1,12 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // BAF STA SUDHARAM per-user auth (2026-12-22).
-    // Cloud data is accessible ONLY to admin-approved Firebase Auth accounts
-    // (approved_users/{uid}). Public signup alone grants nothing.
-    // Bootstrap: project owner creates the first approved_users/{uid} doc
-    // with role "admin" in Firebase Console; that admin then approves others
-    // in-app (Cloud Approvals) from access_requests.
+    // BAF STA SUDHARAM per-user auth + silent auto-login (2026-12-23).
+    // No cloud PIN screen: normal USER ID + PIN login auto-signs-in to the
+    // user's own Firebase Auth account (derived password, plain PIN never
+    // stored). Cloud data is accessible ONLY to approved accounts
+    // (approved_users/{uid}).
+    // Auto-approval: an admin session mirrors Master Panel > User
+    // Management Active users to active_users/{bdNo} (role + PIN verifiers,
+    // hashes only). An account may approve itself ONLY if its email is
+    // u<bdNo>@baf-sta-sudharam.app, that bdNo is ACTIVE in the mirror, the
+    // role matches the mirror, and it presents a matching PIN verifier.
+    // Public signup alone still grants nothing.
 
     function signedIn() { return request.auth != null; }
     function approved() {
@@ -18,17 +23,38 @@ service cloud.firestore {
         get(/databases/$(database)/documents/approved_users/$(request.auth.uid)).data.role == 'admin';
     }
     function noSecrets() {
-      return !request.resource.data.keys().hasAny(['pin', 'password', 'adminPass', 'ownerPass', 'masterPin']);
+      return !request.resource.data.keys().hasAny(['pin', 'password', 'adminPass', 'ownerPass', 'masterPin', 'latestPin']);
+    }
+    function selfAutoApprove(uid) {
+      return signedIn() && request.auth.uid == uid
+        && request.resource.data.bdNo is string
+        && request.auth.token.email ==
+             'u' + request.resource.data.bdNo.lower() + '@baf-sta-sudharam.app'
+        && exists(/databases/$(database)/documents/active_users/$(request.resource.data.bdNo))
+        && get(/databases/$(database)/documents/active_users/$(request.resource.data.bdNo)).data.status == 'ACTIVE'
+        && request.resource.data.role ==
+             get(/databases/$(database)/documents/active_users/$(request.resource.data.bdNo)).data.role
+        && request.resource.data.pinVerifier in
+             get(/databases/$(database)/documents/active_users/$(request.resource.data.bdNo)).data.pinVerifiers;
     }
 
-    // Approval list: self can read own status; only admin writes.
-    match /approved_users/{uid} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    // Active User Management mirror: admin writes, approved users read.
+    // PIN verifiers are hashes; unapproved accounts cannot read them.
+    match /active_users/{bd} {
+      allow read: if isAdmin() || approved();
       allow write: if isAdmin();
     }
 
-    // Access requests: a signed-in user may create/update only their own
-    // request; admin reads/decides all.
+    // Approval list: self can read own status; admin writes; an Active
+    // mirrored user may auto-approve itself (see selfAutoApprove).
+    match /approved_users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if isAdmin() || selfAutoApprove(uid);
+      allow delete: if isAdmin();
+    }
+
+    // Access requests (fallback manual approval): a signed-in user may
+    // create/update only their own request; admin reads/decides all.
     match /access_requests/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create, update: if isAdmin() ||

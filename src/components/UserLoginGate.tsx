@@ -84,6 +84,7 @@ import {
   loginAsMasterOwnerSession,
   recordLatestPinLocal,
 } from '../utils/authSession';
+import { autoCloudLogin } from '../services/cloudAutoLogin';
 import {
   checkForAppUpdate,
   AppVersionRecord,
@@ -572,8 +573,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
         if (
           passwordInput === expectedPin ||
           (cleanExpectedDigits && passwordInput === cleanExpectedDigits) ||
-          (cleanDigits && passwordInput === cleanDigits) ||
-          passwordInput === '1124'
+          (cleanDigits && passwordInput === cleanDigits)
         ) {
           isMatch = true;
         }
@@ -593,15 +593,14 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
           const expectedPassword = (matchedDetail.pin || matchedDetail.password || matchedDetail.bdNo || '').toString().trim();
           const cleanExpectedPassword = expectedPassword.replace(/^BD\/?/i, '').replace(/\s+/g, '').trim();
           const cleanExpectedDigits = expectedPassword.replace(/\D/g, '');
-          const adminPass = (matchedDetail.adminPass || '1124').toString().trim();
+          const adminPass = (matchedDetail.adminPass || '').toString().trim();
 
           isMatch =
             passwordInput === expectedPassword ||
             passwordInput.toLowerCase() === expectedPassword.toLowerCase() ||
             passwordInput === cleanExpectedPassword ||
             (cleanExpectedDigits && passwordInput === cleanExpectedDigits) ||
-            passwordInput === adminPass ||
-            passwordInput === '1124';
+            (adminPass && passwordInput === adminPass);
         } else {
           const matchedAirman = airmen.find((a) => {
             const aBd = (a.bdNo || '').trim().replace(/^BD\/?/i, '').replace(/\s+/g, '').toLowerCase();
@@ -613,8 +612,7 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
             const aDigits = (matchedAirman.bdNo || '').replace(/\D/g, '');
             isMatch =
               passwordInput.toLowerCase() === aCleanBd ||
-              (aDigits && passwordInput === aDigits) ||
-              passwordInput === '1124';
+              (aDigits && passwordInput === aDigits);
           }
         }
       }
@@ -677,6 +675,12 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
       })();
       await provisionMasterOwnerInOffice(targetAirmen);
       loginAsMasterOwnerSession();
+      // Silent cloud auto-login: Master ID 48456 + PIN, no cloud PIN screen.
+      recordLatestPinLocal(activeMasterId, cleanPin);
+      void autoCloudLogin({
+        bdNo: activeMasterId, pin: cleanPin, role: 'master_owner',
+        name: getMasterDisplayName(), rank: getMasterDisplayRank(), trade: 'System Control',
+      });
       syncBrowserTabIdentity(activeId.officeName, activeId.officeLogo, activeId.officeBase);
       const updatedMasterRecents = recordPortalLoginSuccess(cleanInput);
       setOfficeRecentLogins(updatedMasterRecents);
@@ -736,6 +740,18 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
       setSuccessAirman(airman);
       const assignedLoginRole = isMasterLoginAttempt ? 'master_owner' : role || 'USER';
       setUserSession(airman as any, assignedLoginRole as any, validation.detailedUser);
+      // Silent cloud auto-login: Active User Management user-এর User ID +
+      // PIN match করলেই পেছনে cloud login + auto-approve, কোনো আলাদা
+      // cloud PIN screen আসবে না। Canonical PIN = User Management-এর PIN।
+      if (validation.detailedUser && validation.detailedUser.status === 'ACTIVE') {
+        const du = validation.detailedUser;
+        recordLatestPinLocal(du.bdNo, passwordInput.trim());
+        void autoCloudLogin({
+          bdNo: du.bdNo,
+          pin: String(du.pin || du.password || du.bdNo || '').trim(),
+          name: du.name, rank: du.rank, trade: du.trade, role: du.role,
+        });
+      }
 
       const finalIdentity = getActiveOfficeIdentity();
       syncBrowserTabIdentity(
@@ -840,6 +856,11 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
 
       setSuccessAirman(targetAirman);
       setUserSession(targetAirman, userDetail.role, userDetail);
+      // New PIN diye-o silent cloud auto-login (account password migrate hobe).
+      void autoCloudLogin({
+        bdNo: userDetail.bdNo, pin: newPass,
+        name: userDetail.name, rank: userDetail.rank, trade: userDetail.trade, role: userDetail.role,
+      });
       setTimeout(() => {
         onAuthenticated();
       }, 800);

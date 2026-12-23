@@ -420,7 +420,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                       {isEditingProfile ? (
                         <input type="text" value={editAdminPass} onChange={(e) => setEditAdminPass(e.target.value)} className="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-900 dark:text-white outline-none" />
                       ) : (
-                        <p className="text-sm font-mono text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded inline-block">{selectedUser.adminPass || (selectedUser.cleanBd === '48456' ? '1124' : 'N/A')}</p>
+                        <p className="text-sm font-mono text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded inline-block">{selectedUser.adminPass || 'N/A'}</p>
                       )}
                     </div>
                   ) : null}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { isMasterPinMatch } from '../utils/authSession';
 import { X, ShieldCheck, Loader2, Unlock, AlertCircle, ChevronRight, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { getDetailedUsers, saveDetailedUsers } from '../utils/authSession';
 import { INITIAL_AIRMEN } from '../data/initialAirmen';
@@ -101,8 +102,8 @@ export const AdminPasscodeModal: React.FC<AdminPasscodeModalProps> = ({
       const user = users.find((u) => u.bdNo.toLowerCase() === cleanBd);
       const isDefaultOwner = cleanBd === '48456';
 
-      const actualAdminPass = user?.adminPass || (isDefaultOwner ? '1124' : '');
-      const isMasterMatch = code === '1124' || (typeof localDb?.verifyPasscode === 'function' && localDb.verifyPasscode(code));
+      const actualAdminPass = user?.adminPass || '';
+      const isMasterMatch = isDefaultOwner && isMasterPinMatch(code);
       const isUserMatch = !!actualAdminPass && code === actualAdminPass;
 
       if (isUserMatch || isMasterMatch) {

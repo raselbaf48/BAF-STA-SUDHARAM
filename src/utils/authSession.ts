@@ -140,7 +140,7 @@ export function isMasterPinMatch(providedPin: string, storedPin?: string): boole
   if (cleanProvided === creds.masterPin) return true;
   if (cleanProvided === MASTER_USER_PIN && MASTER_USER_PIN !== 'YOUR_MASTER_PIN') return true;
   if (storedPin && cleanProvided === String(storedPin).trim()) return true;
-  if (cleanProvided === '48456' || cleanProvided === '1124') {
+  if (cleanProvided === '48456') { // bootstrap default until custom PIN set
     return true;
   }
   return false;
@@ -164,8 +164,8 @@ export function buildMasterOwnerUserRecord(): DetailedUserLogin {
     role: 'master_owner',
     pin: activeMasterPin,
     password: activeMasterPin,
-    adminPass: '1124',
-    ownerPass: '1124',
+    adminPass: '',
+    ownerPass: '',
     isProtected: true,
     status: 'ACTIVE',
     detailOrder: 'MASTER-OWNER-PROTECTED',
@@ -363,7 +363,7 @@ export const getDetailedUsers = (nominalAirmen: Airman[] = []): DetailedUserLogi
           role: syncedRole,
           pin: cleanBd,
           password: cleanBd,
-          adminPass: syncedRole === 'USER' ? '' : '1124',
+          adminPass: '',
           status: a.active === false ? 'SUSPENDED' : 'ACTIVE',
           detailOrder: 'DO-OFFICE/GEN/2026',
           detailedAt: '2026-01-01T00:00:00.000Z',
@@ -750,7 +750,7 @@ export const validateUserLogin = async (
     const expectedPassword = (matchedDetail.pin || matchedDetail.password || matchedDetail.bdNo || '').toString().trim();
     const cleanExpectedPassword = expectedPassword.replace(/^BD\/?/i, '').trim();
     const cleanExpectedDigits = expectedPassword.replace(/\D/g, '');
-    const adminPass = (matchedDetail.adminPass || '1124').toString().trim();
+    const adminPass = (matchedDetail.adminPass || '').toString().trim();
 
     // In BAF system: PIN must be manually entered and must match
     const isMatch = 
@@ -759,8 +759,7 @@ export const validateUserLogin = async (
       rawProvided === cleanExpectedPassword ||
       (cleanDigits && rawProvided === cleanDigits) ||
       (cleanExpectedDigits && rawProvided === cleanExpectedDigits) ||
-      rawProvided === adminPass ||
-      rawProvided === '1124'; // Universal unit master passcode
+      (adminPass && rawProvided === adminPass);
 
     if (isMatch) {
       if (matchedDetail.status === 'DISABLED') {
@@ -839,8 +838,7 @@ export const validateUserLogin = async (
         const rawProvided = (passwordInput || '').trim();
         const isMatch =
           rawProvided === expectedPassword ||
-          rawProvided === cleanDigits ||
-          rawProvided === '1124';
+          rawProvided === cleanDigits;
 
         if (!isMatch) {
           return { success: false, message: 'Invalid User ID or PIN.' };
@@ -924,8 +922,7 @@ export const validateUserLogin = async (
 
     const isMatch = 
       rawProvided.toLowerCase() === aCleanBd ||
-      (aDigits && rawProvided === aDigits) ||
-      rawProvided === '1124';
+      (aDigits && rawProvided === aDigits);
 
     if (!isMatch) {
       return { success: false, message: 'Invalid User ID or PIN. (ভুল User ID অথবা PIN)' };
@@ -977,7 +974,7 @@ export const setUserSession = (airman: Airman, assignedRole: UserLoginRole = 'US
     loginTimestamp: new Date().toISOString(),
     assignedRole: effectiveAssignedRole,
     systemRole: isMaster ? 'master_owner' : (detailedUser?.role || 'USER'),
-    adminPass: detailedUser?.adminPass || (isMaster ? '1124' : undefined),
+    adminPass: detailedUser?.adminPass || undefined,
     ownerPass: detailedUser?.ownerPass,
     isProtected: isMaster,
   };
@@ -1211,7 +1208,7 @@ export const changeAdminPassword = (bdNo: string, currentPass: string, newPass: 
     return { success: false, message: 'User not found in system.' };
   }
 
-  const expectedPass = current[idx].adminPass || (clean === '48456' ? '1124' : '');
+  const expectedPass = current[idx].adminPass || '';
   
   if (!isSuperAdmin && currentPass !== expectedPass) {
     return { success: false, message: 'Current admin password is incorrect.' };

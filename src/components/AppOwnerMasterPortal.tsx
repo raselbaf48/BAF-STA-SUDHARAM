@@ -119,6 +119,7 @@ import {
   getLatestPinLocalMap,
 } from '../utils/authSession';
 import { localDb } from '../services/localDatabase';
+import { MasterApprovalsPanel, MasterCloudUsersPanel, MasterLoginHistoryPanel } from './MasterCloudAdmin';
 import { Airman } from '../types';
 import {
   getFirebaseQuotaTelemetrySnapshot,
@@ -164,7 +165,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
   const [isOwnerAuthenticated, setIsOwnerAuthenticated] = useState<boolean>(() => {
     return sessionStorage.getItem('baf_master_owner_authenticated') === 'true';
   });
-  const [masterUserId, setMasterUserId] = useState<string>('');
+  const [masterUserId, setMasterUserId] = useState<string>(MASTER_USER_ID);
   const [masterPin, setMasterPin] = useState<string>('');
   const [showMasterPin, setShowMasterPin] = useState<boolean>(false);
   const [isMasterIdFocused, setIsMasterIdFocused] = useState<boolean>(false);
@@ -183,10 +184,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
   );
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'usermgmt' | 'offices' | 'approvals' | 'cloud_pool' | 'cloud_quota' | 'maintenance' | 'settings'>(() => {
-    const initialReqs = getPendingOfficeRequestsLocal();
-    return initialReqs.some((r) => r.status === 'PENDING') ? 'approvals' : 'offices';
-  });
+  const [activeTab, setActiveTab] = useState<'usermgmt' | 'cloud_approvals' | 'cloud_users' | 'login_history' | 'offices' | 'approvals' | 'cloud_pool' | 'cloud_quota' | 'maintenance' | 'settings'>('cloud_approvals');
 
   // Master Cloud Pool State (Multi-Firebase Sharding)
   const [cloudPoolShards, setCloudPoolShards] = useState<CloudPoolShard[]>(() =>
@@ -746,8 +744,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
     }
     const isCurValid =
       isMasterPinMatch(cleanCurPin) ||
-      cleanCurPin === currentMasterCreds.masterPin ||
-      cleanCurPin === '1124';
+      cleanCurPin === currentMasterCreds.masterPin;
     if (!isCurValid) {
       setMasterSettingsError('Current Master PIN is incorrect.');
       return;
@@ -1430,6 +1427,8 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   pattern="[0-9]*"
                   autoComplete="username"
                   value={masterUserId}
+                  readOnly
+                  title="Master User ID fixed"
                   onFocus={() => setIsMasterIdFocused(true)}
                   onBlur={() => setIsMasterIdFocused(false)}
                   onChange={(e) => {
@@ -1631,122 +1630,27 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                   Command Navigation
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('offices');
-                    setMobileSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === 'offices'
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Building2 className="w-4 h-4 shrink-0" />
-                    <span>Registered Offices</span>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-black ${
-                      activeTab === 'offices'
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                {([
+                  ['cloud_approvals', 'Approvals'],
+                  ['cloud_users', 'Cloud Users'],
+                ] as const).map(([tabId, label]) => (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => { setActiveTab(tabId); setMobileSidebarOpen(false); }}
+                    className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                      activeTab === tabId
+                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    {totalOffices}
-                  </span>
-                </button>
-
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('cloud_pool');
-                    setMobileSidebarOpen(false);
-                    setPoolFormError('');
-                    setPoolFormSuccess('');
-                  }}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === 'cloud_pool'
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Cloud className="w-4 h-4 shrink-0" />
-                    <span>Cloud Pool</span>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-black ${
-                      activeTab === 'cloud_pool'
-                        ? 'bg-white/20 text-white'
-                        : 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30'
-                    }`}
-                  >
-                    {cloudPoolShards.filter((s) => s.status === 'ACTIVE').length}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('cloud_quota');
-                    setMobileSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === 'cloud_quota'
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Gauge className="w-4 h-4 shrink-0" />
-                    <span>Firebase Quota</span>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-black ${
-                      activeTab === 'cloud_quota'
-                        ? 'bg-white/20 text-white'
-                        : quotaTelemetry.serverQuotaExhausted || quotaTelemetry.overallPercent >= 90
-                        ? 'bg-rose-500 text-white animate-pulse'
-                        : quotaTelemetry.overallPercent >= 70
-                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                        : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                    }`}
-                  >
-                    {quotaTelemetry.overallPercent.toFixed(1)}%
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('maintenance');
-                    setMobileSidebarOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === 'maintenance'
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Wrench className="w-4 h-4 shrink-0" />
-                    <span>Maintenance Mode</span>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-black ${
-                      activeTab === 'maintenance'
-                        ? 'bg-white/20 text-white'
-                        : isFeatureActive(appConfig.maintenance)
-                        ? 'bg-rose-500 text-white animate-pulse'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {isFeatureActive(appConfig.maintenance) ? 'LIVE' : 'OFF'}
-                  </span>
-                </button>
+                    <div className="flex items-center gap-2.5">
+                      <ShieldCheck className="w-4 h-4 shrink-0" />
+                      <span>{label}</span>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 opacity-60 hidden md:block" />
+                  </button>
+                ))}
 
                 {([['usermgmt', 'User Management']] as const).map(([tabId, label]) => (
                   <button
@@ -1768,6 +1672,22 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     </span>
                   </button>
                 ))}
+
+                <button
+                  type="button"
+                  onClick={() => { setActiveTab('login_history'); setMobileSidebarOpen(false); }}
+                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    activeTab === 'login_history'
+                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <History className="w-4 h-4 shrink-0" />
+                    <span>Login History</span>
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60 hidden md:block" />
+                </button>
 
                 <button
                   type="button"
@@ -1844,7 +1764,13 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                    {activeTab === 'usermgmt'
+                    {activeTab === 'cloud_approvals'
+                      ? 'Approvals'
+                      : activeTab === 'cloud_users'
+                      ? 'Cloud Users'
+                      : activeTab === 'login_history'
+                      ? 'Login History'
+                      : activeTab === 'usermgmt'
                       ? 'User Management'
                       : activeTab === 'offices'
                       ? 'Registered Office Workspaces'
@@ -1876,7 +1802,13 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                     ? 'Live Firestore daily Spark quota %, detailed consumption causes, and automatic daily reset at Midnight PT.'
                     : activeTab === 'maintenance'
                     ? 'Activate, schedule, or deactivate global application maintenance mode across all offices.'
-                    : 'Configure Master Rank, Name, User ID, and Master PIN for global workspace access.'}
+                    : activeTab === 'cloud_approvals'
+                    ? 'Pending cloud access request Approve / Make Admin / Reject koro.'
+                    : activeTab === 'cloud_users'
+                    ? 'Approved cloud user-der role change ba access remove koro.'
+                    : activeTab === 'login_history'
+                    ? 'Ei device-er login record.'
+                    : 'Master Profile ar Master PIN change (Master User ID 48456 fixed).'}
                 </p>
               </div>
 
@@ -2001,6 +1933,10 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               )}
 
               {/* TAB 1: REGISTERED OFFICES */}
+              {activeTab === 'cloud_approvals' && <MasterApprovalsPanel />}
+              {activeTab === 'cloud_users' && <MasterCloudUsersPanel />}
+              {activeTab === 'login_history' && <MasterLoginHistoryPanel />}
+
               {activeTab === 'offices' && (
                 <div className="space-y-4">
                   {/* Search & Filter Bar */}
@@ -3500,7 +3436,9 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                           <UserCheck className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                           <input
                             type="text"
-                            value={newMasterIdDraft}
+                            value={MASTER_USER_ID}
+                            readOnly
+                            title="Master User ID fixed"
                             onChange={(e) => {
                               setNewMasterIdDraft(e.target.value);
                               setMasterSettingsError('');

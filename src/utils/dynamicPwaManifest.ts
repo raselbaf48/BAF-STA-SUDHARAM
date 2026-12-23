@@ -7,7 +7,7 @@ export interface DynamicPWAOfficeIdentity {
 }
 
 const DEFAULT_OFFICE_NAME = 'Office Management';
-const PWA_ASSET_VERSION = '26';
+const PWA_ASSET_VERSION = '27';
 const UASU_192_ICON = `/pwa-192x192-trans.png?v=${PWA_ASSET_VERSION}`;
 const UASU_512_ICON = `/pwa-512x512-trans.png?v=${PWA_ASSET_VERSION}`;
 const UASU_MASKABLE_192 = `/pwa-192x192-full.png?v=${PWA_ASSET_VERSION}`;
@@ -184,12 +184,8 @@ export async function generateSizedPwaIcons(
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
 
-            if (isMaskable) {
-              ctx.fillStyle = '#020617';
-              ctx.fillRect(0, 0, size, size);
-            } else {
-              ctx.clearRect(0, 0, size, size);
-            }
+            // Logo/icon-e kono background thakbe na: sob icon transparent.
+            ctx.clearRect(0, 0, size, size);
 
             // 0% padding for standard tab/address-bar/PWA icons (100% edge-to-edge max size)
             // 5% tight safe-zone padding (90% visual fill) for maskable launcher icons

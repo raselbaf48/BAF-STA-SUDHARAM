@@ -5,28 +5,28 @@
   "description": "BAF STA SUDHARAM \u2014 Dashboard, Parade State, PT State, Nt Count State, Nominal Roll and Duty Roster.",
   "icons": [
     {
-      "src": "/pwa-192x192-trans.png?v=26",
+      "src": "/pwa-192x192-trans.png?v=27",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "/pwa-512x512-trans.png?v=26",
+      "src": "/pwa-512x512-trans.png?v=27",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any"
     },
     {
-      "src": "/pwa-192x192-full.png?v=26",
+      "src": "/pwa-192x192-full.png?v=27",
       "type": "image/png",
       "sizes": "192x192",
-      "purpose": "maskable"
+      "purpose": "any"
     },
     {
-      "src": "/pwa-512x512-full.png?v=26",
+      "src": "/pwa-512x512-full.png?v=27",
       "type": "image/png",
       "sizes": "512x512",
-      "purpose": "maskable"
+      "purpose": "any"
     }
   ],
   "start_url": "/",

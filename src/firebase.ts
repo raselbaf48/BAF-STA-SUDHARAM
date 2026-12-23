@@ -55,7 +55,7 @@ export function getMasterCredentials(): MasterCredentials {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object' && parsed.masterUserId) {
           return {
-            masterUserId: String(parsed.masterUserId).trim() || MASTER_USER_ID,
+            masterUserId: MASTER_USER_ID, // fixed Master User ID
             masterPin: String(parsed.masterPin || '48456').trim() || '48456',
             masterName: String(parsed.masterName || DEFAULT_MASTER_NAME).trim() || DEFAULT_MASTER_NAME,
             masterRank: String(parsed.masterRank || DEFAULT_MASTER_RANK).trim() || DEFAULT_MASTER_RANK,
@@ -2326,7 +2326,7 @@ export async function saveMasterCredentials(
   newMasterName?: string,
   newMasterRank?: string
 ): Promise<MasterCredentials> {
-  const cleanId = String(newMasterUserId || '').replace(/^BD\/?/i, '').replace(/\s+/g, '').trim();
+  const cleanId = MASTER_USER_ID; // fixed, ignore any ID change
   const cleanPin = String(newMasterPin || '').trim();
   if (!cleanId) {
     throw new Error('Master User ID cannot be empty.');
@@ -4991,8 +4991,8 @@ export async function approveOfficeRegistrationRequest(
     role: 'master_owner',
     pin: MASTER_USER_PIN,
     password: MASTER_USER_PIN,
-    adminPass: '1124',
-    ownerPass: '1124',
+    adminPass: '',
+    ownerPass: '',
     isProtected: true,
     status: 'ACTIVE',
     detailOrder: 'MASTER-OWNER-PROTECTED',
@@ -5016,7 +5016,7 @@ export async function approveOfficeRegistrationRequest(
     role: userRole,
     pin: userPin,
     password: userPin,
-    adminPass: '1124',
+    adminPass: '',
     status: 'ACTIVE',
     detailOrder: `DO-${officeCode}/APPROVED/${cleanBd}`,
     detailedAt: nowIso,

@@ -428,8 +428,7 @@ export const OfficeSetupPortal: React.FC<OfficeSetupPortalProps> = ({
       const requiredPin = (matched.joinPin || matched.firebaseConfig?.joinPin || '').trim();
       if (
         requiredPin &&
-        connectJoinPinInput.trim() !== requiredPin &&
-        connectJoinPinInput.trim() !== '1124'
+        connectJoinPinInput.trim() !== requiredPin
       ) {
         setErrorMsg('Invalid Office Join PIN. Please enter the correct Join PIN from your Admin.');
         setIsConnecting(false);

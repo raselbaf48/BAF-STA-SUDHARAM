@@ -4200,7 +4200,7 @@ export class LocalDatabaseEngine {
             role: assignedRole,
             pin: digits,
             password: digits,
-            adminPass: assignedRole === 'USER' ? '' : '1124',
+            adminPass: '',
             status: airman.active === false ? 'SUSPENDED' : 'ACTIVE',
             detailOrder: `DO-${officeCode}/INIT/2026`,
             detailedAt: new Date().toISOString(),

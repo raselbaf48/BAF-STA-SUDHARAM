@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Trophy, Crown, RotateCcw, Check, Plus, Pencil, Settings, ChevronDown } from 'lucide-react';
+import { Trophy, Crown, RotateCcw, Check, Pencil, Settings, ChevronDown } from 'lucide-react';
 import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { dbLite, ensureCloudAuth, isFirebaseConfigured } from '../firebase';
 
@@ -193,7 +193,7 @@ export const Tournament: React.FC = () => {
     return [...map.values()];
   }, [fixtures]);
 
-  // ---- standings per group + PD ----
+  // ---- standings per group + Average Points ----
   const standingsOf = (g: Group) => {
     const rows = teams.filter((t) => t.group === g).map((t) => ({
       team: t, setPlayed: 0, setWin: 0, matchWin: 0, matchPlayed: 0, scored: 0, points: 0, pf: 0, pa: 0,
@@ -214,14 +214,17 @@ export const Tournament: React.FC = () => {
       rw.matchWin++; rw.matchPlayed++; rl.matchPlayed++;
       const sc = parseScore(f.score);
       if (sc) {
-        // score = winner points / loser points (21/15)
-        rw.pf += sc[0]; rw.pa += sc[1]; rw.scored++;
-        rl.pf += sc[1]; rl.pa += sc[0]; rl.scored++;
+        // score = Team 1 point / Team 2 point (left/right of slash).
+        // Team 2 winner 15/21 means Team 1 scored 15, Team 2 scored 21.
+        const ra = byId.get(f.a); const rb = byId.get(f.b);
+        if (ra) { ra.pf += sc[0]; ra.pa += sc[1]; ra.scored++; }
+        if (rb) { rb.pf += sc[1]; rb.pa += sc[0]; rb.scored++; }
       }
     }
     return rows
-      .map((r) => ({ ...r, nrr: r.scored ? (r.pf - r.pa) / r.scored : 0 }))
-      .sort((x, y) => y.points - x.points || y.setWin - x.setWin || y.matchWin - x.matchWin || y.nrr - x.nrr || x.team.id - y.team.id);
+      // Average Points = total points scored / total matches played.
+      .map((r) => ({ ...r, avgPoints: r.matchPlayed ? r.pf / r.matchPlayed : 0 }))
+      .sort((x, y) => y.points - x.points || y.setWin - x.setWin || y.matchWin - x.matchWin || y.avgPoints - x.avgPoints || x.team.id - y.team.id);
   };
   const standingsA = useMemo(() => standingsOf('A'), [teams, fixtures, sets]); // eslint-disable-line react-hooks/exhaustive-deps
   const standingsB = useMemo(() => standingsOf('B'), [teams, fixtures, sets]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -264,35 +267,118 @@ export const Tournament: React.FC = () => {
     apply({ teams: nextTeams, fixtures: buildFixtures(nextTeams, fixtures), knockout: {} });
   };
 
-  // ---- fixture entry form ----
-  const [form, setForm] = useState({ id: '', time: '', a: 1, b: 2, winner: '' as string, score: '' });
-  const [formErr, setFormErr] = useState('');
-  const editFixture = (f: Fixture) =>
-    setForm({ id: f.id, time: f.time, a: f.a, b: f.b, winner: f.winner ? String(f.winner) : '', score: f.score });
-  const saveFixture = () => {
-    if (form.a === form.b) { setFormErr('Team 1 ar Team 2 alada hote hobe.'); return; }
-    if (form.score && !parseScore(form.score)) { setFormErr('Point Difference 21/15 format-e dao.'); return; }
-    setFormErr('');
-    const winner = form.winner ? Number(form.winner) : null;
-    const group = teamById(form.a)?.group || 'A';
-    if (form.id) {
-      apply({
-        fixtures: fixtures.map((f) => f.id === form.id
-          ? { ...f, time: form.time, a: form.a, b: form.b, winner, score: form.score, group, setKey: setKeyOf(form.a, form.b) }
-          : f),
-      });
-    } else {
-      const no = fixtures.length ? Math.max(...fixtures.map((f) => f.no)) + 1 : 1;
-      const key = setKeyOf(form.a, form.b);
-      const matchInSet = fixtures.filter((f) => f.setKey === key).length + 1;
-      apply({
-        fixtures: [...fixtures, {
-          id: `m${Date.now()}`, no, time: form.time, a: form.a, b: form.b,
-          winner, score: form.score, group, setKey: key, matchInSet,
-        }],
-      });
+  // ---- fixture inline edit (gear edit mode: click a row) ----
+  // Terminology: 3 matches make 1 set. Group/Teams are set-level (merged
+  // cells); Winner/Points are per match. Draft holds the row being edited;
+  // every valid change saves immediately (cloud sync via apply()).
+  interface FixtureDraft { id: string; group: Group; a: number | null; b: number | null; winner: string; score: string; }
+  const [draft, setDraft] = useState<FixtureDraft | null>(null);
+  const [draftError, setDraftError] = useState('');
+  const startEditFixture = (f: Fixture) => {
+    setDraftError('');
+    setDraft({ id: f.id, group: f.group, a: f.a, b: f.b, winner: f.winner ? String(f.winner) : '', score: f.score });
+  };
+
+  // Points format: Team 1 point / Team 2 point (right side team is right
+  // of slash). Winner-er point 21+ ar kompokkhe 2 point difference thakte
+  // hobe; winner dropdown-er selection higher score side-er sathe milte
+  // hobe. Invalid hole warning, save hobe na.
+  const validateScore = (score: string, winnerId: number | null, a: number, b: number): string => {
+    if (!score) return '';
+    const sc = parseScore(score);
+    if (!sc) return 'Points format hobe Team 1 point / Team 2 point (jemon 21/15 ba Team 2 winner hole 15/21).';
+    const [pa, pb] = sc;
+    if (winnerId != null && winnerId !== a && winnerId !== b) return 'Winner ei match-er 2 team-er ekjon hote hobe.';
+    if (winnerId != null) {
+      const winnerPoint = winnerId === a ? pa : pb;
+      const loserPoint = winnerId === a ? pb : pa;
+      if (winnerPoint <= loserPoint) {
+        return `Winner ${teamName(winnerId)} hole tar point beshi hote hobe. Points hobe Team 1 / Team 2 format-e — ${teamName(b)} winner hole likho ${pb > pa ? score : `${Math.min(pa, pb)}/${Math.max(pa, pb)}`} type-er score.`;
+      }
+      if (winnerPoint < 21 || winnerPoint - loserPoint < 2) {
+        return 'Winner-er point kompokkhe 21 hote hobe ar kompokkhe 2 point difference thakte hobe.';
+      }
+      return '';
     }
-    setForm({ id: '', time: '', a: 1, b: 2, winner: '', score: '' });
+    const hi = Math.max(pa, pb); const lo = Math.min(pa, pb);
+    if (hi < 21 || hi - lo < 2) {
+      return 'Winner-er point kompokkhe 21 hote hobe ar kompokkhe 2 point difference thakte hobe.';
+    }
+    return '';
+  };
+
+  // Change a whole set's group/pairing (all 3 matches). If another set
+  // already has that group+pairing, the two sets swap pairings so the
+  // fixture list stays 6 sets x 3 matches with no duplicates.
+  const commitSetPairing = (fixtureId: string, group: Group, a: number, b: number) => {
+    const cur = fixtures.find((f) => f.id === fixtureId);
+    if (!cur || (cur.group === group && setKeyOf(cur.a, cur.b) === setKeyOf(a, b) && cur.a === a)) return;
+    const oldGroup = cur.group; const oldA = cur.a; const oldB = cur.b; const oldKey = cur.setKey;
+    const newKey = setKeyOf(a, b);
+    const swap = fixtures.some((f) => f.group === group && f.setKey === newKey && !(f.group === oldGroup && f.setKey === oldKey));
+    const remap = (f: Fixture, g: Group, x: number, y: number): Fixture => ({
+      ...f, group: g, a: x, b: y, setKey: setKeyOf(x, y),
+      winner: f.winner === x || f.winner === y ? f.winner : null,
+      score: f.winner === x || f.winner === y ? f.score : '',
+    });
+    apply({
+      fixtures: fixtures.map((f) => {
+        if (f.group === oldGroup && f.setKey === oldKey) return remap(f, group, a, b);
+        if (swap && f.group === group && f.setKey === newKey) return remap(f, oldGroup, oldA, oldB);
+        return f;
+      }),
+      knockout: {},
+    });
+  };
+
+  const onDraftGroup = (g: Group) => {
+    if (!draft) return;
+    // Group only filters the Teams list until a pair from that group is picked.
+    const inGroup = (id: number | null) => id != null && teamById(id)?.group === g;
+    setDraft({ ...draft, group: g, a: inGroup(draft.a) ? draft.a : null, b: inGroup(draft.b) ? draft.b : null, winner: '' });
+  };
+  const onDraftTeam = (side: 'a' | 'b', id: number | null) => {
+    if (!draft) return;
+    const next = { ...draft, [side]: id };
+    if (next.a != null && next.b != null && next.a !== next.b) {
+      commitSetPairing(next.id, next.group, next.a, next.b);
+      next.winner = next.winner === String(next.a) || next.winner === String(next.b) ? next.winner : '';
+    }
+    setDraft(next);
+  };
+  const onDraftWinner = (w: string) => {
+    if (!draft) return;
+    const f = fixtures.find((x) => x.id === draft.id);
+    setDraft({ ...draft, winner: w });
+    // Score deya thakle winner selection higher score side-er sathe
+    // milte hobe; na mille warning, save hobe na.
+    const err = f ? validateScore(draft.score, w ? Number(w) : null, f.a, f.b) : '';
+    if (err) { setDraftError(err); return; }
+    setDraftError('');
+    apply({ fixtures: fixtures.map((x) => x.id === draft.id ? { ...x, winner: w ? Number(w) : null } : x) });
+  };
+  // Points: type 2 digits, "/" auto, then 2 digits (21/15).
+  const formatPoints = (raw: string) => {
+    const d = raw.replace(/\D/g, '').slice(0, 4);
+    return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+  };
+  const commitScore = (score: string) => {
+    if (!draft) return;
+    const f = fixtures.find((x) => x.id === draft.id);
+    if (!f) return;
+    const winnerId = draft.winner ? Number(draft.winner) : null;
+    const err = validateScore(score, winnerId, f.a, f.b);
+    if (err) { setDraftError(err); return; } // invalid: warning, save hobe na
+    setDraftError('');
+    // Winner selection agey score-er jonno atke thakle ekhon eksathe save.
+    apply({ fixtures: fixtures.map((x) => x.id === draft.id ? { ...x, score, winner: winnerId } : x) });
+  };
+  const onDraftScore = (raw: string) => {
+    if (!draft) return;
+    const score = formatPoints(raw);
+    setDraft({ ...draft, score });
+    if (score.length === 5 || score === '') commitScore(score);
+    else setDraftError('');
   };
 
   const inputCls = 'px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-bold text-slate-800 dark:text-slate-100';
@@ -331,29 +417,33 @@ export const Tournament: React.FC = () => {
       </h3>
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+          <table className="w-full table-fixed text-[11px] sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+            <colgroup>
+              <col className="w-[15%]" /><col className="w-[19%]" /><col className="w-[13%]" />
+              <col className="w-[11%]" /><col className="w-[13%]" /><col className="w-[12%]" /><col className="w-[17%]" />
+            </colgroup>
             <thead>
               <tr className="text-left text-white bg-emerald-700 dark:bg-emerald-800">
-                <th className="px-3 py-2.5">Position</th>
-                <th className="px-3 py-2.5">Team</th>
-                <th className="px-3 py-2.5 text-center">Set Played</th>
-                <th className="px-3 py-2.5 text-center">Set Win</th>
-                <th className="px-3 py-2.5 text-center">Match Win</th>
-                <th className="px-3 py-2.5 text-center">Points</th>
-                <th className="px-3 py-2.5 text-center">PD</th>
+                <th className="px-1.5 sm:px-3 py-2.5">Position</th>
+                <th className="px-1.5 sm:px-3 py-2.5">Team</th>
+                <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Played</th>
+                <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Win</th>
+                <th className="px-1.5 sm:px-3 py-2.5 text-center">Match Win</th>
+                <th className="px-1.5 sm:px-3 py-2.5 text-center">Points</th>
+                <th className="px-1.5 sm:px-3 py-2.5 text-center">Average Points</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.team.id} className={`border-t border-slate-100 dark:border-slate-800 ${i < 2 ? 'bg-emerald-50/70 dark:bg-emerald-900/20' : ''}`}>
-                  <td className="px-3 py-2.5 font-black text-emerald-700 dark:text-emerald-300">{g}{i + 1}</td>
-                  <td className="px-3 py-2.5">{r.team.name}</td>
-                  <td className="px-3 py-2.5 text-center">{r.setPlayed}</td>
-                  <td className="px-3 py-2.5 text-center">{r.setWin}</td>
-                  <td className="px-3 py-2.5 text-center">{r.matchWin}</td>
-                  <td className="px-3 py-2.5 text-center font-black">{r.points}</td>
-                  <td className={`px-3 py-2.5 text-center font-black ${r.nrr > 0 ? 'text-emerald-600 dark:text-emerald-400' : r.nrr < 0 ? 'text-red-500' : ''}`}>
-                    {r.nrr > 0 ? '+' : ''}{r.nrr.toFixed(2)}
+                  <td className="px-1.5 sm:px-3 py-2.5 font-black text-emerald-700 dark:text-emerald-300">{g}{i + 1}</td>
+                  <td className="px-1.5 sm:px-3 py-2.5 break-words">{r.team.name}</td>
+                  <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setPlayed}</td>
+                  <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setWin}</td>
+                  <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.matchWin}</td>
+                  <td className="px-1.5 sm:px-3 py-2.5 text-center font-black">{r.points}</td>
+                  <td className="px-1.5 sm:px-3 py-2.5 text-center font-black text-emerald-700 dark:text-emerald-300">
+                    {r.avgPoints.toFixed(2)}
                   </td>
                 </tr>
               ))}
@@ -364,90 +454,161 @@ export const Tournament: React.FC = () => {
     </div>
   );
 
-  // Fixtures: one professional table.
-  // Heading: Match No | Group | Teams | Set | Winner | Points
-  // Group + Teams cells are vertically merged (rowSpan) across the 3 set matches.
-  const fixturesTable = () => (
-    <section className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
-      <div className="overflow-x-auto">
-        <table className="w-full table-fixed border-collapse text-[11px] sm:text-sm font-bold text-slate-800 dark:text-slate-100">
-          <colgroup>
-            <col className="w-[11%]" />
-            <col className="w-[14%]" />
-            <col className="w-[28%]" />
-            <col className="w-[11%]" />
-            <col className="w-[22%]" />
-            <col className="w-[14%]" />
-          </colgroup>
-          <thead>
-            <tr className="bg-emerald-700 dark:bg-emerald-800 text-white text-center">
-              <th className="px-1 py-3 border-r border-emerald-600/60 dark:border-emerald-700/60">Match No</th>
-              <th className="px-1 py-3 border-r border-emerald-600/60 dark:border-emerald-700/60">Group</th>
-              <th className="px-1 py-3 border-r border-emerald-600/60 dark:border-emerald-700/60">Teams</th>
-              <th className="px-1 py-3 border-r border-emerald-600/60 dark:border-emerald-700/60">Set</th>
-              <th className="px-1 py-3 border-r border-emerald-600/60 dark:border-emerald-700/60">Winner</th>
-              <th className="px-1 py-3">Points</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sets.map((st) => st.matches.map((f, mi) => {
-              const notNeeded = !f.winner && st.decided && Math.min(st.winsA, st.winsB) === 0;
-              const firstOfSet = mi === 0;
-              const lastOfSet = mi === st.matches.length - 1;
-              const rowBorder = lastOfSet
-                ? 'border-b-2 border-slate-200 dark:border-slate-700'
-                : 'border-b border-slate-100 dark:border-slate-800';
-              return (
-                <tr key={f.id}
-                  onClick={() => { if (editTabs.fixtures) editFixture(f); }}
-                  className={`${rowBorder} ${notNeeded ? 'opacity-45' : ''} ${editTabs.fixtures ? 'cursor-pointer hover:bg-emerald-50/60 dark:hover:bg-emerald-900/20' : ''}`}>
-                  <td className="px-1 py-2.5 text-center align-middle border-r border-slate-100 dark:border-slate-800">
-                    <span className="font-black text-emerald-700 dark:text-emerald-300">{f.no}</span>
-                    {f.time && <span className="block text-[9px] font-semibold text-slate-400 leading-tight">{f.time}</span>}
-                  </td>
-                  {firstOfSet && (
-                    <td rowSpan={st.matches.length}
-                      className="px-1 py-2.5 text-center align-middle border-r border-slate-100 dark:border-slate-800 bg-emerald-50/70 dark:bg-emerald-900/20">
-                      <span className="font-black text-emerald-800 dark:text-emerald-200">Group {st.group}</span>
-                    </td>
+  // Fixtures: professional CARD per set — not a table/box grid.
+  // 3 matches make 1 set, and 1 set = 1 Ser No (Ser No spans the card).
+  // Card header: Ser No | Group | Teams (Vs) | set score + Set Winner.
+  // Inside: Match | Winner | Points rows (Match 1/2/3).
+  // Edit mode (gear): click a match row -> inline dropdowns: Group list,
+  // Teams list (only that group's teams), Winner list (the 2 teams),
+  // Points input (2 digits, "/" auto, 2 digits).
+  const fixturesCards = () => (
+    <div className="space-y-4">
+      {sets.map((st, si) => {
+        const editingSet = editTabs.fixtures && draft != null && st.matches.some((m) => m.id === draft.id);
+        return (
+          <article key={st.key}
+            className="rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_10px_30px_-12px_rgba(6,78,59,0.35)]">
+            {/* Card header: Ser No + Group + Teams + set score */}
+            <header className="relative bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-600 text-white px-4 py-3.5 sm:px-5">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="shrink-0 text-center">
+                  <div className="text-[9px] font-black uppercase tracking-[0.18em] text-emerald-200">Ser No</div>
+                  <div className="mt-0.5 w-10 h-10 mx-auto flex items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/30 text-lg font-black">
+                    {si + 1}
+                  </div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  {editingSet && draft ? (
+                    <div className="flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <select value={draft.group} aria-label="Group"
+                        onChange={(e) => onDraftGroup(e.target.value as Group)}
+                        className="px-2 py-1.5 rounded-lg bg-white text-emerald-900 text-xs font-black cursor-pointer">
+                        <option value="A">Group A</option>
+                        <option value="B">Group B</option>
+                      </select>
+                      {(['a', 'b'] as const).map((side) => (
+                        <span key={side} className="flex items-center gap-1.5">
+                          {side === 'b' && <span className="text-[10px] font-black uppercase tracking-wider text-emerald-200">Vs</span>}
+                          <select value={draft[side] ?? ''} aria-label={side === 'a' ? 'Team 1' : 'Team 2'}
+                            onChange={(e) => onDraftTeam(side, e.target.value ? Number(e.target.value) : null)}
+                            className="px-2 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-black cursor-pointer max-w-[128px]">
+                            <option value="">— Team —</option>
+                            {teams.filter((t) => t.group === draft.group).map((t) => (
+                              <option key={t.id} value={t.id} disabled={draft[side === 'a' ? 'b' : 'a'] === t.id}>{t.name}</option>
+                            ))}
+                          </select>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-white/15 ring-1 ring-white/25 text-[10px] font-black uppercase tracking-widest">
+                          Group {st.group}
+                        </span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-200">Set</span>
+                      </div>
+                      <h3 className="mt-1 text-base sm:text-lg font-black leading-tight truncate">
+                        <span className={st.winner === st.a ? 'text-amber-300' : ''}>{teamName(st.a)}</span>
+                        <span className="mx-2 text-[11px] font-black uppercase tracking-widest text-emerald-300">Vs</span>
+                        <span className={st.winner === st.b ? 'text-amber-300' : ''}>{teamName(st.b)}</span>
+                      </h3>
+                    </>
                   )}
-                  {firstOfSet && (
-                    <td rowSpan={st.matches.length}
-                      className="px-1.5 py-2.5 text-center align-middle border-r border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
-                      <span className="block leading-snug">
-                        <span className={st.winner === st.a ? 'font-black text-emerald-700 dark:text-emerald-300' : ''}>{teamName(st.a)}</span>
-                        <span className="block text-[10px] font-black uppercase tracking-wider text-slate-400">Vs</span>
-                        <span className={st.winner === st.b ? 'font-black text-emerald-700 dark:text-emerald-300' : ''}>{teamName(st.b)}</span>
-                      </span>
-                      <span className="mt-1.5 inline-block px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">{st.winsA}–{st.winsB}</span>
-                      {st.decided && (
-                        <span className="mt-1 flex items-center justify-center gap-1 text-[10px] font-black text-emerald-700 dark:text-emerald-300">
-                          <Check className="w-3 h-3 shrink-0" strokeWidth={3.5} />{teamName(st.winner)}
+                </div>
+                <div className="shrink-0 text-center">
+                  <div className="px-3 py-1.5 rounded-2xl bg-slate-950/35 ring-1 ring-white/20 text-xl font-black tabular-nums leading-none">
+                    {st.winsA}–{st.winsB}
+                  </div>
+                  {st.decided && (
+                    <div className="mt-1.5 flex items-center justify-center gap-1 text-[10px] font-black uppercase tracking-wide text-amber-300">
+                      <Crown className="w-3.5 h-3.5 shrink-0" /> {teamName(st.winner)}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </header>
+
+            {/* Match rows inside the card */}
+            <div className="px-4 sm:px-5 pt-3 pb-1 grid grid-cols-[64px_1fr_76px] sm:grid-cols-[88px_1fr_96px] gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+              <span>Match</span>
+              <span>Winner</span>
+              <span className="text-right">Points</span>
+            </div>
+            <div className="px-2 sm:px-3 pb-3 space-y-1">
+              {st.matches.map((f) => {
+                const notNeeded = !f.winner && st.decided && Math.min(st.winsA, st.winsB) === 0;
+                const editingRow = editTabs.fixtures && draft?.id === f.id;
+                return (
+                  <div key={f.id}
+                    onClick={() => { if (editTabs.fixtures && draft?.id !== f.id) startEditFixture(f); }}
+                    className={`grid grid-cols-[64px_1fr_76px] sm:grid-cols-[88px_1fr_96px] gap-2 items-center px-2 sm:px-2.5 py-2.5 rounded-2xl transition-colors ${
+                      editingRow
+                        ? 'bg-emerald-50 dark:bg-emerald-900/30 ring-1 ring-emerald-500/60'
+                        : 'bg-slate-50/80 dark:bg-slate-800/50'
+                    } ${notNeeded && !editingRow ? 'opacity-45' : ''} ${editTabs.fixtures ? 'cursor-pointer hover:bg-emerald-50/70 dark:hover:bg-emerald-900/20' : ''}`}>
+                    <span className="min-w-0">
+                      <span className="block text-xs sm:text-sm font-black text-slate-700 dark:text-slate-200">Match {f.matchInSet}</span>
+                      {f.time && <span className="block text-[10px] font-semibold text-slate-400 leading-tight">{f.time}</span>}
+                    </span>
+                    <span className="min-w-0">
+                      {editingRow && draft ? (
+                        <select value={draft.winner} aria-label="Winner"
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => onDraftWinner(e.target.value)}
+                          className="w-full max-w-[220px] px-2 py-1.5 rounded-lg border border-emerald-600 bg-white dark:bg-slate-800 text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-200 cursor-pointer">
+                          <option value="">— Winner —</option>
+                          <option value={f.a}>{teamName(f.a)}</option>
+                          <option value={f.b}>{teamName(f.b)}</option>
+                        </select>
+                      ) : f.winner ? (
+                        <span className="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full bg-emerald-600/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-black">
+                          <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={3.5} />
+                          <span className="truncate">{teamName(f.winner)}</span>
+                        </span>
+                      ) : notNeeded ? (
+                        <span className="text-xs font-bold text-slate-400">Not needed (2–0)</span>
+                      ) : (
+                        <span className="text-xs font-bold text-slate-400">—</span>
+                      )}
+                    </span>
+                    <span className="text-right">
+                      {editingRow && draft ? (
+                        <input value={draft.score} aria-label="Points" inputMode="numeric" placeholder="21/15"
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => onDraftScore(e.target.value)}
+                          onBlur={() => commitScore(draft.score)}
+                          className="w-[68px] sm:w-[84px] px-2 py-1.5 rounded-lg border border-emerald-600 bg-white dark:bg-slate-800 text-xs sm:text-sm font-black text-center text-emerald-800 dark:text-emerald-200" />
+                      ) : (
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs sm:text-sm font-black tabular-nums whitespace-nowrap ${
+                          f.score
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                            : 'text-slate-400'
+                        }`}>
+                          {f.score || '—'}
+                          {editTabs.fixtures && <Pencil className="w-3 h-3 shrink-0 opacity-60" />}
                         </span>
                       )}
-                    </td>
-                  )}
-                  <td className="px-1 py-2.5 text-center align-middle border-r border-slate-100 dark:border-slate-800 whitespace-nowrap">
-                    Set {f.matchInSet}
-                  </td>
-                  <td className="px-1 py-2.5 text-center align-middle border-r border-slate-100 dark:border-slate-800">
-                    {f.winner
-                      ? <span className="inline-flex items-center justify-center gap-1 font-black text-emerald-700 dark:text-emerald-300"><Check className="w-3.5 h-3.5 shrink-0" strokeWidth={3.5} /><span className="break-words">{teamName(f.winner)}</span></span>
-                      : notNeeded ? <span className="text-slate-400">Not needed</span> : <span className="text-slate-400">—</span>}
-                  </td>
-                  <td className="px-1 py-2.5 text-center align-middle">
-                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md font-black whitespace-nowrap ${f.score ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200' : 'text-slate-400'}`}>
-                      {f.score || '—'}
-                      {editTabs.fixtures && <Pencil className="w-3 h-3 shrink-0 text-slate-400" />}
                     </span>
-                  </td>
-                </tr>
-              );
-            }))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+                    {editingRow && draftError && (
+                      <p role="alert" className="col-span-3 px-2.5 py-2 rounded-xl bg-red-50 dark:bg-red-900/25 ring-1 ring-red-300 dark:ring-red-800 text-[11px] sm:text-xs font-bold text-red-700 dark:text-red-300">
+                        ⚠ {draftError} Save hoy ni.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {st.decided && (
+              <footer className="px-4 sm:px-5 py-2.5 bg-emerald-50/80 dark:bg-emerald-900/20 border-t border-emerald-100 dark:border-emerald-900/40 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+                <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={3.5} />
+                Set Winner: {teamName(st.winner)}
+              </footer>
+            )}
+          </article>
+        );
+      })}
+    </div>
   );
 
   const groupCard = (g: Group, rows: ReturnType<typeof standingsOf>, done: boolean) => (
@@ -468,7 +629,7 @@ export const Tournament: React.FC = () => {
   const gearBar = (t: Tab) => (
     <div className="flex items-center justify-end">
       <button type="button" title={editTabs[t] ? 'View mode' : 'Edit mode'}
-        onClick={() => setEditTabs((m) => ({ ...m, [t]: !m[t] }))}
+        onClick={() => { if (t === 'fixtures' && editTabs.fixtures) { setDraft(null); setDraftError(''); } setEditTabs((m) => ({ ...m, [t]: !m[t] })); }}
         className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black cursor-pointer transition-colors ${editTabs[t] ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:border-emerald-600 hover:text-emerald-700'}`}>
         <Settings className={`w-4 h-4 ${editTabs[t] ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
         {editTabs[t] ? 'Edit Mode On' : 'Edit'}
@@ -636,54 +797,10 @@ export const Tournament: React.FC = () => {
       {tab === 'fixtures' && (
         <div className="space-y-4">
           {gearBar('fixtures')}
-          {/* Entry form — edit mode only */}
-          {edit && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 items-end">
-              <div>
-                <label className={labelCls}>Time</label>
-                <input value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} placeholder="e.g. 4:00 PM" className={`${inputCls} w-full`} />
-              </div>
-              <div>
-                <label className={labelCls}>Team 1</label>
-                <select value={form.a} onChange={(e) => setForm({ ...form, a: Number(e.target.value), winner: '' })} className={`${inputCls} w-full`}>
-                  {teams.map((t) => <option key={t.id} value={t.id}>{t.name} (Group {t.group})</option>)}
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>vs Team 2</label>
-                <select value={form.b} onChange={(e) => setForm({ ...form, b: Number(e.target.value), winner: '' })} className={`${inputCls} w-full`}>
-                  {teams.map((t) => <option key={t.id} value={t.id}>{t.name} (Group {t.group})</option>)}
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Winner</label>
-                <select value={form.winner} onChange={(e) => setForm({ ...form, winner: e.target.value })} className={`${inputCls} w-full`}>
-                  <option value="">— Select —</option>
-                  <option value={form.a}>{teamName(form.a)}</option>
-                  <option value={form.b}>{teamName(form.b)}</option>
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Point Difference</label>
-                <input value={form.score} onChange={(e) => setForm({ ...form, score: e.target.value })} placeholder="21/15" className={`${inputCls} w-full`} />
-              </div>
-              <button type="button" onClick={saveFixture}
-                className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-black shadow-md shadow-emerald-600/30 cursor-pointer">
-                {form.id ? <><Check className="w-4 h-4" /> Save Match</> : <><Plus className="w-4 h-4" /> Add Match</>}
-              </button>
-            </div>
-            {formErr && <p className="mt-2 text-xs font-bold text-red-600">{formErr}</p>}
-            {form.id && (
-              <button type="button" className="mt-2 text-xs font-bold text-slate-500 underline cursor-pointer"
-                onClick={() => setForm({ id: '', time: '', a: 1, b: 2, winner: '', score: '' })}>Edit bad dao</button>
-            )}
-          </div>
-          )}
-
-          {fixturesTable()}
+          {fixturesCards()}
           <p className="text-[11px] font-semibold text-slate-400">
-            Proti pair 3 match-er set khelbe. 2 match win holei set winner — 2-0 hole 3rd match &quot;Not needed&quot; dekhabe (chaile edit kore khelano jabe).
+            3 match mile 1 set, 1 set = 1 Ser No. 2 match win holei set winner — 2-0 hole Match 3 &quot;Not needed&quot; dekhabe (chaile edit kore khelano jabe).
+            {edit && ' Row-te click korlei oi row-te Group / Teams / Winner list theke select kore change kora jabe. Points = Team 1 point / Team 2 point (Team 2 winner hole 15/21); winner-er point 21+ ar kompokkhe 2 difference na hole save hobe na.'}
           </p>
         </div>
       )}
@@ -694,7 +811,7 @@ export const Tournament: React.FC = () => {
           {pointsTable('A', standingsA, doneA)}
           {pointsTable('B', standingsB, doneB)}
           {edit && (<p className="text-[11px] font-semibold text-slate-400">
-            Set win = 2 points. PD = (points scored − points conceded) ÷ score deya match. Proti group-er Top 2 Semi Final-e jabe.
+            Set win = 2 points. Average Points = total points scored ÷ total matches played. Proti group-er Top 2 Semi Final-e jabe.
           </p>)}
         </div>
       )}
