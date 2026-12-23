@@ -22,7 +22,9 @@ interface Fixture {
   winner: number | null; score: string;
   group: Group; setKey: string; matchInSet: number; // 1..3
 }
-interface State { teams: Team[]; fixtures: Fixture[]; knockout: Record<string, number>; knockoutScores: Record<string, string>; customPlayers: string[]; updatedAt: string; }
+interface LiveEvent { kind: 'point' | 'alter'; team: number; player: string; a: number; b: number; at: string; altered?: boolean; }
+interface LiveMatch { a: number; b: number; serving: 'a' | 'b'; swappedA: boolean; swappedB: boolean; history: LiveEvent[]; finished: boolean; started?: boolean; firstServe?: 'a' | 'b'; }
+interface State { teams: Team[]; fixtures: Fixture[]; knockout: Record<string, number>; knockoutScores: Record<string, string>; customPlayers: string[]; liveMatches: Record<string, LiveMatch>; customLive: { a: string[]; b: string[] }; updatedAt: string; }
 
 const DEFAULT_TEAMS: Team[] = [
   { id: 1, name: 'Team 1', players: 'Flt Lt Ahsan / Snk Hedayet', members: ['Flt Lt Ahsan','Snk Hedayet'], maxStrength: 2, group: 'A' },
@@ -93,14 +95,14 @@ function normalise(p: any): State | null {
   const isGroupFormat = p.format === FORMAT && Array.isArray(p.fixtures)
     && p.fixtures.every((f: any) => f && (f.group === 'A' || f.group === 'B') && f.setKey && f.matchInSet);
   if (isGroupFormat) {
-    return { teams, fixtures: p.fixtures, knockout: p.knockout || {}, knockoutScores: p.knockoutScores || {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], updatedAt: String(p.updatedAt || '') };
+    return { teams, fixtures: p.fixtures, knockout: p.knockout || {}, knockoutScores: p.knockoutScores || {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
   }
   // Old single-league / winners-only data: keep team names, reset fixtures.
-  return { teams, fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], updatedAt: String(p.updatedAt || '') };
+  return { teams, fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
 }
 
 function loadState(): State {
-  const base: State = { teams: DEFAULT_TEAMS, fixtures: buildFixtures(DEFAULT_TEAMS), knockout: {}, knockoutScores: {}, customPlayers: [], updatedAt: '' };
+  const base: State = { teams: DEFAULT_TEAMS, fixtures: buildFixtures(DEFAULT_TEAMS), knockout: {}, knockoutScores: {}, customPlayers: [], liveMatches: {}, customLive: { a: ['', ''], b: ['', ''] }, updatedAt: '' };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return base;
@@ -119,19 +121,20 @@ interface SetInfo {
   winsA: number; winsB: number; winner: number | null; decided: boolean;
 }
 
-type Tab = 'overview' | 'teams' | 'group' | 'fixtures' | 'points' | 'knockout';
+type Tab = 'overview' | 'teams' | 'group' | 'fixtures' | 'live' | 'points' | 'knockout';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'teams', label: 'Teams' },
   { id: 'group', label: 'Group' },
   { id: 'fixtures', label: 'Fixtures' },
+  { id: 'live', label: '🔴 Live Match' },
   { id: 'points', label: 'Points Table' },
   { id: 'knockout', label: 'Knockout' },
 ];
 
 export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullName?: string; active?: boolean; serNo?: number; seniority?: number }[] }> = ({ airmen = [] }) => {
   const [tab, setTab] = useState<Tab>('overview');
-  const [editTabs, setEditTabs] = useState<Record<Tab, boolean>>({ overview: false, teams: false, group: false, fixtures: false, points: false, knockout: false });
+  const [editTabs, setEditTabs] = useState<Record<Tab, boolean>>({ overview: false, teams: false, group: false, fixtures: false, live: false, points: false, knockout: false });
   const edit = editTabs[tab];
   const [expandedTeam, setExpandedTeam] = useState<number | null>(null);
   const [state, setState] = useState<State>(loadState);
@@ -154,7 +157,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             ...Object.fromEntries(next.fixtures.filter((f) => f.winner).map((f) => [f.id, f.winner])),
             ...next.knockout,
           }),
-          tournament: JSON.stringify({ format: FORMAT, teams: next.teams, fixtures: next.fixtures, knockout: next.knockout, knockoutScores: next.knockoutScores, customPlayers: next.customPlayers }),
+          tournament: JSON.stringify({ format: FORMAT, teams: next.teams, fixtures: next.fixtures, knockout: next.knockout, knockoutScores: next.knockoutScores, customPlayers: next.customPlayers, liveMatches: next.liveMatches, customLive: next.customLive }),
           updatedAt: next.updatedAt,
         }, { merge: true });
       } catch (e) { console.warn('[Tournament] cloud push failed (kept local):', e); }
@@ -626,14 +629,14 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
     return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
-      {sets.map((st) => {
+      {sets.map((st, setIdx) => {
         const editingSet = editTabs.fixtures && draft != null && st.matches.some((m) => m.id === draft.id);
         const squeezed = st.decided && !editingSet;
         return (
           <article key={st.key} className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 ring-1 ring-slate-300/80 dark:ring-slate-700 border-b-4 border-slate-300/70 dark:border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_-12px_rgba(15,23,42,0.35),0_22px_35px_-20px_rgba(15,23,42,0.55),0_10px_18px_-12px_rgba(15,23,42,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-10px_18px_-12px_rgba(0,0,0,0.8),0_22px_35px_-18px_rgba(0,0,0,0.9)]">
             {/* Card header */}
             <div className="flex flex-wrap items-center gap-2 px-3.5 sm:px-5 pt-3">
-              {chip(`Group ${st.group}`)}
+              {chip(`Set - ${String(setIdx + 1).padStart(2, '0')}`)}
               {!editTabs.fixtures && (setDateOf(st) || setTimeOf(st)) && (
                 <span className="text-[11px] sm:text-xs font-black text-slate-500 dark:text-slate-300">
                   {[fmtDate(setDateOf(st)), fmtTime(setTimeOf(st))].filter(Boolean).join(' • ')}
@@ -651,10 +654,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
               )}
               {editTabs.fixtures && (
                 <button type="button" onClick={() => setManageDraft(manageDraft?.key === st.key ? null : { key: st.key, group: st.group, a: st.a, b: st.b })}
-                  className={`ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] ring-1 cursor-pointer ${manageDraft?.key === st.key ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700'}`}>
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] ring-1 cursor-pointer ${manageDraft?.key === st.key ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700'}`}>
                   <Settings className="h-3 w-3" /> Manage Teams
                 </button>
               )}
+              <span className="ml-auto">{chip(`Group ${st.group}`)}</span>
             </div>
             {editTabs.fixtures && manageDraft?.key === st.key && (
               <div className="mx-3 mt-3 rounded-2xl border border-emerald-600/20 bg-emerald-600/[0.04] dark:bg-emerald-400/[0.06] px-3.5 sm:px-5 py-3" onClick={(e) => e.stopPropagation()}>
@@ -839,6 +843,321 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       </button>
     </div>
   );
+
+  // ---- Live Match ----
+  const [liveFixtureId, setLiveFixtureId] = useState<string>('');
+  const isCustomLive = liveFixtureId === 'custom';
+  const liveFixture = isCustomLive ? undefined : (fixtures.find((f) => f.id === liveFixtureId) || fixtures.find((f) => !f.winner) || fixtures[0]);
+  const liveKey = isCustomLive ? 'custom' : liveFixture?.id;
+  const live: LiveMatch = (liveKey && state.liveMatches?.[liveKey]) || { a: 0, b: 0, serving: 'a', swappedA: false, swappedB: false, history: [], finished: false };
+  const customLive = state.customLive || { a: ['', ''], b: ['', ''] };
+  const liveTeamId = (side: 'a' | 'b') => isCustomLive ? (side === 'a' ? -1 : -2) : (side === 'a' ? liveFixture!.a : liveFixture!.b);
+  const liveMembers = (side: 'a' | 'b'): string[] => isCustomLive ? [...(customLive[side] || [])] : [...(teamById(liveTeamId(side))?.members || [])];
+  const liveTeamName = (side: 'a' | 'b') => isCustomLive ? (side === 'a' ? 'Practice A' : 'Practice B') : teamName(liveTeamId(side));
+  const liveTeamNameById = (id: number) => id === -1 ? 'Practice A' : id === -2 ? 'Practice B' : teamName(id);
+  const [customNameInput, setCustomNameInput] = useState('');
+  const setCustomPlayer = (side: 'a' | 'b', idx: number, name: string) => {
+    const next = { a: [...customLive.a], b: [...customLive.b] };
+    next[side][idx] = name;
+    apply({ customLive: next });
+  };
+  const liveStarted = !!live.started || live.history.length > 0 || live.a + live.b > 0;
+  const liveWin = (x: number, y: number) => (x >= 21 && x - y >= 2) || x === 30;
+  const saveLive = (nextLive: LiveMatch) => {
+    if (!liveKey) return;
+    const patch: Partial<State> = { liveMatches: { ...(state.liveMatches || {}), [liveKey]: nextLive } };
+    if (nextLive.finished && liveFixture) {
+      const winner = liveWin(nextLive.a, nextLive.b) ? liveFixture.a : liveFixture.b;
+      patch.fixtures = fixtures.map((f) => f.id === liveFixture.id ? { ...f, winner, score: `${nextLive.a}-${nextLive.b}` } : f);
+    }
+    apply(patch);
+  };
+  const addPoint = (side: 'a' | 'b', player: string) => {
+    if (!liveKey || live.finished || !liveStarted) return;
+    const a = live.a + (side === 'a' ? 1 : 0);
+    const b = live.b + (side === 'b' ? 1 : 0);
+    const teamId = liveTeamId(side);
+    // Doubles rule: serving team wins the point -> partners alter left/right
+    // boxes, same server serves from the other box. Receiving team wins ->
+    // NO alter, only the serve changes; the player standing in the box
+    // matching the new score parity (even = right court, odd = left court)
+    // serves next.
+    const ownServe = live.serving === side;
+    saveLive({ ...live, a, b, serving: side, finished: liveWin(a, b) || liveWin(b, a),
+      swappedA: ownServe && side === 'a' ? !live.swappedA : live.swappedA,
+      swappedB: ownServe && side === 'b' ? !live.swappedB : live.swappedB,
+      history: [...live.history, { kind: 'point', team: teamId, player, a, b, altered: ownServe, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }] });
+  };
+  const alterPlayers = (side: 'a' | 'b') => {
+    if (!liveKey) return;
+    const teamId = liveTeamId(side);
+    const members = liveMembers(side);
+    saveLive({ ...live, swappedA: side === 'a' ? !live.swappedA : live.swappedA, swappedB: side === 'b' ? !live.swappedB : live.swappedB,
+      history: [...live.history, { kind: 'alter', team: teamId, player: members.join(' ⇄ '), a: live.a, b: live.b, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }] });
+  };
+  const undoLive = () => {
+    const h = [...live.history]; const last = h.pop(); if (!last || !liveKey) return;
+    const prevPoints = h.filter((e) => e.kind === 'point');
+    const prev = prevPoints[prevPoints.length - 1];
+    const prevServing: 'a' | 'b' = prev ? (prev.team === liveTeamId('a') ? 'a' : 'b') : (live.firstServe || 'a');
+    saveLive({ ...live, history: h, finished: false,
+      a: last.kind === 'point' ? (prev?.a ?? 0) : live.a,
+      b: last.kind === 'point' ? (prev?.b ?? 0) : live.b,
+      serving: last.kind === 'point' ? prevServing : live.serving,
+      swappedA: (last.kind === 'alter' && last.team === liveTeamId('a')) || (last.kind === 'point' && last.altered && last.team === liveTeamId('a')) ? !live.swappedA : live.swappedA,
+      swappedB: (last.kind === 'alter' && last.team === liveTeamId('b')) || (last.kind === 'point' && last.altered && last.team === liveTeamId('b')) ? !live.swappedB : live.swappedB });
+  };
+  // Court positions: viewer columns [left, right]. Each pair starts with
+  // members[0] in the RIGHT service court (1st Court), members[1] in the
+  // LEFT (2nd Court). Top team faces down the court, so its right court is
+  // the viewer's left; bottom team faces up, its right court is viewer's
+  // right. swappedA/swappedB = partners have altered boxes.
+  const courtPlayers = (side: 'a' | 'b'): (string | undefined)[] => {
+    if (!liveKey) return [];
+    const m = liveMembers(side).length ? liveMembers(side) : [liveTeamName(side)];
+    const cols: (string | undefined)[] = side === 'a' ? [m[0], m[1]] : [m[1], m[0]];
+    if (side === 'a' ? live.swappedA : live.swappedB) cols.reverse();
+    return cols;
+  };
+  // Serve court rule: team point EVEN -> serve from RIGHT court,
+  // ODD -> serve from LEFT court. Server position auto follows this.
+  const serverCol = (side: 'a' | 'b') => {
+    const score = side === 'a' ? live.a : live.b;
+    const rightCourtCol = side === 'a' ? 0 : 1;
+    return score % 2 === 0 ? rightCourtCol : 1 - rightCourtCol;
+  };
+  // Receive is diagonal: a team serving from its LEFT court is received by
+  // the opponent standing in THEIR left court, and right-court serve by
+  // their right-court player. On screen the two teams face opposite ways,
+  // so same-named courts are opposite viewer columns — the receiver chip is
+  // the diagonal box from the server, never the straight one.
+  const receiverCol = () => 1 - serverCol(live.serving);
+  const playerChip = (side: 'a' | 'b', col: number) => {
+    if (!liveKey) return null;
+    const name = courtPlayers(side)[col];
+    if (!name) return null;
+    const serving = live.serving === side && !live.finished && serverCol(side) === col;
+    const receiving = live.serving !== side && !live.finished && receiverCol() === col;
+    const top = side === 'a' ? '20.3%' : '79.7%';
+    const left = col === 0 ? '25%' : '75%';
+    return (
+      <button key={`${side}-${col}`} type="button" disabled={live.finished || !liveStarted}
+        data-live-side={side} data-live-col={col} data-live-role={serving ? 'serving' : receiving ? 'receiving' : ''}
+        onClick={() => addPoint(side, name)}
+        style={{ top, left }}
+        className="absolute z-10 flex w-[42%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-2xl px-1 py-2 cursor-pointer disabled:cursor-default">
+        <span className={`flex h-11 w-11 items-center justify-center rounded-full text-base font-black shadow-lg ring-4 ${serving ? 'bg-amber-400 text-amber-950 ring-amber-200' : receiving ? 'bg-sky-100 text-sky-900 ring-sky-300/80' : 'bg-white text-emerald-800 ring-emerald-900/25'}`}>
+          {name.replace(/^(Flt Lt|Snk|LAC|Cpl|Sgt|AC|Civ|WO|TM)\s+/i, '').charAt(0)}
+        </span>
+        <span className="max-w-full truncate rounded-md bg-black/55 px-2 py-0.5 text-center text-[11px] sm:text-xs font-black leading-tight text-white">{name}</span>
+        {serving && <span className="block rounded-full bg-amber-400 px-2 py-0.5 text-[9px] font-black tracking-wide text-amber-950 shadow">🏸 SERVING</span>}
+        {receiving && <span className="block rounded-full bg-sky-500 px-2 py-0.5 text-[9px] font-black tracking-wide text-white shadow">RECEIVING</span>}
+      </button>
+    );
+  };
+  // Compact badminton court: no inner singles sideline, narrow side tramline.
+  const courtSvg = (
+    <svg viewBox="0 0 610 900" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-label="Badminton court" role="img">
+      <defs>
+        <linearGradient id="courtShade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#16a34a" /><stop offset="50%" stopColor="#15803d" /><stop offset="100%" stopColor="#166534" />
+        </linearGradient>
+        <pattern id="netMesh" width="14" height="14" patternUnits="userSpaceOnUse">
+          <path d="M0 0H14M0 0V14" stroke="rgba(255,255,255,0.55)" strokeWidth="1.6" />
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="610" height="900" fill="url(#courtShade)" />
+      <g stroke="#ffffff" strokeWidth="5" fill="none">
+        <rect x="14" y="4" width="582" height="892" />
+        <line x1="14" y1="48" x2="596" y2="48" />
+        <line x1="14" y1="852" x2="596" y2="852" />
+        <line x1="14" y1="317" x2="596" y2="317" />
+        <line x1="14" y1="583" x2="596" y2="583" />
+        <line x1="305" y1="48" x2="305" y2="317" />
+        <line x1="305" y1="583" x2="305" y2="852" />
+      </g>
+      <rect x="-14" y="426" width="638" height="48" fill="url(#netMesh)" />
+      <rect x="-14" y="426" width="638" height="10" fill="#f8fafc" />
+      <rect x="-14" y="420" width="10" height="60" rx="4" fill="#0f172a" />
+      <rect x="614" y="420" width="10" height="60" rx="4" fill="#0f172a" />
+    </svg>
+  );
+  // ---- Match start setup ----
+  // 1st Court = right service court, 2nd Court = left service court.
+  const courtOf = (side: 'a' | 'b', court: 1 | 2): string => {
+    if (!liveKey) return '';
+    const m = liveMembers(side);
+    const swapped = side === 'a' ? live.swappedA : live.swappedB;
+    return (court === 1) !== swapped ? (m[0] || '') : (m[1] || m[0] || '');
+  };
+  const setCourtPlayer = (side: 'a' | 'b', court: 1 | 2, name: string) => {
+    if (!liveKey || liveStarted) return;
+    const m = liveMembers(side);
+    const swapped = (court === 1) !== (name === m[0]);
+    saveLive({ ...live, swappedA: side === 'a' ? swapped : live.swappedA, swappedB: side === 'b' ? swapped : live.swappedB });
+  };
+  // First serve always from the Right (1st) court: only choose WHICH of the
+  // two 1st-Court players (one per team) serves first. No position swap.
+  const setFirstServer = (side: 'a' | 'b') => {
+    if (!liveKey || liveStarted) return;
+    saveLive({ ...live, serving: side, firstServe: side });
+  };
+  const startLive = () => saveLive({ ...live, a: 0, b: 0, history: [], finished: false, started: true, firstServe: live.serving });
+  const renderLive = () => {
+    if (!liveKey) return null;
+    const tA = { name: liveTeamName('a'), members: liveMembers('a') };
+    const tB = { name: liveTeamName('b'), members: liveMembers('b') };
+    const customReady = [...customLive.a, ...customLive.b].every(Boolean) && new Set([...customLive.a, ...customLive.b]).size === 4;
+    const playerOptions = [...nominalList, ...state.customPlayers.filter((c) => !nominalList.includes(c))];
+    const oppSide: 'a' | 'b' = live.serving === 'a' ? 'b' : 'a';
+    const serverName = courtPlayers(live.serving)[serverCol(live.serving)] || '';
+    const receiverName = courtPlayers(oppSide)[receiverCol()] || '';
+    const pointCounts: Record<string, number> = {};
+    live.history.filter((e) => e.kind === 'point').forEach((e) => { pointCounts[e.player] = (pointCounts[e.player] || 0) + 1; });
+    return (
+      <div className="space-y-4">
+        <select value={isCustomLive ? 'custom' : liveFixture!.id} onChange={(e) => setLiveFixtureId(e.target.value)} aria-label="Live match select"
+          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-800 dark:text-white">
+          {[...fixtures].sort((x, y) => x.no - y.no).map((f) => {
+            const setIdx = sets.findIndex((st) => st.matches.some((m) => m.id === f.id));
+            return <option key={f.id} value={f.id}>Set - {String(setIdx + 1).padStart(2, '0')} Match {String(f.matchInSet).padStart(2, '0')} — {teamName(f.a)} vs {teamName(f.b)} (Group {f.group}){f.date ? ` • ${f.date}` : ''}{f.time ? ` ${f.time}` : ''}{f.winner ? ` • Result ${f.score}` : ''}</option>;
+          })}
+          <option value="custom">Custom — Practice Match (2 vs 2)</option>
+        </select>
+
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-3xl bg-slate-950 px-4 py-4 text-white shadow-xl">
+          <div className="text-center"><div className="truncate text-sm font-black">{tA?.name}</div><div className="text-5xl font-black tabular-nums text-emerald-400">{live.a}</div></div>
+          <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : `Group ${liveFixture!.group} • Match ${liveFixture!.matchInSet}`}</div></div>
+          <div className="text-center"><div className="truncate text-sm font-black">{tB?.name}</div><div className="text-5xl font-black tabular-nums text-sky-400">{live.b}</div></div>
+        </div>
+        {live.finished && <div className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-3 text-center text-sm font-black text-amber-950 shadow">🏆 {liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')} won {live.a}-{live.b}{isCustomLive ? ' — Practice match sesh' : ' — Fixtures-e result sync hoye gese'}</div>}
+
+{isCustomLive && !liveStarted && (
+          <div className="rounded-3xl bg-white dark:bg-slate-900 p-4 ring-1 ring-slate-200 dark:ring-slate-800 space-y-4">
+            <div className="text-sm font-black text-slate-800 dark:text-white">Custom Practice Match — 2 vs 2 player select koro</div>
+            {(['a', 'b'] as const).map((side) => (
+              <div key={side} className="space-y-2">
+                <div className="text-xs font-black uppercase tracking-widest text-slate-400">{side === 'a' ? 'Practice A' : 'Practice B'}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {[0, 1].map((idx) => {
+                    const chosen = [...customLive.a, ...customLive.b];
+                    return (
+                      <select key={idx} value={customLive[side][idx] || ''} onChange={(e) => setCustomPlayer(side, idx, e.target.value)}
+                        aria-label={`${side === 'a' ? 'Practice A' : 'Practice B'} player ${idx + 1}`}
+                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2.5 text-sm font-black text-slate-800 dark:text-white">
+                        <option value="">— Player {idx + 1} —</option>
+                        {playerOptions.map((n) => <option key={n} value={n} disabled={chosen.includes(n) && customLive[side][idx] !== n}>{n}</option>)}
+                      </select>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            <div className="flex gap-2">
+              <input value={customNameInput} onChange={(e) => setCustomNameInput(e.target.value)} placeholder="Custom player name"
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-bold text-slate-800 dark:text-white" />
+              <button type="button" disabled={!customNameInput.trim() || playerOptions.some((n) => n.toLowerCase() === customNameInput.trim().toLowerCase())}
+                onClick={() => { apply({ customPlayers: [...state.customPlayers, customNameInput.trim()] }); setCustomNameInput(''); }}
+                className="shrink-0 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white cursor-pointer disabled:opacity-40">+ Add</button>
+            </div>
+            {!customReady && <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400">4 jon alada player select korlei Start kora jabe.</p>}
+          </div>
+        )}
+
+        {!liveStarted && (
+          <div className="rounded-3xl bg-white dark:bg-slate-900 p-4 ring-1 ring-slate-200 dark:ring-slate-800 space-y-4">
+            <div className="text-sm font-black text-slate-800 dark:text-white">Match Setup — court position ar first serve set kore Start dao</div>
+            {(['a', 'b'] as const).map((side) => {
+              const team = side === 'a' ? tA : tB;
+              const members = team?.members || [];
+              return (
+                <div key={side} className="space-y-2">
+                  <div className="text-xs font-black uppercase tracking-widest text-slate-400">{team?.name}</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([1, 2] as const).map((court) => (
+                      <label key={court} className="block">
+                        <span className="mb-1 block text-[11px] font-black text-slate-500 dark:text-slate-400">{court === 1 ? '1st Court (Right)' : '2nd Court (Left)'}</span>
+                        <select value={courtOf(side, court)} onChange={(e) => setCourtPlayer(side, court, e.target.value)} aria-label={`${team?.name} ${court} court player`}
+                          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2.5 text-sm font-black text-slate-800 dark:text-white">
+                          {members.map((n) => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            <div className="space-y-2">
+              <div className="text-xs font-black uppercase tracking-widest text-slate-400">First Serve — Right Court theke (1st Court-er 2 joner ekjon)</div>
+              <div className="grid grid-cols-2 gap-2">
+                {(['a', 'b'] as const).map((side) => {
+                  const n = courtOf(side, 1);
+                  const active = live.serving === side;
+                  return (
+                    <button key={side} type="button" onClick={() => setFirstServer(side)}
+                      className={`rounded-2xl px-3 py-3 text-xs font-black cursor-pointer ${active ? 'bg-amber-400 text-amber-950 shadow' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700'}`}>
+                      🏸 {n}<span className="block text-[10px] font-bold opacity-70">{side === 'a' ? tA?.name : tB?.name} • 1st Court</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <button type="button" onClick={startLive} disabled={isCustomLive && !customReady}
+              className="w-full rounded-2xl bg-emerald-600 px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-emerald-600/30 cursor-pointer disabled:opacity-40">▶ Start Match</button>
+          </div>
+        )}
+
+        {/* Badminton court — original shape, true proportion */}
+        <div className="mx-auto w-full sm:max-w-[600px]">
+          <div className="relative aspect-[610/740] w-full overflow-hidden rounded-[10px] shadow-[0_24px_40px_-20px_rgba(6,78,59,0.8)] ring-1 ring-emerald-900/40">
+            {courtSvg}
+            {playerChip('a', 0)}{playerChip('a', 1)}
+            {playerChip('b', 0)}{playerChip('b', 1)}
+          </div>
+          <p className="pt-2 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400">Player-er upor tap korlei oi player-er point jog hobe • Even point-e Right court, Odd point-e Left court theke serve • Nijer serve-e point pele partner alter, opposite serve-e point pele alter hobe na</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <button type="button" disabled={live.finished || !liveStarted} onClick={() => addPoint(live.serving, serverName)}
+            className="rounded-2xl bg-emerald-600 px-3 py-4 text-base font-black text-white shadow-lg shadow-emerald-600/30 cursor-pointer disabled:opacity-40">🏸 Point</button>
+          <button type="button" disabled={live.finished || !liveStarted} onClick={() => addPoint(oppSide, receiverName)}
+            className="rounded-2xl bg-red-600 px-3 py-4 text-base font-black text-white shadow-lg shadow-red-600/30 cursor-pointer disabled:opacity-40">✕ Lose</button>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          {(['a', 'b'] as const).map((side) => {
+            const team = side === 'a' ? tA : tB;
+            return (
+              <button key={side} type="button" onClick={() => alterPlayers(side)}
+                className="w-full rounded-2xl bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-black text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700 cursor-pointer">⇄ Player Alter — {team?.name}</button>
+            );
+          })}
+        </div>
+        <div className="flex gap-2">
+          <button type="button" onClick={undoLive} disabled={!live.history.length} className="flex-1 rounded-xl bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-black text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700 cursor-pointer disabled:opacity-40">↩ Undo</button>
+          <button type="button" onClick={() => { if (window.confirm('Live match reset korba?')) saveLive({ a: 0, b: 0, serving: live.firstServe || 'a', firstServe: live.firstServe || 'a', swappedA: live.swappedA, swappedB: live.swappedB, history: [], finished: false, started: false }); }} className="flex-1 rounded-xl bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-black text-red-600 ring-1 ring-slate-200 dark:ring-slate-700 cursor-pointer">Reset Live</button>
+        </div>
+
+        {Object.keys(pointCounts).length > 0 && (
+          <div className="rounded-2xl bg-white dark:bg-slate-900 p-4 ring-1 ring-slate-200 dark:ring-slate-800">
+            <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">Player Points</div>
+            <div className="mt-2 flex flex-wrap gap-1.5">{Object.entries(pointCounts).sort((x, y) => y[1] - x[1]).map(([n, c]) => <span key={n} className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 text-xs font-black text-emerald-800 dark:text-emerald-200">{n}: {c}</span>)}</div>
+          </div>
+        )}
+        <div className="rounded-2xl bg-white dark:bg-slate-900 p-4 ring-1 ring-slate-200 dark:ring-slate-800">
+          <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">Point / Alter History</div>
+          {live.history.length === 0 ? <p className="mt-2 text-sm font-bold text-slate-400">Ekhono kono point nai.</p> : (
+            <ul className="mt-2 space-y-1.5">{[...live.history].reverse().map((e, i) => (
+              <li key={i} className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
+                <span>{e.kind === 'point' ? '🏸' : '⇄'}</span>
+                <span className="min-w-0 flex-1 truncate">{e.kind === 'point' ? `${e.player} (${liveTeamNameById(e.team)}) point pelo${e.altered ? ' • partner alter' : ''}` : `${liveTeamNameById(e.team)} player alter: ${e.player}`}</span>
+                <span className="shrink-0 tabular-nums font-black">{e.a}-{e.b}</span>
+                <span className="shrink-0 text-[11px] text-slate-400">{e.at}</span>
+              </li>))}</ul>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-5">
@@ -1092,6 +1411,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </p>
         </div>
       )}
+
+      {tab === 'live' && renderLive()}
 
       {tab === 'points' && (
         <div className="space-y-4">

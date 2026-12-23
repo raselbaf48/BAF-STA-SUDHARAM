@@ -80,6 +80,10 @@ function showUpdatingToastAndReload(targetSig: string) {
   } catch {}
 
   pendingUpdateSig = targetSig;
+  // Web update = auto reload (no install, no prompt). Install prompt only
+  // when APK/EXE shell versionCode changes (main.tsx checkNativeAppUpdate).
+  setTimeout(() => applyPendingUpdate(targetSig), 600);
+  return;
 
   // If the overlay is already rendered, just keep its latest targetSig updated
   if (activeBannerEl && document.body?.contains(activeBannerEl)) {
@@ -212,7 +216,7 @@ export function initLiveAppUpdater(): void {
   // 1. Register / update Service Worker with updateViaCache: 'none'
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker
-      .register('/sw.js?v=28', { updateViaCache: 'none' })
+      .register('/sw.js?v=32', { updateViaCache: 'none' })
       .then((reg) => {
         swReg = reg;
         reg.update().catch(() => {});
