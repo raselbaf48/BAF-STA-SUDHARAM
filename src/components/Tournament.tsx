@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { Trophy, Crown, RotateCcw, Check, Settings, ChevronDown, X, Plus } from 'lucide-react';
+import { Trophy, Crown, RotateCcw, Check, Settings, ChevronDown, X, Plus, CalendarDays, Clock3, Radio, Users, Layers, Swords } from 'lucide-react';
 import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { dbLite, ensureCloudAuth, isFirebaseConfigured } from '../firebase';
 import { CustomDatePicker, CustomSelect, CustomTimePicker } from './CustomPickers';
@@ -189,6 +189,24 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         });
       } catch (e) { console.warn('[Tournament] cloud pull failed (kept local):', e); }
     })();
+    // Realtime refresh: another device scoring a Live Match pushes to the
+    // same cloud document; poll it so Overview/Live scores update without
+    // a reload. Newer updatedAt wins, so local edits are never overwritten.
+    const timer = window.setInterval(() => {
+      void (async () => {
+        try {
+          if (!(await ensureCloudAuth())) return;
+          const snap = await getDoc(doc(dbLite, 'app_settings', 'badminton_v1'));
+          if (!snap.exists()) return;
+          const c: any = snap.data();
+          const cloudUpdated = String(c.updatedAt || '');
+          if (!c.tournament) return;
+          const cloud = normalise({ ...JSON.parse(c.tournament), updatedAt: cloudUpdated });
+          if (cloud) setState((cur) => (cloudUpdated > cur.updatedAt ? cloud : cur));
+        } catch { /* keep local */ }
+      })();
+    }, 4000);
+    return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -834,10 +852,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   };
 
   const groupCard = (g: Group, rows: ReturnType<typeof standingsOf>, done: boolean) => (
-    <div className="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
-      <div className="text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
-        Group {g}{done ? ' — Complete' : ''}
+    <div className="overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_16px_30px_-22px_rgba(15,23,42,0.55)]">
+      <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-700 to-emerald-600 px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-white">
+        <Trophy className="h-3.5 w-3.5" /> Group {g}{done ? ' — Complete' : ''}
+        <span className="ml-auto text-[10px] font-bold normal-case tracking-normal text-emerald-100">Qualifier 1 / Eliminator</span>
       </div>
+      <div className="space-y-2 px-4 py-3">
       {rows.map((r, i) => (
         <div key={r.team.id} className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-100">
           <span className={`w-7 shrink-0 font-black ${i < 2 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>{g}{i + 1}</span>
@@ -845,6 +865,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           <span className="ml-auto shrink-0 text-xs font-black text-slate-400">{r.points} pts</span>
         </div>
       ))}
+      </div>
     </div>
   );
 
@@ -861,8 +882,23 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
   // ---- Live Match ----
   const [liveFixtureId, setLiveFixtureId] = useState<string>('');
-  const isCustomLive = liveFixtureId === 'custom';
-  const liveFixture = isCustomLive ? undefined : (fixtures.find((f) => f.id === liveFixtureId) || fixtures.find((f) => !f.winner) || fixtures[0]);
+  // A started, unfinished live match is the one and only live match: it is
+  // restored after tab/app navigation and no other match can go live until
+  // it finishes or is reset.
+  const activeLiveEntry = Object.entries((state.liveMatches || {}) as Record<string, LiveMatch>)
+    .filter(([k, v]) => !!v?.started && !v.finished && (k === 'custom' || fixtures.some((f) => f.id === k && !f.winner)))
+    .sort(([ka], [kb]) => (ka === 'custom' ? 999 : fixtures.find((f) => f.id === ka)?.no ?? 998) - (kb === 'custom' ? 999 : fixtures.find((f) => f.id === kb)?.no ?? 998))[0];
+  const activeLiveKey = activeLiveEntry?.[0] || '';
+  const activeLive = activeLiveEntry?.[1] || null;
+  const activeLiveFixture = activeLiveKey && activeLiveKey !== 'custom' ? fixtures.find((f) => f.id === activeLiveKey) : undefined;
+  const effectiveLiveFixtureId = activeLiveKey || liveFixtureId;
+  const isCustomLive = effectiveLiveFixtureId === 'custom';
+  const liveFixture = isCustomLive ? undefined : (fixtures.find((f) => f.id === effectiveLiveFixtureId) || fixtures.find((f) => !f.winner) || fixtures[0]);
+  const goLive = (fixtureId: string) => {
+    if (activeLiveKey && activeLiveKey !== fixtureId) return;
+    setLiveFixtureId(fixtureId);
+    setTab('live');
+  };
   const liveKey = isCustomLive ? 'custom' : liveFixture?.id;
   const live: LiveMatch = (liveKey && state.liveMatches?.[liveKey]) || { a: 0, b: 0, serving: 'a', swappedA: false, swappedB: false, history: [], finished: false };
   const customLive = state.customLive || { a: ['', ''], b: ['', ''] };
@@ -877,7 +913,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     apply({ customLive: next });
   };
   const liveStarted = !!live.started || live.history.length > 0 || live.a + live.b > 0;
-  const liveInProgressTop = tab === 'live' && liveStarted && !live.finished;
   const liveWin = (x: number, y: number) => (x >= 21 && x - y >= 2) || x === 30;
   const saveLive = (nextLive: LiveMatch) => {
     if (!liveKey) return;
@@ -1062,7 +1097,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-3xl bg-slate-950 px-4 py-4 text-white shadow-xl">
           <div className="text-center"><div className="truncate text-sm font-black">{tA?.name}</div><div className="text-5xl font-black tabular-nums text-emerald-400">{live.a}</div></div>
-          <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : `Set - ${String(liveSetIdx + 1).padStart(2, '0')} • Match - ${String(liveFixture!.matchInSet).padStart(2, '0')} • Group - ${liveFixture!.group}`}</div></div>
+          <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : `Set - ${String(liveSetIdx + 1).padStart(2, '0')} • Match - ${String(liveFixture!.matchInSet).padStart(2, '0')} • Group - ${liveFixture!.group}`}</div>{!isCustomLive && liveFixture!.matchInSet > 1 && (() => { const st = sets[liveSetIdx]; return st ? <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-200 ring-1 ring-white/15">Set Score <span className="text-sm tabular-nums text-white">{st.winsA}-{st.winsB}</span></div> : null; })()}</div>
           <div className="text-center"><div className="truncate text-sm font-black">{tB?.name}</div><div className="text-5xl font-black tabular-nums text-sky-400">{live.b}</div></div>
         </div>
         {live.finished && <div className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-3 text-center text-sm font-black text-amber-950 shadow">🏆 {liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')} won {live.a}-{live.b}{isCustomLive ? ' — Practice match complete' : ' — Result saved to Fixtures'}</div>}
@@ -1207,7 +1242,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
   return (
     <div className="space-y-5">
-      {!liveInProgressTop && (
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
           <Trophy className="w-6 h-6 text-emerald-600 dark:text-emerald-400" /> Tournament
@@ -1219,10 +1253,9 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           <RotateCcw className="w-3.5 h-3.5" /> Reset
         </button>)}
       </div>
-      )}
 
-      {/* Tabs side by side */}
-      {!liveInProgressTop && (
+      {/* Tabs side by side — visible even while a match is live; switching
+          tabs never disturbs the live match state. */}
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)}
@@ -1233,7 +1266,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </button>
         ))}
       </div>
-      )}
 
       {tab === 'overview' && (
         <div className="space-y-4">
@@ -1247,34 +1279,113 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
               </div>
             </div>
           )}
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-600/25 dark:border-emerald-400/25 shadow-xs px-4 py-3">
-            <div className="text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
-              {todaySets.length ? "Today's Match" : upcomingSets.length ? 'Upcoming Match' : "Today's Match"}
-            </div>
-            {(todaySets.length ? todaySets : upcomingSets.slice(0, 1)).map((st) => (
-              <div key={st.key} className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                <span>{teamName(st.a)}</span>
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">vs</span>
-                <span>{teamName(st.b)}</span>
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  Group {st.group} • {[fmtDate(setDateOf(st)), fmtTime(setTimeOf(st))].filter(Boolean).join(' • ')}
+          {activeLive && (
+            <div className="overflow-hidden rounded-3xl bg-slate-950 text-white shadow-xl ring-1 ring-red-500/40">
+              <div className="flex items-center gap-2 px-4 pt-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest animate-pulse"><Radio className="h-3 w-3" /> Live Now</span>
+                <span className="text-[11px] font-bold text-slate-400">
+                  {activeLiveFixture ? `Set - ${String(sets.findIndex((st) => st.matches.some((m) => m.id === activeLiveFixture.id)) + 1).padStart(2, '0')} • Match - ${String(activeLiveFixture.matchInSet).padStart(2, '0')} • Group - ${activeLiveFixture.group}` : 'Custom • Practice Match'}
                 </span>
+                <button type="button" onClick={() => setTab('live')} className="ml-auto rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-black text-white ring-1 ring-white/20 cursor-pointer hover:bg-white/20">View Live</button>
               </div>
-            ))}
-            {!todaySets.length && !upcomingSets.length && (
-              <p className="mt-1.5 text-sm font-bold text-slate-500 dark:text-slate-400">No match is scheduled for today. Set a date and time for a set in Fixtures edit mode and it will appear here.</p>
-            )}
-          </div>
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pb-4 pt-2">
+                <div className="min-w-0 text-center">
+                  <div className="truncate text-xs sm:text-sm font-black">{activeLiveFixture ? teamName(activeLiveFixture.a) : 'Practice A'}</div>
+                  <div className="text-4xl sm:text-5xl font-black tabular-nums text-emerald-400">{activeLive.a}</div>
+                </div>
+                <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500">vs</div>
+                <div className="min-w-0 text-center">
+                  <div className="truncate text-xs sm:text-sm font-black">{activeLiveFixture ? teamName(activeLiveFixture.b) : 'Practice B'}</div>
+                  <div className="text-4xl sm:text-5xl font-black tabular-nums text-sky-400">{activeLive.b}</div>
+                </div>
+              </div>
+            </div>
+          )}
+          {(() => {
+            const isToday = todaySets.length > 0;
+            const upcomingDate = upcomingSets[0] ? setDateOf(upcomingSets[0]) : '';
+            const rows = [...(isToday ? todaySets : upcomingSets.filter((st) => setDateOf(st) === upcomingDate))]
+              .sort((x, y) => (setTimeOf(x) || '99:99').localeCompare(setTimeOf(y) || '99:99'));
+            const headerDate = isToday ? todayIso : upcomingDate;
+            return (
+              <section className="overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_18px_35px_-24px_rgba(15,23,42,0.6)]">
+                <header className="flex items-center gap-2.5 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 px-4 py-3 text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25"><CalendarDays className="h-4.5 w-4.5" /></span>
+                  <h2 className="text-sm sm:text-base font-black uppercase tracking-wider">{isToday || !upcomingSets.length ? "Today's Match" : 'Upcoming Match'}</h2>
+                  <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-[11px] sm:text-xs font-black ring-1 ring-white/25">
+                    <CalendarDays className="h-3.5 w-3.5" /> {headerDate ? fmtDate(headerDate) : fmtDate(todayIso)}
+                  </span>
+                </header>
+                {rows.length ? (
+                  <div>
+                    <div className="grid grid-cols-[62px_46px_minmax(0,1fr)_92px] sm:grid-cols-[88px_72px_minmax(0,1fr)_140px] items-center gap-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-3 sm:px-4 py-2 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">
+                      <span>Time</span><span>Group</span><span>Team</span><span className="text-right">Results</span>
+                    </div>
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {rows.map((st) => {
+                        const setIdx = sets.findIndex((x) => x.key === st.key);
+                        const nextFixture = st.matches.find((m) => !m.winner);
+                        const liveHere = !!activeLiveFixture && st.matches.some((m) => m.id === activeLiveFixture.id);
+                        const blocked = !!activeLiveKey && !liveHere;
+                        return (
+                          <div key={st.key} className={`grid grid-cols-[62px_46px_minmax(0,1fr)_92px] sm:grid-cols-[88px_72px_minmax(0,1fr)_140px] items-center gap-2 px-3 sm:px-4 py-3 ${liveHere ? 'bg-red-50/70 dark:bg-red-950/25' : ''}`}>
+                            <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-black tabular-nums text-slate-600 dark:text-slate-300">
+                              <Clock3 className="hidden h-3.5 w-3.5 text-emerald-600 sm:block" />{setTimeOf(st) ? fmtTime(setTimeOf(st)) : '—'}
+                            </span>
+                            <span><span className="inline-flex rounded-full bg-emerald-600/10 px-2 py-1 text-[10px] font-black text-emerald-700 ring-1 ring-emerald-600/15 dark:text-emerald-300">{st.group}</span></span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                                {teamName(st.a)} <span className="mx-0.5 text-[9px] font-black uppercase tracking-widest text-slate-400">vs</span> {teamName(st.b)}
+                              </span>
+                              <span className="mt-0.5 block text-[10px] font-bold text-slate-400">Set - {String(setIdx + 1).padStart(2, '0')}{nextFixture && !st.decided ? ` • Match - ${String(nextFixture.matchInSet).padStart(2, '0')}` : ''}</span>
+                            </span>
+                            <span className="text-right">
+                              {liveHere && activeLive ? (
+                                <button type="button" onClick={() => setTab('live')} title="View live match"
+                                  className="inline-flex flex-col items-end rounded-xl bg-red-600 px-2.5 py-1.5 text-white shadow-md shadow-red-600/30 cursor-pointer">
+                                  <span className="text-[8px] font-black uppercase tracking-widest">● Live</span>
+                                  <span className="text-sm font-black tabular-nums leading-none">{activeLive.a}-{activeLive.b}</span>
+                                </button>
+                              ) : st.decided ? (
+                                <span className="inline-flex flex-col items-end">
+                                  <span className="text-base sm:text-lg font-black tabular-nums text-slate-900 dark:text-white">{st.winsA}-{st.winsB}</span>
+                                  <span className="max-w-[92px] truncate text-[9px] font-black uppercase tracking-wide text-emerald-600 dark:text-emerald-400 sm:max-w-[140px]">{teamName(st.winner)} won</span>
+                                </span>
+                              ) : nextFixture ? (
+                                <span className="inline-flex flex-col items-end gap-1">
+                                  {(st.winsA + st.winsB) > 0 && <span className="text-xs font-black tabular-nums text-slate-500 dark:text-slate-400">Set {st.winsA}-{st.winsB}</span>}
+                                  <button type="button" disabled={blocked} onClick={() => goLive(nextFixture.id)}
+                                    title={blocked ? 'Another match is live. Finish or reset it before starting a new live match.' : 'Go live with this match'}
+                                    className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wide text-white shadow-md shadow-red-600/30 cursor-pointer disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none dark:disabled:bg-slate-700 dark:disabled:text-slate-400">
+                                    <Radio className="h-3 w-3" /> Go Live
+                                  </button>
+                                </span>
+                              ) : <span className="text-sm font-black text-slate-300">—</span>}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="px-4 py-4 text-sm font-bold text-slate-500 dark:text-slate-400">No match is scheduled for today. Set a date and time for a set in Fixtures edit mode and it will appear here.</p>
+                )}
+              </section>
+            );
+          })()}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
-              ['Teams', `${teams.length} (Group A + B)`],
-              ['Sets Decided', `${setsDecided} / ${sets.length}`],
-              ['Matches Played', `${matchesPlayed} / ${fixtures.length}`],
-              ['Champion', champion != null ? teamName(champion) : '—'],
-            ].map(([k, v]) => (
-              <div key={k} className="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-                <div className="text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300">{k}</div>
-                <div className="text-lg font-black text-slate-900 dark:text-white truncate">{v}</div>
+              { label: 'Teams', value: `${teams.length}`, sub: 'Group A + B', Icon: Users },
+              { label: 'Sets Decided', value: `${setsDecided} / ${sets.length}`, sub: 'Group stage', Icon: Layers },
+              { label: 'Matches Played', value: `${matchesPlayed} / ${fixtures.length}`, sub: 'All sets', Icon: Swords },
+              { label: 'Champion', value: champion != null ? teamName(champion) : '—', sub: champion != null ? 'Tournament winner' : 'To be decided', Icon: Crown },
+            ].map(({ label, value, sub, Icon }) => (
+              <div key={label} className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3.5 shadow-[0_16px_30px_-24px_rgba(15,23,42,0.6)]">
+                <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300">
+                  <Icon className="h-3.5 w-3.5" /> {label}
+                </div>
+                <div className="mt-1 truncate text-xl font-black text-slate-900 dark:text-white">{value}</div>
+                <div className="text-[11px] font-bold text-slate-400">{sub}</div>
               </div>
             ))}
           </div>
