@@ -11,6 +11,7 @@ import { getAirmanDisposalForRange, matchAirmanId } from '../utils/airmanDisposa
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
 import { getActiveOfficeIdentity, doesOfficeHaveFlights } from '../firebase';
 import { getBiodataTrades } from '../utils/tradeList';
+import { CustomSelect } from './CustomPickers';
 interface DeploymentRegisterViewProps {
   role?: UserRole;
   airmen: Airman[];
@@ -384,7 +385,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-3">
-            <select
+            <CustomSelect
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
               className="bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none cursor-pointer backdrop-blur-xs transition-colors"
@@ -392,7 +393,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
               <option value="2026" className="text-slate-900">Year 2026</option>
               <option value="2025" className="text-slate-900">Year 2025</option>
               <option value="2027" className="text-slate-900">Year 2027</option>
-            </select>
+            </CustomSelect>
 
             <button
               onClick={() => setShowHistoryModal(true)}
@@ -496,7 +497,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
         ) : (
           <div className="flex items-center space-x-2 w-full sm:w-auto">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Filter by Trade:</span>
-            <select
+            <CustomSelect
               value={selectedTrade}
               onChange={(e) => setSelectedTrade(e.target.value)}
               className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-100 outline-none cursor-pointer"
@@ -505,7 +506,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
               {availableTrades.map((tr) => (
                 <option key={tr} value={tr}>{tr}</option>
               ))}
-            </select>
+            </CustomSelect>
           </div>
         )}
 
@@ -700,7 +701,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                   <label className="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">
                     Filter by Trade
                   </label>
-                  <select
+                  <CustomSelect
                     value={grantAttTrade}
                     onChange={(e) => setGrantAttTrade(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer"
@@ -709,7 +710,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                     {availableTrades.map((tr) => (
                       <option key={tr} value={tr}>{tr}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 </div>
               )}
 
@@ -729,7 +730,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                     🚫 Cannot modify past dates.
                   </div>
                 ) : (
-                  <select
+                  <CustomSelect
                   value={attAirmanId}
                   onChange={(e) => setAttAirmanId(e.target.value)}
                   className={`w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer ${
@@ -756,7 +757,7 @@ export const DeploymentRegisterView: React.FC<DeploymentRegisterViewProps> = ({
                       </option>
                     );
                   })}
-                </select>
+                </CustomSelect>
                 )}
               </div>
 

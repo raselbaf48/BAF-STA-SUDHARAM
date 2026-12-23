@@ -29,7 +29,6 @@ export function DateNavigator({
   ...props 
 }: DateNavigatorProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const inputRef = React.useRef<HTMLInputElement>(null);
 
   const openCalendarPicker = () => {
     if (disabled) return;
@@ -100,24 +99,9 @@ export function DateNavigator({
         <div className={`flex flex-row items-center justify-center gap-1 whitespace-nowrap flex-nowrap ${className || "px-2.5 py-1.5 font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-center shadow-xs"}`}>
           <span className="whitespace-nowrap">{displayDate || 'Select Date'}</span>
           {showCalendarIcon && (
-            <Calendar className="w-3 h-3 text-indigo-500 dark:text-indigo-400 shrink-0 pointer-events-none group-hover:scale-110 transition-transform -ml-0.5 mr-0" />
+            <Calendar className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0 pointer-events-none group-hover:scale-110 transition-transform -ml-0.5 mr-0" />
           )}
         </div>
-        <input
-          ref={inputRef}
-          type="date"
-          value={value}
-          disabled={disabled}
-          onChange={onChange}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openCalendarPicker();
-          }}
-          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, margin: 0, padding: 0, pointerEvents: 'none' }}
-          className="opacity-0 pointer-events-none"
-          {...props}
-        />
       </div>
 
       {!hideArrows && (

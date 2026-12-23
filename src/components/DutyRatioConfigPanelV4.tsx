@@ -38,6 +38,7 @@ const DEFAULT_TOTAL_DUTY = {
 
 import { DutyRatioTable, AllotmentType, getDefaultDutyShortName, saveDutyMatrix } from '../data/officialDutyRatioMatrix';
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
+import { CustomSelect } from './CustomPickers';
 // Helper function to auto-distribute duty data based on manpower
 const autoDistributeTableData = (table: DutyRatioTable, currentManpower: any) => {
     const includesSgt = table.eligibleRanks ? table.eligibleRanks.includes('Sgt') : table.id !== 'security_duty';
@@ -2217,7 +2218,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                   <span>Ser No <span className="text-red-500 font-extrabold">* (Mandatory)</span></span>
                   <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">ডিফল্ট: সর্বশেষ নম্বর ({(matrix ? matrix.length : 0) + 1})</span>
                 </label>
-                <select
+                <CustomSelect
                   value={newDutySerNo}
                   onChange={e => setNewDutySerNo(Number(e.target.value))}
                   className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-900 dark:text-slate-100 font-bold cursor-pointer"
@@ -2227,7 +2228,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       {num} {num === ((matrix ? matrix.length : 0) + 1) ? '(Last / Default)' : `(Position ${num})`}
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                   ডিফল্টভাবে তালিকার সর্বশেষ নম্বর রাখা হয়েছে। অন্য কোনো ক্রমিক দিলে বাকি ডিউটিগুলো ক্রমানুসারে নিচের দিকে শিফট হবে। কোনো ক্রমিক ফাঁকা থাকবে না।
                 </p>
@@ -2621,7 +2622,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                   <span>Ser No <span className="text-red-500 font-extrabold">* (Mandatory)</span></span>
                   <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Total Duties: {matrix ? matrix.length : 1}</span>
                 </label>
-                <select
+                <CustomSelect
                   value={editDutySerNo}
                   onChange={e => setEditDutySerNo(Number(e.target.value))}
                   className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-slate-900 dark:text-slate-100 font-bold cursor-pointer"
@@ -2631,7 +2632,7 @@ export const DutyRatioConfigPanel: React.FC<DutyRatioConfigPanelProps> = ({ acti
                       {i + 1} {i + 1 === (matrix[editingDutyIdx]?.serNo ?? (editingDutyIdx + 1)) ? '(Current Position)' : `(Move to ${i + 1})`}
                     </option>
                   ))}
-                </select>
+                </CustomSelect>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                   যেমন: ১ নম্বর পরিবর্তন করে ৩ দিলে ২ এর ডিউটি ১ এ আসবে এবং ৩ এর ডিউটি ২ এ যাবে, বাকি ডিউটি অপরিবর্তিত থাকবে। কোনো ক্রমিক ফাঁকা থাকবে না।
                 </p>

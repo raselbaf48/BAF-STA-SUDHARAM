@@ -4,6 +4,7 @@ import type { Airman } from '../types';
 import { DateNavigator } from './DateNavigator';
 import { collection, doc, getDocs, setDoc } from 'firebase/firestore/lite';
 import { dbLite, ensureCloudAuth, isFirebaseConfigured } from '../firebase';
+import { CustomTimePicker } from './CustomPickers';
 
 // Book Out — Dashboard-e History-er pase option. Click korle Place + Time Out
 // (2 info). Individual = login kora user nije; Multiple = aksathe onek jon
@@ -317,7 +318,7 @@ export const BookOutDashboard: React.FC<{ airmen: Airman[]; currentUser?: BookOu
                   <input value={place} onChange={e => setPlace(e.target.value)} className={inputCls} />
                 </label>
                 <label className={labelCls}>Time Out
-                  <input type="time" value={timeOut} onChange={e => setTimeOut(e.target.value)} className={inputCls} />
+                  <CustomTimePicker  value={timeOut} onChange={e => setTimeOut(e.target.value)} className={inputCls} />
                 </label>
               </div>
               {/* Saved location list — click-e select, pase x dile remove */}

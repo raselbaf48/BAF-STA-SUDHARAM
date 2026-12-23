@@ -6,6 +6,7 @@ import { getRankSeniorityRange, resolveTargetSeniority, isJcoRank } from '../uti
 import { INITIAL_AIRMEN } from '../data/initialAirmen';
 import { getActiveOfficeIdentity, isDefault155UasuOffice, doesOfficeHaveFlights, findActiveOtherOfficeConflict, getMasterUserId } from '../firebase';
 import { getAvailableTrades, addCustomTradeToList } from '../utils/tradeList';
+import { CustomSelect } from './CustomPickers';
 
 interface AddEditAirmanModalProps {
   variant?: 'nominal' | 'biodata';
@@ -422,7 +423,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Rank <span className="text-red-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 value={rank}
                 onChange={(e) => {
                   setRank(e.target.value as any);
@@ -436,13 +437,13 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                     {r}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Trade <span className="text-red-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 value={trade}
                 onChange={(e) => {
                   setTrade(e.target.value);
@@ -459,7 +460,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                 <option value="__CUSTOM__" className="font-bold text-emerald-600 dark:text-emerald-400">
                   Custom
                 </option>
-              </select>
+              </CustomSelect>
               {trade === '__CUSTOM__' && (
                 <input
                   type="text"
@@ -541,7 +542,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Flight {!(airmanToEdit && !airmanToEdit.flightName) && <span className="text-red-500">*</span>}
                 </label>
-                <select
+                <CustomSelect
                   value={flightName}
                   required={!(airmanToEdit && !airmanToEdit.flightName)}
                   onChange={(e) => {
@@ -557,7 +558,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   <option value="Mechanics">Mechanics Flight</option>
                   <option value="GCS">GCS Flight</option>
                   <option value="Admin">Admin Flight</option>
-                </select>
+                </CustomSelect>
               </div>
             )}
 
@@ -602,7 +603,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Blood Group
                 </label>
-                <select
+                <CustomSelect
                   value={bloodGroup}
                   onChange={(e) => setBloodGroup(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden cursor-pointer"
@@ -616,7 +617,7 @@ export const AddEditAirmanModal: React.FC<AddEditAirmanModalProps> = ({
                   <option value="O-">O-</option>
                   <option value="AB+">AB+</option>
                   <option value="AB-">AB-</option>
-                </select>
+                </CustomSelect>
               </div>
             </div>
           )}

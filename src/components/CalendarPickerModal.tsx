@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, X, Calendar as CalendarIcon, Clock, Check, Lock } from 'lucide-react';
+import { CustomSelect } from './CustomPickers';
 
 interface CalendarPickerModalProps {
   isOpen: boolean;
@@ -181,30 +182,30 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
       onClick={onClose}
     >
       <div 
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-[360px] overflow-hidden transform transition-all animate-scaleUp"
+        className="bg-[#0a1f1a] border border-emerald-400/25 rounded-2xl shadow-2xl w-full max-w-[360px] text-emerald-50 overflow-hidden transform transition-all animate-scaleUp"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-emerald-400/15 bg-emerald-400/[0.06]">
           <div className="flex items-center space-x-2 min-w-0">
-            <div className={`p-1.5 text-white rounded-lg shadow-xs shrink-0 ${multiSelectMode ? 'bg-amber-500' : 'bg-indigo-600'}`}>
+            <div className={`p-1.5 text-white rounded-lg shadow-xs shrink-0 ${multiSelectMode ? 'bg-amber-500' : 'bg-emerald-600'}`}>
               {multiSelectMode ? <Lock className="w-4 h-4" /> : <CalendarIcon className="w-4 h-4" />}
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">
+              <h3 className="text-sm font-black text-emerald-50 truncate">
                 {multiSelectMode ? 'Select Dates to Apply' : 'Select Date'}
               </h3>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold truncate">
+              <p className="text-[10px] text-emerald-200/60 font-semibold truncate">
                 {multiSelectMode
-                  ? (multiSelectSummary || 'একাধিক তারিখ ক্লিক করে Apply চাপুন')
-                  : 'তারিখ, মাস ও বছর পরিবর্তন করুন'}
+                  ? (multiSelectSummary || 'Select multiple dates, then press Apply')
+                  : 'Choose a day, month and year'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-emerald-200/60 hover:text-emerald-50 hover:bg-emerald-400/10 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -212,11 +213,11 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
 
         {/* Month & Year Selectors with Prev/Next buttons */}
         <div className="p-4 pb-2">
-          <div className="flex items-center justify-between mb-3 bg-slate-100/80 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700/60">
+          <div className="flex items-center justify-between mb-3 bg-emerald-400/[0.07] p-1.5 rounded-xl border border-emerald-400/15">
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="w-8 h-8 flex items-center justify-center bg-gradient-to-b from-white via-slate-100 to-slate-200 dark:from-slate-700 dark:via-slate-800 dark:to-slate-900 hover:from-slate-50 hover:to-slate-200 dark:hover:from-slate-650 dark:hover:to-slate-800 text-slate-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all cursor-pointer border-t border-white dark:border-t-slate-600/80 border-x border-slate-250 dark:border-slate-700/80 border-b-[2.5px] border-b-slate-400 dark:border-b-slate-950 shadow-[0_2px_4px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.2)] active:translate-y-[1.5px] active:border-b active:shadow-[0_0_1px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(0,0,0,0.5)]"
+              className="w-8 h-8 flex items-center justify-center bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 hover:text-emerald-50 rounded-lg transition-all cursor-pointer border border-emerald-400/20"
               title="Previous Month"
             >
               <ChevronLeft className="w-4 h-4 stroke-[2.5] drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]" />
@@ -224,36 +225,36 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
 
             <div className="flex items-center space-x-1.5">
               {/* Month Dropdown */}
-              <select
+              <CustomSelect
                 value={currentMonth}
                 onChange={(e) => setCurrentMonth(parseInt(e.target.value, 10))}
-                className="bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-indigo-500 shadow-xs cursor-pointer"
+                className="bg-emerald-950/60 text-emerald-50 font-bold text-xs px-2 py-1 rounded-lg border border-emerald-400/25 focus:outline-none focus:border-emerald-400 shadow-xs cursor-pointer"
               >
                 {MONTH_NAMES.map((name, idx) => (
                   <option key={name} value={idx}>
                     {name}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
 
               {/* Year Dropdown */}
-              <select
+              <CustomSelect
                 value={currentYear}
                 onChange={(e) => setCurrentYear(parseInt(e.target.value, 10))}
-                className="bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-indigo-500 shadow-xs cursor-pointer"
+                className="bg-emerald-950/60 text-emerald-50 font-bold text-xs px-2 py-1 rounded-lg border border-emerald-400/25 focus:outline-none focus:border-emerald-400 shadow-xs cursor-pointer"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>
                     {y}
                   </option>
                 ))}
-              </select>
+              </CustomSelect>
             </div>
 
             <button
               type="button"
               onClick={handleNextMonth}
-              className="w-8 h-8 flex items-center justify-center bg-gradient-to-b from-white via-slate-100 to-slate-200 dark:from-slate-700 dark:via-slate-800 dark:to-slate-900 hover:from-slate-50 hover:to-slate-200 dark:hover:from-slate-650 dark:hover:to-slate-800 text-slate-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white rounded-lg transition-all cursor-pointer border-t border-white dark:border-t-slate-600/80 border-x border-slate-250 dark:border-slate-700/80 border-b-[2.5px] border-b-slate-400 dark:border-b-slate-950 shadow-[0_2px_4px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.2)] active:translate-y-[1.5px] active:border-b active:shadow-[0_0_1px_rgba(0,0,0,0.8),inset_0_1px_2px_rgba(0,0,0,0.5)]"
+              className="w-8 h-8 flex items-center justify-center bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-300 hover:text-emerald-50 rounded-lg transition-all cursor-pointer border border-emerald-400/20"
               title="Next Month"
             >
               <ChevronRight className="w-4 h-4 stroke-[2.5] drop-shadow-[0_1px_1px_rgba(0,0,0,0.4)]" />
@@ -265,7 +266,7 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
             {WEEKDAYS.map((wd, i) => (
               <div 
                 key={wd} 
-                className={`text-[11px] font-black py-1 ${i === 5 || i === 6 ? 'text-rose-500 dark:text-rose-400' : 'text-slate-400 dark:text-slate-500'}`}
+                className={`text-[11px] font-black py-1 ${i === 5 || i === 6 ? 'text-rose-500 dark:text-rose-400' : 'text-emerald-300/60'}`}
               >
                 {wd}
               </div>
@@ -296,14 +297,14 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
                   onClick={() => handleSelectDay(day)}
                   className={`h-8 w-8 mx-auto rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
                     isBeforeMin
-                      ? 'opacity-35 cursor-not-allowed text-slate-400 dark:text-slate-600'
+                      ? 'opacity-35 cursor-not-allowed text-emerald-100/40'
                       : isMultiSelected
                       ? 'bg-emerald-600 text-white shadow-md ring-2 ring-emerald-400/50 scale-105 cursor-pointer font-black'
                       : isSelected
-                      ? 'bg-indigo-600 text-white shadow-md scale-105 cursor-pointer'
+                      ? 'bg-emerald-600 text-white shadow-md scale-105 cursor-pointer'
                       : isToday
-                      ? 'border border-indigo-500 text-indigo-600 dark:text-indigo-400 font-black hover:bg-indigo-50 dark:hover:bg-indigo-950/40 cursor-pointer'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'
+                      ? 'border border-emerald-400/60 text-emerald-300 font-black hover:bg-emerald-400/10 cursor-pointer'
+                      : 'text-emerald-50 hover:bg-emerald-400/15 cursor-pointer'
                   }`}
                 >
                   {day}
@@ -314,9 +315,9 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
 
           {/* Multi-date selected chips */}
           {multiSelectMode && (
-            <div className="mt-3 p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70">
+            <div className="mt-3 p-2 rounded-xl bg-emerald-400/[0.07] border border-emerald-400/15">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-200/60">
                   Selected Dates ({selectedDates.length})
                 </span>
                 {selectedDates.length > 0 && (
@@ -330,7 +331,7 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
                 )}
               </div>
               {selectedDates.length === 0 ? (
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 italic">
+                <p className="text-[11px] text-emerald-200/50 italic">
                   Click dates on the calendar above...
                 </p>
               ) : (
@@ -353,11 +354,11 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div className="px-4 py-2.5 bg-emerald-400/[0.06] border-t border-emerald-400/15 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleSetToday}
-            className="flex items-center space-x-1 px-2.5 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors cursor-pointer"
+            className="flex items-center space-x-1 px-2.5 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-400/10 rounded-lg transition-colors cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5" />
             <span>{multiSelectMode ? '+ Today' : 'Today'}</span>
@@ -367,7 +368,7 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
+              className="px-3 py-1.5 text-xs font-bold text-emerald-200/70 hover:bg-emerald-400/10 rounded-lg transition-colors cursor-pointer"
             >
               {multiSelectMode ? 'Cancel' : 'Close'}
             </button>
@@ -379,7 +380,7 @@ export const CalendarPickerModal: React.FC<CalendarPickerModalProps> = ({
                 className={`flex items-center space-x-1 px-3.5 py-1.5 text-xs font-black rounded-lg transition-all shadow-xs ${
                   selectedDates.length > 0
                     ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
-                    : 'bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+                    : 'bg-emerald-400/10 text-emerald-200/40 cursor-not-allowed'
                 }`}
               >
                 <Check className="w-3.5 h-3.5 stroke-[3]" />

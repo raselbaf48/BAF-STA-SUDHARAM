@@ -11,6 +11,7 @@ import { getAirmanDisposalForRange, AirmanDisposalStatus } from '../utils/airman
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
 import { doesOfficeHaveFlights } from '../firebase';
 import { getBiodataTrades } from '../utils/tradeList';
+import { CustomSelect } from './CustomPickers';
 interface AssignLeaveTabProps {
   airmen: Airman[];
   initialFromDate?: string;
@@ -331,7 +332,7 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
               </span>
             </div>
             
-            <select
+            <CustomSelect
               value={leaveAirmanId}
               onChange={(e) => setLeaveAirmanId(e.target.value)}
               className={`w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer ${
@@ -356,7 +357,7 @@ export const AssignLeaveTab: React.FC<AssignLeaveTabProps> = ({
                   </option>
                 );
               })}
-            </select>
+            </CustomSelect>
             {leaveAirmanId && airmenDisposalMap.get(leaveAirmanId) && (
               <div className="mt-2 space-y-1.5">
                 {airmenDisposalMap.get(leaveAirmanId)?.disabled ? (

@@ -266,44 +266,6 @@ export default function App() {
     };
   }, []);
 
-  // Global click handler: Clicking anywhere on a date input or its container opens the calendar
-  useEffect(() => {
-    const handleGlobalDateClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-
-      // If directly clicking an input[type="date"]
-      if (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'date') {
-        const input = target as HTMLInputElement;
-        if (typeof (input as any).showPicker === 'function') {
-          try {
-            (input as any).showPicker();
-          } catch {}
-        }
-        return;
-      }
-
-      // Fast exit: Skip all buttons, links, inputs, and interactive controls to prevent any click lag
-      if (target.closest('button, [role="button"], a, input, select, textarea, [data-prevent-date-click]')) {
-        return;
-      }
-
-      // Only check dedicated date containers explicitly marked
-      const container = target.closest('[data-date-box], .date-picker-wrapper, .date-input-container');
-      if (container) {
-        const input = container.querySelector('input[type="date"]') as HTMLInputElement | null;
-        if (input && typeof (input as any).showPicker === 'function') {
-          try {
-            (input as any).showPicker();
-          } catch {}
-        }
-      }
-    };
-
-    document.addEventListener('click', handleGlobalDateClick, { capture: false, passive: true });
-    return () => document.removeEventListener('click', handleGlobalDateClick);
-  }, []);
-
   const [appConfig, setAppConfig] = useState<AppConfig | null>(null);
   const [hasSeenNotice, setHasSeenNotice] = useState<boolean>(false);
 

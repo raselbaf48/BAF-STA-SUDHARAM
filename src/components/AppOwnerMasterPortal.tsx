@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { CustomDateTimePicker, CustomSelect } from './CustomPickers';
 import {
   ShieldAlert,
   Lock,
@@ -2117,7 +2118,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
 
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     {cloudPoolShards.length > 0 && (
-                                      <select
+                                      <CustomSelect
                                         value={(() => {
                                           const curProj = office.firebaseConfig?.projectId || office.projectId;
                                           const curDb = office.firebaseConfig?.firestoreDatabaseId || '(default)';
@@ -2147,7 +2148,7 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                                             </option>
                                           );
                                         })}
-                                      </select>
+                                      </CustomSelect>
                                     )}
 
                                     <button
@@ -2851,8 +2852,8 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                           <label className="text-xs font-bold text-slate-500">
                             Start Time
                           </label>
-                          <input
-                            type="datetime-local"
+                          <CustomDateTimePicker
+                            
                             value={maintDraft.startTime}
                             onChange={(e) =>
                               setMaintDraft({ ...maintDraft, startTime: e.target.value })
@@ -2864,8 +2865,8 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                           <label className="text-xs font-bold text-slate-500">
                             End Time
                           </label>
-                          <input
-                            type="datetime-local"
+                          <CustomDateTimePicker
+                            
                             value={maintDraft.endTime}
                             onChange={(e) =>
                               setMaintDraft({ ...maintDraft, endTime: e.target.value })
@@ -3310,12 +3311,12 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
                               <td className="px-3 py-2.5">{r.rank} {r.name}</td>
                               <td className="px-3 py-2.5">{r.trade}</td>
                               <td className="px-3 py-2.5">
-                                <select value={String(r.role).toUpperCase().includes('ADMIN') || String(r.role).toUpperCase() === 'OWNER' ? 'ADMIN' : 'USER'}
+                                <CustomSelect value={String(r.role).toUpperCase().includes('ADMIN') || String(r.role).toUpperCase() === 'OWNER' ? 'ADMIN' : 'USER'}
                                   onChange={(e) => setRole(String(r.bdNo), e.target.value)}
                                   className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold">
                                   <option value="USER">USER</option>
                                   <option value="ADMIN">ADMIN</option>
-                                </select>
+                                </CustomSelect>
                               </td>
                               <td className="px-3 py-2.5 font-mono font-black text-slate-900 dark:text-white">{r.pin || '—'}</td>
                               <td className="px-3 py-2.5">{r.status}</td>

@@ -10,6 +10,7 @@ import { getAirmanDisposalForRange, AirmanDisposalStatus } from '../utils/airman
 import { formatRank, formatAirmanName } from '../utils/rankFormatter';
 import { doesOfficeHaveFlights } from '../firebase';
 import { getBiodataTrades } from '../utils/tradeList';
+import { CustomSelect } from './CustomPickers';
 interface AssignTdyTabProps {
   airmen: Airman[];
   initialFromDate?: string;
@@ -258,7 +259,7 @@ export const AssignTdyTab: React.FC<AssignTdyTabProps> = ({
               </span>
             </div>
             
-            <select
+            <CustomSelect
               value={tdyAirmanId}
               onChange={(e) => setTdyAirmanId(e.target.value)}
               className={`w-full bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-xs font-bold text-slate-900 dark:text-white outline-none cursor-pointer ${
@@ -283,7 +284,7 @@ export const AssignTdyTab: React.FC<AssignTdyTabProps> = ({
                   </option>
                 );
               })}
-            </select>
+            </CustomSelect>
             {tdyAirmanId && airmenDisposalMap.get(tdyAirmanId) && (
               <div className="mt-2 space-y-1.5">
                 {airmenDisposalMap.get(tdyAirmanId)?.disabled ? (

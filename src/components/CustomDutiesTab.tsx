@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Rank, FlightName, DutyCategoryCode } from '../types';
 import { getCustomDuties, saveCustomDuties, CustomDutyConfig, removeCustomDuty, addCustomDuty } from '../utils/customDuties';
 import { Plus, Trash2, Shield, Settings, Info } from 'lucide-react';
+import { CustomSelect } from './CustomPickers';
 
 const ALL_FLIGHTS: FlightName[] = ['Avionics', 'Mechanics', 'GCS', 'Admin'];
 const ALL_RANKS: Rank[] = ['MWO', 'SWO', 'WO', 'Sgt', 'Cpl', 'LAC', 'AC-1', 'AC-2'];
@@ -126,13 +127,13 @@ export const CustomDutiesTab: React.FC = () => {
             
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-500 uppercase">Category</label>
-              <select
+              <CustomSelect
                 value={draft.category}
                 onChange={(e) => setDraft({ ...draft, category: e.target.value as any })}
                 className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2 text-sm outline-none focus:border-indigo-500 dark:text-white"
               >
                 {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
+              </CustomSelect>
             </div>
             
             <div className="space-y-2 flex flex-col justify-center pt-6">

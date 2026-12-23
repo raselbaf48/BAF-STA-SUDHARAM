@@ -25,6 +25,7 @@ import { isJcoRank } from '../utils/seniority';
 import { getCurrentUserSession } from '../utils/authSession';
 import { formatRank } from '../utils/rankFormatter';
 import { findActiveOtherOfficeConflict, getActiveOfficeCode, getMasterUserId } from '../firebase';
+import { CustomDatePicker, CustomSelect } from './CustomPickers';
 
 interface BulkImportAirmenModalProps {
   isOpen: boolean;
@@ -1654,7 +1655,7 @@ export const BulkImportAirmenModal: React.FC<BulkImportAirmenModalProps> = ({
                               />
                             </td>
                             <td className="p-2">
-                              <select
+                              <CustomSelect
                                 value={row.rank}
                                 onChange={(e) => handleRowChange(row.id, 'rank', e.target.value)}
                                 className={`font-bold ${inputClass(fieldErr.rank, 'rank')}`}
@@ -1667,7 +1668,7 @@ export const BulkImportAirmenModal: React.FC<BulkImportAirmenModalProps> = ({
                                     {r}
                                   </option>
                                 ))}
-                              </select>
+                              </CustomSelect>
                             </td>
                             <td className="p-2">
                               <input
@@ -1696,7 +1697,7 @@ export const BulkImportAirmenModal: React.FC<BulkImportAirmenModalProps> = ({
                             </td>
                             {showFlightCol && (
                               <td className="p-2">
-                                <select
+                                <CustomSelect
                                   value={row.flightName}
                                   onChange={(e) => handleRowChange(row.id, 'flightName', e.target.value)}
                                   className={`font-semibold ${inputClass(fieldErr.flight, 'flightName')}`}
@@ -1710,7 +1711,7 @@ export const BulkImportAirmenModal: React.FC<BulkImportAirmenModalProps> = ({
                                       {f}
                                     </option>
                                   ))}
-                                </select>
+                                </CustomSelect>
                               </td>
                             )}
                             <td className="p-2">
@@ -1730,18 +1731,11 @@ export const BulkImportAirmenModal: React.FC<BulkImportAirmenModalProps> = ({
                               />
                             </td>
                             <td className="p-2">
-                              <input
-                                type="date"
+                              <CustomDatePicker
+                                
                                 value={row.dateJoined ? normalizeDateToISO(row.dateJoined) : ''}
                                 onChange={(e) => handleRowChange(row.id, 'dateJoined', e.target.value)}
-                                onDoubleClick={(e) => {
-                                  try {
-                                    if (typeof (e.currentTarget as any).showPicker === 'function') {
-                                      (e.currentTarget as any).showPicker();
-                                    }
-                                  } catch (err) {}
-                                }}
-                                title="Double-click to open calendar (Short date format: dd mmm yy)"
+                                title="Select date"
                                 className={`w-32 font-mono ${inputClass(false, 'dateJoined')}`}
                               />
                             </td>

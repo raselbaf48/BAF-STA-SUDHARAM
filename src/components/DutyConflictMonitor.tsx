@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Airman, ConflictAlert } from '../types';
 import { ShieldAlert, AlertTriangle, CheckCircle2, RefreshCw, Calendar, ArrowRight, User, Wrench, Check, Trash2 } from 'lucide-react';
+import { CustomMonthPicker } from './CustomPickers';
 
 interface DutyConflictMonitorProps {
   airmen: Airman[];
@@ -223,8 +224,8 @@ export const DutyConflictMonitor: React.FC<DutyConflictMonitorProps> = ({
         <div className="flex items-center space-x-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs">
           <Calendar className="w-4 h-4 text-slate-400" />
           <span className="text-slate-400 font-medium">Month:</span>
-          <input
-            type="month"
+          <CustomMonthPicker
+            
             value={monthKey}
             onChange={(e) => setMonthKey(e.target.value)}
             className="bg-transparent font-black outline-none text-slate-900 dark:text-slate-100 cursor-pointer"
