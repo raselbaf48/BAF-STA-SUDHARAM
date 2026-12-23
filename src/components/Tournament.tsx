@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import { Trophy, Crown, RotateCcw, Check, Pencil, Settings, ChevronDown, X, Plus } from 'lucide-react';
+import { Trophy, Crown, RotateCcw, Check, Settings, ChevronDown, X, Plus } from 'lucide-react';
 import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { dbLite, ensureCloudAuth, isFirebaseConfigured } from '../firebase';
 
@@ -350,13 +350,17 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // Terminology: 3 matches make 1 set. Group/Teams are set-level (merged
   // cells); Winner/Result are per match. Draft holds the row being edited;
   // every valid change saves immediately (cloud sync via apply()).
-  interface FixtureDraft { id: string; group: Group; a: number | null; b: number | null; winner: string; score: string; }
+  // Professional manage: team/group change ekbar-i per set (set-level
+  // "Manage Teams" panel); proti match row-te shudhu Winner + Result.
+  interface FixtureDraft { id: string; winner: string; score: string; origWinner: string; origScore: string; }
   const [draft, setDraft] = useState<FixtureDraft | null>(null);
   const [draftError, setDraftError] = useState('');
   const startEditFixture = (f: Fixture) => {
     setDraftError('');
-    setDraft({ id: f.id, group: f.group, a: f.a, b: f.b, winner: f.winner ? String(f.winner) : '', score: f.score.replace('/', '-') });
+    setDraft({ id: f.id, winner: f.winner ? String(f.winner) : '', score: f.score.replace('/', '-'), origWinner: f.winner ? String(f.winner) : '', origScore: f.score.replace('/', '-') });
   };
+  interface SetDraft { key: string; group: Group; a: number | null; b: number | null; }
+  const [manageDraft, setManageDraft] = useState<SetDraft | null>(null);
 
   // Result format: Team 1 point - Team 2 point (right side team is right
   // of dash). Winner-er point 21+ ar kompokkhe 2 point difference thakte
@@ -410,20 +414,18 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     });
   };
 
-  const onDraftGroup = (g: Group) => {
-    if (!draft) return;
-    // Group only filters the Teams list until a pair from that group is picked.
+  const onSetGroup = (g: Group) => {
+    if (!manageDraft) return;
     const inGroup = (id: number | null) => id != null && teamById(id)?.group === g;
-    setDraft({ ...draft, group: g, a: inGroup(draft.a) ? draft.a : null, b: inGroup(draft.b) ? draft.b : null, winner: '' });
+    setManageDraft({ ...manageDraft, group: g, a: inGroup(manageDraft.a) ? manageDraft.a : null, b: inGroup(manageDraft.b) ? manageDraft.b : null });
   };
-  const onDraftTeam = (side: 'a' | 'b', id: number | null) => {
-    if (!draft) return;
-    const next = { ...draft, [side]: id };
+  const onSetTeam = (side: 'a' | 'b', id: number | null, firstFixtureId: string) => {
+    if (!manageDraft) return;
+    const next = { ...manageDraft, [side]: id };
     if (next.a != null && next.b != null && next.a !== next.b) {
-      commitSetPairing(next.id, next.group, next.a, next.b);
-      next.winner = next.winner === String(next.a) || next.winner === String(next.b) ? next.winner : '';
+      commitSetPairing(firstFixtureId, next.group, next.a, next.b);
     }
-    setDraft(next);
+    setManageDraft(next);
   };
   const onDraftWinner = (w: string) => {
     if (!draft) return;
@@ -572,7 +574,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // chip, no bulky blocks. Match No 1/2/3 inside each set (Group/Teams are
   // the card matchup); decided set squeezes to one row, Match No 1, Result
   // 2-1 / 2-0. Knockout rows are Match No 1. Edit mode (gear): click a match
-  // row -> inline Group / Teams / Winner / Result controls + validation.
+  // row -> inline Winner / Result only; Group/Teams once per set via
+  // the card-header Manage Teams panel (applies to all 3 matches).
   const fixturesCards = () => {
     // Fixture-এ শুধু team name — player name / initials avatar (same info
     // double) দেখানো হয় না।
@@ -607,7 +610,42 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             {/* Card header */}
             <div className="flex items-center gap-2 px-3.5 sm:px-5 pt-3">
               {chip(`Group ${st.group}`)}
+              {editTabs.fixtures && (
+                <button type="button" onClick={() => setManageDraft(manageDraft?.key === st.key ? null : { key: st.key, group: st.group, a: st.a, b: st.b })}
+                  className={`ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] ring-1 cursor-pointer ${manageDraft?.key === st.key ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700'}`}>
+                  <Settings className="h-3 w-3" /> Manage Teams
+                </button>
+              )}
             </div>
+            {editTabs.fixtures && manageDraft?.key === st.key && (
+              <div className="mx-3 mt-3 rounded-2xl border border-emerald-600/20 bg-emerald-600/[0.04] dark:bg-emerald-400/[0.06] px-3.5 sm:px-5 py-3" onClick={(e) => e.stopPropagation()}>
+                <div className="grid grid-cols-3 gap-2.5">
+                  <span>
+                    <span className={labelCls}>Group</span>
+                    <select value={manageDraft.group} aria-label="Group" onChange={(e) => onSetGroup(e.target.value as Group)} className={selectCls}>
+                      <option value="A">Group A</option>
+                      <option value="B">Group B</option>
+                    </select>
+                  </span>
+                  {(['a', 'b'] as const).map((sideKey) => (
+                    <span key={sideKey}>
+                      <span className={labelCls}>{sideKey === 'a' ? 'Team 1' : 'Team 2'}</span>
+                      <select value={manageDraft[sideKey] ?? ''} aria-label={sideKey === 'a' ? 'Team 1' : 'Team 2'}
+                        onChange={(e) => onSetTeam(sideKey, e.target.value ? Number(e.target.value) : null, st.matches[0].id)} className={selectCls}>
+                        <option value="">— Team —</option>
+                        {teams.filter((t) => t.group === manageDraft.group).map((t) => (
+                          <option key={t.id} value={t.id} disabled={manageDraft[sideKey === 'a' ? 'b' : 'a'] === t.id}>{t.name}</option>
+                        ))}
+                      </select>
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <p className="text-[10px] sm:text-[11px] font-semibold text-slate-400">Team ekbar change korlei 3 match-ei same team thakbe.</p>
+                  <button type="button" onClick={() => setManageDraft(null)} className="shrink-0 rounded-lg px-4 py-2 text-xs font-black text-white bg-emerald-600 shadow-md shadow-emerald-600/30 cursor-pointer">Save</button>
+                </div>
+              </div>
+            )}
             {/* Matchup */}
             <div
               onClick={() => { if (squeezed && editTabs.fixtures && st.matches[0]) startEditFixture(st.matches[0]); }}
@@ -618,6 +656,9 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             </div>
             {squeezed ? null : (
               <div className="mx-3 mb-3 overflow-hidden rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 dark:from-slate-800/70 dark:to-slate-950/60 ring-1 ring-slate-200/80 dark:ring-slate-800 shadow-[inset_0_2px_6px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_2px_8px_rgba(0,0,0,0.55)]">
+                <div className="grid grid-cols-[52px_1fr_auto] sm:grid-cols-[64px_1fr_auto] items-center gap-2 px-3.5 sm:px-5 py-2 bg-slate-900/[0.04] dark:bg-white/[0.04] border-b border-slate-200/70 dark:border-slate-800 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
+                  <span>Match</span><span>Winner</span><span className="text-right">Result</span>
+                </div>
                 {st.matches.map((f, mi) => {
                   const notNeeded = !f.winner && st.decided && Math.min(st.winsA, st.winsB) === 0;
                   const editingRow = editTabs.fixtures && draft?.id === f.id;
@@ -639,31 +680,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                         </span>
                         <span className={`inline-flex items-center gap-1 text-base sm:text-lg font-black tabular-nums tracking-tight ${score ? 'text-slate-900 dark:text-white' : 'text-slate-300 dark:text-slate-600'}`}>
                           {score || '—'}
-                          {editTabs.fixtures && <Pencil className="h-3 w-3 text-slate-300 dark:text-slate-600" />}
                         </span>
                       </div>
                       {editingRow && draft && (
                         <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 px-3.5 sm:px-5 py-3" onClick={(e) => e.stopPropagation()}>
-                          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                            <span>
-                              <span className={labelCls}>Group</span>
-                              <select value={draft.group} aria-label="Group" onChange={(e) => onDraftGroup(e.target.value as Group)} className={selectCls}>
-                                <option value="A">Group A</option>
-                                <option value="B">Group B</option>
-                              </select>
-                            </span>
-                            {(['a', 'b'] as const).map((sideKey) => (
-                              <span key={sideKey}>
-                                <span className={labelCls}>{sideKey === 'a' ? 'Team 1' : 'Team 2'}</span>
-                                <select value={draft[sideKey] ?? ''} aria-label={sideKey === 'a' ? 'Team 1' : 'Team 2'}
-                                  onChange={(e) => onDraftTeam(sideKey, e.target.value ? Number(e.target.value) : null)} className={selectCls}>
-                                  <option value="">— Team —</option>
-                                  {teams.filter((t) => t.group === draft.group).map((t) => (
-                                    <option key={t.id} value={t.id} disabled={draft[sideKey === 'a' ? 'b' : 'a'] === t.id}>{t.name}</option>
-                                  ))}
-                                </select>
-                              </span>
-                            ))}
+                          <div className="grid grid-cols-2 gap-2.5">
                             <span>
                               <span className={labelCls}>Winner</span>
                               <select value={draft.winner} aria-label="Winner" onChange={(e) => onDraftWinner(e.target.value)} className={selectCls}>
@@ -682,6 +703,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                           {draftError && (
                             <p role="alert" className="mt-2.5 rounded-lg bg-red-50 dark:bg-red-900/25 px-3 py-2 text-[11px] sm:text-xs font-bold text-red-700 dark:text-red-300">⚠ {draftError} Save hoy ni.</p>
                           )}
+                          <div className="mt-3 flex justify-end gap-2">
+                            <button type="button" onClick={() => { apply({ fixtures: fixtures.map((x) => x.id === draft.id ? { ...x, winner: draft.origWinner ? Number(draft.origWinner) : null, score: draft.origScore } : x) }); setDraft(null); setDraftError(''); }}
+                              className="rounded-lg px-3.5 py-2 text-xs font-black text-slate-500 ring-1 ring-slate-200 dark:ring-slate-700 bg-white dark:bg-slate-800 cursor-pointer">Cancel</button>
+                            <button type="button" onClick={() => { if (!draftError) { setDraft(null); } }}
+                              className="rounded-lg px-4 py-2 text-xs font-black text-white bg-emerald-600 shadow-md shadow-emerald-600/30 cursor-pointer">Save</button>
+                          </div>
                         </div>
                       )}
                     </Fragment>
@@ -735,6 +762,10 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                 {koError && (
                   <p role="alert" className="mt-2.5 rounded-lg bg-red-50 dark:bg-red-900/25 px-3 py-2 text-[11px] sm:text-xs font-bold text-red-700 dark:text-red-300">⚠ {koError} Save hoy ni.</p>
                 )}
+                <div className="mt-3 flex justify-end gap-2">
+                  <button type="button" onClick={() => { setKoDraft(null); setKoError(''); }} className="rounded-lg px-3.5 py-2 text-xs font-black text-slate-500 ring-1 ring-slate-200 dark:ring-slate-700 bg-white dark:bg-slate-800 cursor-pointer">Cancel</button>
+                  <button type="button" onClick={() => { if (!koError) setKoDraft(null); }} className="rounded-lg px-4 py-2 text-xs font-black text-white bg-emerald-600 shadow-md shadow-emerald-600/30 cursor-pointer">Save</button>
+                </div>
               </div>
             )}
           </article>
@@ -762,7 +793,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const gearBar = (t: Tab) => (
     <div className="flex items-center justify-end">
       <button type="button" title={editTabs[t] ? 'View mode' : 'Edit mode'}
-        onClick={() => { if (t === 'fixtures' && editTabs.fixtures) { setDraft(null); setDraftError(''); } setEditTabs((m) => ({ ...m, [t]: !m[t] })); }}
+        onClick={() => { if (t === 'fixtures' && editTabs.fixtures) { setDraft(null); setManageDraft(null); setDraftError(''); } setEditTabs((m) => ({ ...m, [t]: !m[t] })); }}
         className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black cursor-pointer transition-colors ${editTabs[t] ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:border-emerald-600 hover:text-emerald-700'}`}>
         <Settings className={`w-4 h-4 ${editTabs[t] ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
         {editTabs[t] ? 'Edit Mode On' : 'Edit'}
@@ -1005,7 +1036,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           {fixturesCards()}
           <p className="text-[11px] font-semibold text-slate-400">
             Match order-e Group A ar Group B-er set ekta kore gap diye asbe. 3 match mile 1 set, set-er bhetore Match No 1, 2, 3. 2 match win holei set winner — final result ele oi set squeeze hoye 1 row-te Result 2-1 ba 2-0 dekhabe.
-            {edit && ' Row-te click korlei oi row-te Group / Teams / Winner list theke select kore change kora jabe. Result = Team 1 point - Team 2 point (Team 2 winner hole 15-21); winner-er point 21+ ar kompokkhe 2 difference na hole save hobe na.'}
+            {edit && ' Card-er Manage Teams theke Group / Team ekbar change kora jabe (3 match-ei same thakbe); match row-te click korle shudhu Winner / Result bosano jabe. Result = Team 1 point - Team 2 point (Team 2 winner hole 15-21); winner-er point 21+ ar kompokkhe 2 difference na hole save hobe na.'}
           </p>
         </div>
       )}
