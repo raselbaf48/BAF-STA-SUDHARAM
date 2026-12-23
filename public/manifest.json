@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "short_name": "BAF STA SUDHARAM",
-  "name": "BAF STA SUDHARAM",
-  "description": "BAF STA SUDHARAM \u2014 Dashboard, Parade State, PT State, Nt Count State, Nominal Roll and Duty Roster.",
+  "short_name": "BAF STATION SUDHARAM",
+  "name": "BAF STATION SUDHARAM",
+  "description": "BAF STATION SUDHARAM \u2014 Dashboard, Parade State, PT State, Nt Count State, Nominal Roll and Duty Roster.",
   "icons": [
     {
       "src": "/pwa-192x192-trans.png?v=27",

@@ -1,4 +1,4 @@
-// Strict Distribution-based duty allocation — BAF STA SUDHARAM
+// Strict Distribution-based duty allocation — BAF STATION SUDHARAM
 // Allocate MUST maintain the Distribution table: each person's Duty/Week
 // (duty count over the range, proportional), Days Interval (minimum day
 // difference between two duties) and Shift pattern (chronological sequence

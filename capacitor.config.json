@@ -1,6 +1,6 @@
 {
   "appId": "baf.stasudharam.app",
-  "appName": "BAF STA SUDHARAM",
+  "appName": "BAF STATION SUDHARAM",
   "webDir": "dist",
   "server": {
     "url": "https://baf-stn-sudharam.pages.dev",

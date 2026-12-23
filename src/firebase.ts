@@ -225,13 +225,13 @@ export type RegisteredOfficeTelemetry = RegisteredOfficeRecord;
 
 export const DEFAULT_BAF_LOGO = '/baf-logo.png';
 export const DEFAULT_APP_LOGO = '/office-management-logo.png?v=26';
-export const DEFAULT_APP_TITLE = 'BAF STA SUDHARAM';
+export const DEFAULT_APP_TITLE = 'BAF STATION SUDHARAM';
 
 // Public-link fallback name: the unit name "155 UASU BAF" was removed from the
 // app's public link/title branding at the owner's request (2026-11-30). Inside the
 // app, the logged-in office's own name is shown (see getActiveOfficeIdentity).
 // The internal office code '155-UASU' is unchanged, so cloud data stays linked.
-export const DEFAULT_OFFICE_DISPLAY_NAME = 'BAF STA SUDHARAM';
+export const DEFAULT_OFFICE_DISPLAY_NAME = 'BAF STATION SUDHARAM';
 export function sanitizeDefaultOfficeDisplayName(name?: string | null): string {
   const n = String(name || '').trim();
   if (!n || n.toUpperCase() === '155 UASU BAF' || n.toUpperCase() === '155 UASU' || n === 'BAF STN Sudharam') {
@@ -450,7 +450,7 @@ export function generateOfficeCodeFromName(officeName: string): string {
 }
 
 export function getPrimary155FirebaseOverride(): OfficeFirebaseConfig | null {
-  // BAF STA SUDHARAM has its own Firebase project; a 155 override must never apply here.
+  // BAF STATION SUDHARAM has its own Firebase project; a 155 override must never apply here.
   return null;
 }
 
@@ -572,7 +572,7 @@ export function validateCustomOfficePayload(raw: any): CustomOfficeConfig | null
   const is155Code = officeCode === '155-UASU' || officeCode === '155UASU';
   const rawSlogan = String(raw.officeSlogan ?? fb.officeSlogan ?? '').trim();
   const officeSlogan =
-    !is155Code && (rawSlogan === 'BAF STA SUDHARAM' || rawSlogan === 'BAF Station Sudharam, Noakhali') ? '' : rawSlogan;
+    !is155Code && (rawSlogan === 'BAF STATION SUDHARAM' || rawSlogan === 'BAF STA SUDHARAM' || rawSlogan === 'BAF Station Sudharam, Noakhali') ? '' : rawSlogan;
   const officeBase =
     raw.officeBase || fb.officeBase
       ? String(raw.officeBase || fb.officeBase).trim()
@@ -998,9 +998,9 @@ export function clearCustomOfficeConfig(): void {
 export function sanitizeOfficeSlogan(sloganInput: unknown, isDefault155: boolean = false): string {
   const s = String(sloganInput ?? '').trim();
   if (isDefault155) {
-    return s || 'BAF STA SUDHARAM';
+    return s || 'BAF STATION SUDHARAM';
   }
-  if (!s || s === 'BAF STA SUDHARAM' || s === 'BAF Station Sudharam, Noakhali') {
+  if (!s || s === 'BAF STATION SUDHARAM' || s === 'BAF STA SUDHARAM' || s === 'BAF Station Sudharam, Noakhali') {
     return '';
   }
   return s;
@@ -1076,12 +1076,12 @@ export function getActiveOfficeIdentity(): {
   projectId: string;
   isCustom: boolean;
 } {
-  // Single-office app: identity is always BAF STA SUDHARAM.
+  // Single-office app: identity is always BAF STATION SUDHARAM.
   return {
-    officeName: 'BAF STA SUDHARAM',
+    officeName: 'BAF STATION SUDHARAM',
     officeLogo: '/baf-logo.png',
-    officeSlogan: 'BAF STA SUDHARAM',
-    officeBase: 'BAF STA SUDHARAM',
+    officeSlogan: 'BAF STATION SUDHARAM',
+    officeBase: 'BAF STATION SUDHARAM',
     officeCode: 'BAF-STN-SUDHARAM',
     projectId: firebaseConfigData.projectId || 'default',
     isCustom: false,
@@ -1162,14 +1162,14 @@ export function getActiveOfficeIdentity(): {
   return {
     officeName:
       (profileOverride?.officeName && String(profileOverride.officeName).trim()) ||
-      'BAF STA SUDHARAM',
+      'BAF STATION SUDHARAM',
     officeLogo: normalizeOfficeLogoUrl(
       profileOverride?.officeLogo && String(profileOverride.officeLogo).trim(),
       true
     ),
     officeSlogan:
       (profileOverride?.officeSlogan && String(profileOverride.officeSlogan).trim()) ||
-      'BAF STA SUDHARAM',
+      'BAF STATION SUDHARAM',
     officeBase:
       (profileOverride?.officeBase && String(profileOverride.officeBase).trim()) ||
       'BAF BASE ZHR',
@@ -1274,7 +1274,7 @@ export function getActiveOfficeCode(): string {
 }
 
 export function isDefault155UasuOffice(): boolean {
-  // Single-office app: this is BAF STA SUDHARAM, never the 155 UASU office.
+  // Single-office app: this is BAF STATION SUDHARAM, never the 155 UASU office.
   return false;
 }
 
@@ -1740,7 +1740,7 @@ export async function reassignOfficeToCloudConfig(
     const created155: RegisteredOfficeRecord = {
       officeName: defProf.officeName || '155 UASU BAF',
       officeLogo: defProf.officeLogo || '/155-uasu-baf-logo.png',
-      officeSlogan: defProf.officeSlogan || 'BAF STA SUDHARAM',
+      officeSlogan: defProf.officeSlogan || 'BAF STATION SUDHARAM',
       officeBase: defProf.officeBase || 'BAF BASE ZHR',
       officeCode: 'BAF-STN-SUDHARAM',
       ...(resolvedEmail ? { ownerEmail: resolvedEmail } : {}),
@@ -2512,7 +2512,7 @@ export async function toggleRegisteredOfficeStatus(
     cache['default__155-UASU'] = {
       officeName: defProf.officeName || '155 UASU BAF',
       officeLogo: defProf.officeLogo || '/155-uasu-baf-logo.png',
-      officeSlogan: defProf.officeSlogan || 'BAF STA SUDHARAM',
+      officeSlogan: defProf.officeSlogan || 'BAF STATION SUDHARAM',
       officeBase: defProf.officeBase || 'BAF BASE ZHR',
       officeCode: 'BAF-STN-SUDHARAM',
       projectId: firebaseConfigData.projectId || 'baf-sta-sudharam',
@@ -3171,7 +3171,7 @@ export function getRegisteredOfficesLocal(): RegisteredOfficeRecord[] {
     mergedMap.set(defaultCode, {
       officeName: defProf.officeName || '155 UASU BAF',
       officeLogo: defProf.officeLogo || '/155-uasu-baf-logo.png',
-      officeSlogan: defProf.officeSlogan || 'BAF STA SUDHARAM',
+      officeSlogan: defProf.officeSlogan || 'BAF STATION SUDHARAM',
       officeBase: defProf.officeBase || 'BAF BASE ZHR',
       officeCode: defaultCode,
       ownerEmail: owner155 || PRIMARY_DEFAULT_FIREBASE_OWNER_EMAIL,
@@ -3853,17 +3853,17 @@ function getDefault155OfficeProfile(): OfficeProfileData {
           officeName: String(parsed.officeName || '155 UASU BAF').trim() || '155 UASU BAF',
           officeLogo: normalizeOfficeLogoUrl(parsed.officeLogo, true),
           officeSlogan:
-            String(parsed.officeSlogan || 'BAF STA SUDHARAM').trim() ||
-            'BAF STA SUDHARAM',
+            String(parsed.officeSlogan || 'BAF STATION SUDHARAM').trim() ||
+            'BAF STATION SUDHARAM',
           officeBase: String(parsed.officeBase || 'BAF BASE ZHR').trim() || 'BAF BASE ZHR',
         };
       }
     }
   } catch {}
   return {
-    officeName: 'BAF STA SUDHARAM',
+    officeName: 'BAF STATION SUDHARAM',
     officeLogo: '/155-uasu-baf-logo.png',
-    officeSlogan: 'BAF STA SUDHARAM',
+    officeSlogan: 'BAF STATION SUDHARAM',
     officeBase: 'BAF BASE ZHR',
   };
 }
@@ -4202,7 +4202,7 @@ export function findOfficeByUserId(
       officeCode: currentIdentity.officeCode || '155-UASU',
       officeName: currentIdentity.officeName || '155 UASU BAF',
       officeLogo: currentIdentity.officeLogo || '/155-uasu-baf-logo.png',
-      officeSlogan: currentIdentity.officeSlogan || 'BAF STA SUDHARAM',
+      officeSlogan: currentIdentity.officeSlogan || 'BAF STATION SUDHARAM',
       officeBase: currentIdentity.officeBase || 'BAF BASE ZHR',
       isDefault155: !currentIdentity.isCustom,
       officeConfig: getCustomOfficeConfig() || undefined,

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { INITIAL_AIRMEN } from '../data/initialAirmen';
 
-// Nt Count State — BAF STA SUDHARAM: sobar (22 jon) info
+// Nt Count State — BAF STATION SUDHARAM: sobar (22 jon) info
 export const SudharamNtCount: React.FC<any> = ({ airmen = [], selectedDate, setSelectedDate }) => {
   const [date, setDate] = useState(selectedDate || new Date().toISOString().slice(0, 10));
   const people = useMemo(() => {
@@ -22,7 +22,7 @@ export const SudharamNtCount: React.FC<any> = ({ airmen = [], selectedDate, setS
       <div className="overflow-x-auto rounded-xl shadow" style={{ background: '#fff', padding: '8mm 10mm', fontFamily: 'Arial, Helvetica, sans-serif', color: '#000' }}>
         <div style={{ textAlign: 'center', fontWeight: 700, letterSpacing: '2px' }}>CONFIDENTIAL</div>
         <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '16pt', textDecoration: 'underline', marginTop: '1mm' }}>NT COUNT STATE</div>
-        <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '12pt' }}>BAF STA SUDHARAM</div>
+        <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '12pt' }}>BAF STATION SUDHARAM</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginTop: '2mm' }}>
           <span>DT: {fmt(date)}</span><span>Total Strength: {people.length}</span><span>Present: {people.length}</span>
         </div>

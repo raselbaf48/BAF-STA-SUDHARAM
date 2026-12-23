@@ -121,7 +121,7 @@ export async function buildRosterPdfBlob(opts: {
       y += titleH;
       const lineH = fontSize * 1.17 * PT;
       setFont(fontSize, true);
-      textCentered('BAF STA SUDHARAM', pageW / 2, y + lineH / 2, 'center', fontSize);
+      textCentered('BAF STATION SUDHARAM', pageW / 2, y + lineH / 2, 'center', fontSize);
       y += lineH + 1;
       textCentered(`DT: ${opts.dtLabel}`, pageW / 2, y + lineH / 2, 'center', fontSize);
       y += lineH;

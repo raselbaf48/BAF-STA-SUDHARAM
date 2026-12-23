@@ -163,7 +163,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const cleanLogo = String(nextLogo || '').trim() || '/baf-logo.png';
     const currentId = getActiveOfficeIdentity();
     void syncDynamicOfficePwaManifest({
-      officeName: profileUnitName.trim() || currentId.officeName || 'BAF STA SUDHARAM',
+      officeName: profileUnitName.trim() || currentId.officeName || 'BAF STATION SUDHARAM',
       officeLogo: cleanLogo,
       officeCode: currentId.officeCode,
       officeSlogan: profileSlogan.trim() || currentId.officeSlogan,
@@ -229,7 +229,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     e.preventDefault();
     const currentId = getActiveOfficeIdentity();
     const saved = updateActiveOfficeProfile({
-      officeName: profileUnitName.trim() || currentId.officeName || 'BAF STA SUDHARAM',
+      officeName: profileUnitName.trim() || currentId.officeName || 'BAF STATION SUDHARAM',
       officeLogo: profileLogo.trim() || '/baf-logo.png',
       officeSlogan: profileSlogan.trim(),
       officeBase: profileBase.trim() || 'BAF BASE ZHR',
@@ -844,7 +844,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     Settings
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                    {'BAF STA SUDHARAM • Choose an option to configure'}
+                    {'BAF STATION SUDHARAM • Choose an option to configure'}
                   </p>
                 </div>
               </div>
@@ -1049,7 +1049,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               <span>{profileBase || 'BAF BASE ZHR'}</span>
                             </div>
                             <h4 className="text-xl sm:text-2xl font-black tracking-tight text-white truncate">
-                              {profileUnitName || 'BAF STA SUDHARAM'}
+                              {profileUnitName || 'BAF STATION SUDHARAM'}
                             </h4>
                             {profileSlogan.trim() ? (
                               <p className="text-xs font-semibold text-emerald-400 tracking-wider uppercase mt-0.5">
@@ -1078,7 +1078,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               type="text"
                               value={profileUnitName}
                               onChange={(e) => setProfileUnitName(e.target.value)}
-                              placeholder="e.g. BAF STA SUDHARAM"
+                              placeholder="e.g. BAF STATION SUDHARAM"
                               disabled={!isAdminRole}
                               required
                               className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 disabled:opacity-60"

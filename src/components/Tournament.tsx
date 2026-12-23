@@ -3,7 +3,7 @@ import { Trophy, Crown, RotateCcw, Check, Settings, ChevronDown, X, Plus } from 
 import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { dbLite, ensureCloudAuth, isFirebaseConfigured } from '../firebase';
 
-// Tournament > Badminton — BAF STA SUDHARAM
+// Tournament > Badminton — BAF STATION SUDHARAM
 // Format: Group A / Group B (3 teams each). Within a group every pair plays
 // a 3-match set; first to win 2 matches is the set winner (3rd match not
 // needed at 2-0). Knockout: Qualifier 1 = Group A Champion vs Group B

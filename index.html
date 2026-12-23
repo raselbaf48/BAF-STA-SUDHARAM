@@ -6,9 +6,9 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <title>BAF STA SUDHARAM</title>
+    <title>BAF STATION SUDHARAM</title>
     <meta name="description" content="Military personnel duty register, parade state tracker, TDY register, and monthly roster management system." />
-    <meta property="og:title" content="BAF STA SUDHARAM" />
+    <meta property="og:title" content="BAF STATION SUDHARAM" />
     <meta property="og:description" content="Military personnel duty register, parade state tracker, TDY register, and monthly roster management system." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
     <link id="pwa-icon-192" rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192-trans.png?v=27" />
     <link id="pwa-icon-512" rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512-trans.png?v=27" />
     <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=27" />
-    <meta name="apple-mobile-web-app-title" content="BAF STA SUDHARAM" />
+    <meta name="apple-mobile-web-app-title" content="BAF STATION SUDHARAM" />
     <link id="pwa-manifest-link" rel="manifest" href="/manifest.json" />
     <script>
       (function () {
@@ -31,7 +31,7 @@
             hasSession = Boolean(window.sessionStorage && window.sessionStorage.getItem('baf_user_session'));
           } catch (e) {}
 
-          var officeName = 'BAF STA SUDHARAM';
+          var officeName = 'BAF STATION SUDHARAM';
           var officeLogo = '/office-management-logo.png?v=27';
           var officeCode = '';
           var officeSlogan = '';
@@ -39,7 +39,7 @@
           var rawCfg = localStorage.getItem('custom_office_config') || localStorage.getItem('baf_custom_office_config');
           if (rawCfg) {
             var cfg = JSON.parse(rawCfg);
-            if (cfg && cfg.officeName && cfg.officeName !== 'BAF STA SUDHARAM' && cfg.officeName !== 'BAF STN Sudharam') {
+            if (cfg && cfg.officeName && cfg.officeName !== 'BAF STATION SUDHARAM' && cfg.officeName !== 'BAF STA SUDHARAM' && cfg.officeName !== 'BAF STN Sudharam') {
               officeName = String(cfg.officeName).trim();
             }
             if (cfg && cfg.officeLogo) {
@@ -50,7 +50,7 @@
           var rawMeta = localStorage.getItem('baf_pwa_active_office_meta');
           if (rawMeta) {
             var meta = JSON.parse(rawMeta);
-            if (meta && meta.officeName && meta.officeName !== 'BAF STA SUDHARAM' && meta.officeName !== 'BAF STA SUDHARAM Application' && meta.officeName !== 'BAF STN Sudharam' && meta.officeName !== 'BAF STN Sudharam Application') {
+            if (meta && meta.officeName && meta.officeName !== 'BAF STATION SUDHARAM' && meta.officeName !== 'BAF STATION SUDHARAM Application' && meta.officeName !== 'BAF STA SUDHARAM' && meta.officeName !== 'BAF STA SUDHARAM Application' && meta.officeName !== 'BAF STN Sudharam' && meta.officeName !== 'BAF STN Sudharam Application') {
               officeName = String(meta.officeName).trim();
             }
             if (meta && (meta.rawLogo || meta.icon192Url)) {
@@ -72,7 +72,7 @@
             if (officeSlogan) q += '&slogan=' + encodeURIComponent(officeSlogan);
             manifestEl.setAttribute('href', '/api/pwa-manifest?' + q);
           }
-          if (officeName !== 'BAF STA SUDHARAM') {
+          if (officeName !== 'BAF STATION SUDHARAM') {
             document.title = officeName;
             var appleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
             if (appleMeta) appleMeta.setAttribute('content', officeName);

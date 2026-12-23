@@ -1,6 +1,6 @@
 import type { Airman } from '../types.ts';
 
-// BAF STA SUDHARAM Nominal Roll — 22 persons (Google Sheet "Duty Roster - Sudharam", 19 Dec 26)
+// BAF STATION SUDHARAM Nominal Roll — 22 persons (Google Sheet "Duty Roster - Sudharam", 19 Dec 26)
 export const INITIAL_AIRMEN: Airman[] = [
   { id: 'BD/10649', serNo: 1, seniority: 1, code: 'AHS', bdNo: '10649', rank: 'Flt Lt', name: 'Ahsan', fullName: 'Fayaz Ahsan Zarif', trade: 'GD(P)', addressBlock: 'Flying Wing', mobileNo: '01769410649', flightName: 'Flying Wing', remarks: 'Sta Cdr', active: true },
   { id: 'BD/465911', serNo: 2, seniority: 2, code: 'MEH', bdNo: '465911', rank: 'WO', name: 'Mehedee', fullName: 'Md Hasan Mehedee', trade: 'Radio Fitt', addressBlock: 'Maint Wg', mobileNo: '01912726180', flightName: 'Maint Wg', remarks: 'Adjutant', active: true },

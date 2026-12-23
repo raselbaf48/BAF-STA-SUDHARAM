@@ -172,7 +172,7 @@ export const DownloadsView: React.FC = () => {
           type="button"
           onClick={() =>
             setIosHint(
-              'In Safari, tap the Share button, then "Add to Home Screen" — BAF STA SUDHARAM will appear on your phone like an app.',
+              'In Safari, tap the Share button, then "Add to Home Screen" — BAF STATION SUDHARAM will appear on your phone like an app.',
             )
           }
           className={installButtonClass}
@@ -197,7 +197,7 @@ export const DownloadsView: React.FC = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">Downloads</h2>
           <p className="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
-            Files you exported from BAF STA SUDHARAM, saved inside the app on
+            Files you exported from BAF STATION SUDHARAM, saved inside the app on
             this device.
             {items.length > 0
               ? ` ${items.length} file${items.length === 1 ? '' : 's'} · ${formatBytes(totalSize)}`

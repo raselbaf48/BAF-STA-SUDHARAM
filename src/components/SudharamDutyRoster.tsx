@@ -9,7 +9,7 @@ import { triggerFileDownload } from '../utils/nativeBridge';
 import { recordDownload } from '../services/downloads';
 import { allocateStrict, type AllocPerson, type AllocAnchor } from '../utils/allocateDuty';
 
-// Security Duty Roster — BAF STA SUDHARAM
+// Security Duty Roster — BAF STATION SUDHARAM
 // Seeded from Google Sheet "Duty Roster - Sudharam" (19 Dec 26 – 02 Jan 27).
 // Duty Offr = Adjutant (WO Mehedee). Patrol: Sta Cdr / Adjt / SSO.
 
@@ -655,7 +655,7 @@ export const SudharamDutyRoster: React.FC<any> = () => {
                   <div style={{ flex: 1 }}>
                   {pi === 0 && (<>
                     <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '14pt', textDecoration: 'underline', marginTop: '0.5mm' }}>SECURITY DUTY ROSTER</div>
-                    <div style={{ textAlign: 'center', fontWeight: 700, fontSize: `${fontSize}pt` }}>BAF STA SUDHARAM</div>
+                    <div style={{ textAlign: 'center', fontWeight: 700, fontSize: `${fontSize}pt` }}>BAF STATION SUDHARAM</div>
                     <div style={{ fontWeight: 700, fontSize: `${fontSize}pt`, marginTop: '1mm', textAlign: 'center' }}>DT: {fmtDt(from)} TO {fmtDt(to)}</div>
                   </>)}
                   {page.chunks.map((chunk, ci) => <PrintTable key={ci} chunk={chunk} fontSize={fontSize} colWidths={colWidths} onManual={(post, iso, shift, current) => setPicker({ post, iso, shift, current })} />)}

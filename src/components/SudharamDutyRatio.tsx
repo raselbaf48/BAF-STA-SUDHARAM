@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Sliders, Settings, Power, Calendar, ArrowLeft } from 'lucide-react';
 
-// Duty Ratio Matrix — BAF STA SUDHARAM
+// Duty Ratio Matrix — BAF STATION SUDHARAM
 // Duty List > Distribution: Nominal Roll names with Days Interval (gap days between duties),
 // Duty/Week (synced with Days Interval) + Shift.
 // Pre-filled from Google Sheet "Duty Roster - Sudharam" Remarks column.

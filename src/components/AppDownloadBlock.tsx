@@ -136,7 +136,7 @@ export const AppDownloadBlock: React.FC = () => {
           type="button"
           onClick={() =>
             setDownloadHint(
-              'In Safari, tap the Share button, then "Add to Home Screen" — BAF STA SUDHARAM will appear on your phone like an app.',
+              'In Safari, tap the Share button, then "Add to Home Screen" — BAF STATION SUDHARAM will appear on your phone like an app.',
             )
           }
           className={buttonClass}
