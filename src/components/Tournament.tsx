@@ -27,15 +27,15 @@ interface LiveEvent { kind: 'point' | 'alter'; team: number; player: string; a: 
 interface LiveMatch { a: number; b: number; serving: 'a' | 'b'; swappedA: boolean; swappedB: boolean; history: LiveEvent[]; finished: boolean; started?: boolean; firstServe?: 'a' | 'b'; }
 interface TournamentSettings {
   teamSize: number; groupSize: number;
-  pointsPerMatchWin: number; pointsPerSetWin: number; straightLossAvgPenalty: number; rulesVersion: number;
-  showSetPlayed: boolean; showSetWin: boolean; showMatchWin: boolean; showAveragePoints: boolean;
+  pointsPerMatchWin: number; pointsPerSetWin: number; rulesVersion: number;
+  showSetPlayed: boolean; showSetWin: boolean; showSetLost: boolean; showAveragePoints: boolean;
   knockoutFormat: 'qualifier' | 'semifinal';
   winningPoints: number; winningMargin: number; pointCap: number;
 }
 const DEFAULT_SETTINGS: TournamentSettings = {
   teamSize: 2, groupSize: 3,
-  pointsPerMatchWin: 0, pointsPerSetWin: 3, straightLossAvgPenalty: 1, rulesVersion: 2,
-  showSetPlayed: true, showSetWin: true, showMatchWin: true, showAveragePoints: true,
+  pointsPerMatchWin: 0, pointsPerSetWin: 3, rulesVersion: 2,
+  showSetPlayed: true, showSetWin: true, showSetLost: true, showAveragePoints: true,
   knockoutFormat: 'qualifier', winningPoints: 21, winningMargin: 2, pointCap: 30,
 };
 interface State { settings: TournamentSettings; teams: Team[]; fixtures: Fixture[]; knockout: Record<string, number>; knockoutScores: Record<string, string>; customPlayers: string[]; liveMatches: Record<string, LiveMatch>; customLive: { a: string[]; b: string[] }; updatedAt: string; }
@@ -94,11 +94,10 @@ function normalise(p: any): State | null {
   if (!p || typeof p !== 'object') return null;
   const settings: TournamentSettings = { ...DEFAULT_SETTINGS, ...(p.settings && typeof p.settings === 'object' ? p.settings : {}) };
   // Rules v2 (2026-12-24): set win = 3 points, match win = no points,
-  // a straight 0-2 set loss deducts 1 from Average Points.
+  // Average Points = total scored / matches played (no penalty).
   if (!p.settings || Number(p.settings.rulesVersion) < 2) {
     settings.pointsPerMatchWin = 0;
     settings.pointsPerSetWin = 3;
-    settings.straightLossAvgPenalty = 1;
     settings.rulesVersion = 2;
   }
   const rawTeams = Array.isArray(p.teams) && p.teams.length ? p.teams : DEFAULT_TEAMS;
@@ -304,7 +303,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // ---- standings per group + Average Points ----
   const standingsOf = (g: Group) => {
     const rows = teams.filter((t) => t.group === g).map((t) => ({
-      team: t, setPlayed: 0, setWin: 0, matchWin: 0, matchPlayed: 0, scored: 0, points: 0, pf: 0, pa: 0, straightLosses: 0,
+      team: t, setPlayed: 0, setWin: 0, setLost: 0, matchWin: 0, matchPlayed: 0, scored: 0, points: 0, pf: 0, pa: 0,
     }));
     const byId = new Map<number, typeof rows[number]>(rows.map((r) => [r.team.id, r]));
     for (const s of sets.filter((x) => x.group === g && x.decided)) {
@@ -313,13 +312,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (rb) rb.setPlayed++;
       const w = s.winner != null ? byId.get(s.winner) : undefined;
       if (w) { w.setWin++; w.points += settings.pointsPerSetWin; }
-      // Straight 0-2 set loss: Average Points penalty (per such set).
-      const loserId = s.winner === s.a ? s.b : s.winner === s.b ? s.a : null;
-      const loserWins = s.winner === s.a ? s.winsB : s.winsA;
-      if (loserId != null && loserWins === 0) {
-        const lr = byId.get(loserId);
-        if (lr) lr.straightLosses++;
-      }
+      const l = s.winner != null ? byId.get(s.winner === s.a ? s.b : s.a) : undefined;
+      if (l) l.setLost++;
     }
     for (const f of fixtures.filter((x) => x.group === g)) {
       if (f.winner !== f.a && f.winner !== f.b) continue;
@@ -337,14 +331,16 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       }
     }
     return rows
-      // Average Points = total points scored / matches played, minus the
-      // straight-loss penalty (1 per 0-2 set loss). Ranking: Points first,
-      // then penalised Average Points.
-      .map((r) => ({ ...r, avgPoints: (r.matchPlayed ? r.pf / r.matchPlayed : 0) - r.straightLosses * settings.straightLossAvgPenalty }))
+      // Average Points = total points scored / matches played.
+      // Ranking: Points first, then Average Points.
+      .map((r) => ({ ...r, avgPoints: r.matchPlayed ? r.pf / r.matchPlayed : 0 }))
       .sort((x, y) => y.points - x.points || (settings.showAveragePoints ? y.avgPoints - x.avgPoints : 0) || x.team.id - y.team.id);
   };
-  const standingsA = useMemo(() => standingsOf('A'), [teams, fixtures, sets]); // eslint-disable-line react-hooks/exhaustive-deps
-  const standingsB = useMemo(() => standingsOf('B'), [teams, fixtures, sets]); // eslint-disable-line react-hooks/exhaustive-deps
+  // settings MUST be a dependency: Points/Average Points are computed
+  // from settings, so a Settings Save
+  // has to recompute the table immediately.
+  const standingsA = useMemo(() => standingsOf('A'), [teams, fixtures, sets, settings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const standingsB = useMemo(() => standingsOf('B'), [teams, fixtures, sets, settings]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const groupDone = (g: Group) => {
     const gs = sets.filter((s) => s.group === g);
@@ -629,7 +625,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
               <col className="w-[15%]" /><col className="w-[19%]" />
               {settings.showSetPlayed && <col className="w-[13%]" />}
               {settings.showSetWin && <col className="w-[11%]" />}
-              {settings.showMatchWin && <col className="w-[13%]" />}
+              {settings.showSetLost && <col className="w-[11%]" />}
               <col className="w-[12%]" />
               {settings.showAveragePoints && <col className="w-[17%]" />}
             </colgroup>
@@ -638,10 +634,10 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                 <th className="px-1.5 sm:px-3 py-2.5">Position</th>
                 <th className="px-1.5 sm:px-3 py-2.5">Team</th>
                 {settings.showSetPlayed && <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Played</th>}
-                {settings.showSetWin && <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Win</th>}
-                {settings.showMatchWin && <th className="px-1.5 sm:px-3 py-2.5 text-center">Match Win</th>}
-                <th className="px-1.5 sm:px-3 py-2.5 text-center">Points</th>
-                {settings.showAveragePoints && <th className="px-1.5 sm:px-3 py-2.5 text-center">Average Points</th>}
+                {settings.showSetWin && <th className="px-1.5 sm:px-3 py-2.5 text-center">Win</th>}
+                {settings.showSetLost && <th className="px-1.5 sm:px-3 py-2.5 text-center">Lost</th>}
+                <th className="px-1.5 sm:px-3 py-2.5 text-center">Point</th>
+                {settings.showAveragePoints && <th className="px-1.5 sm:px-3 py-2.5 text-center">Avg</th>}
               </tr>
             </thead>
             <tbody>
@@ -651,7 +647,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   <td className="px-1.5 sm:px-3 py-2.5 break-words">{r.team.name}</td>
                   {settings.showSetPlayed && <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setPlayed}</td>}
                   {settings.showSetWin && <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setWin}</td>}
-                  {settings.showMatchWin && <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.matchWin}</td>}
+                  {settings.showSetLost && <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setLost}</td>}
                   <td className="px-1.5 sm:px-3 py-2.5 text-center font-black">{r.points}</td>
                   {settings.showAveragePoints && <td className="px-1.5 sm:px-3 py-2.5 text-center font-black text-emerald-700 dark:text-emerald-300">
                     {r.avgPoints.toFixed(2)}
@@ -1662,7 +1658,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           {pointsTable('A', standingsA, doneA)}
           {pointsTable('B', standingsB, doneB)}
           <p className="text-[11px] font-semibold text-slate-400">
-            One set win = {settings.pointsPerSetWin} points, match win = {settings.pointsPerMatchWin} points.{settings.showAveragePoints ? ` Average Points = total points scored ÷ matches played, minus ${settings.straightLossAvgPenalty} for each straight 0-2 set loss.` : ''} {isSemi ? 'The group champion and runner-up advance to the Semi Finals.' : 'The group champion advances to Qualifier 1 and the runner-up to the Eliminator.'}
+            One set win = {settings.pointsPerSetWin} points, match win = {settings.pointsPerMatchWin} points.{settings.showAveragePoints ? ` Avg = total points scored ÷ matches played.` : ''} {isSemi ? 'The group champion and runner-up advance to the Semi Finals.' : 'The group champion advances to Qualifier 1 and the runner-up to the Eliminator.'}
           </p>
         </div>
       )}
@@ -1801,12 +1797,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   <h3 className={headCls}>Points Table Rules</h3>
                   {num('Points per Match Win', 'Added to the table for every match win', draft.pointsPerMatchWin, 0, 10, (v) => set({ pointsPerMatchWin: v }))}
                   {num('Points per Set Win', 'Points for winning a set', draft.pointsPerSetWin, 0, 10, (v) => set({ pointsPerSetWin: v }))}
-                  {num('Straight-Loss Average Penalty', 'Deducted from Average Points for each 0-2 set loss', draft.straightLossAvgPenalty, 0, 5, (v) => set({ straightLossAvgPenalty: v }))}
                   {toggle('Show Set Played', draft.showSetPlayed, (v) => set({ showSetPlayed: v }))}
-                  {toggle('Show Set Win', draft.showSetWin, (v) => set({ showSetWin: v }))}
-                  {toggle('Show Match Win', draft.showMatchWin, (v) => set({ showMatchWin: v }))}
-                  {toggle('Show Average Points', draft.showAveragePoints, (v) => set({ showAveragePoints: v }))}
-                  <p className="pb-2 text-[11px] font-semibold text-slate-400">Ranking: Points{draft.showAveragePoints ? ', then Average Points (total points scored ÷ matches played, minus the straight-loss penalty)' : ''}. When Average Points is off it is also removed from the tiebreak.</p>
+                  {toggle('Show Win', draft.showSetWin, (v) => set({ showSetWin: v }))}
+                  {toggle('Show Lost', draft.showSetLost, (v) => set({ showSetLost: v }))}
+                  {toggle('Show Avg', draft.showAveragePoints, (v) => set({ showAveragePoints: v }))}
+                  <p className="pb-2 text-[11px] font-semibold text-slate-400">Ranking: Point{draft.showAveragePoints ? ', then Avg (total points scored ÷ matches played)' : ''}. When Avg is off it is also removed from the tiebreak.</p>
                 </section>
                 <section>
                   <h3 className={headCls}>Match Rules</h3>
