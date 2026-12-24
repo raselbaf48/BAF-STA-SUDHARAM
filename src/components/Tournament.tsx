@@ -157,14 +157,24 @@ const TABS: { id: Tab; label: string }[] = [
 
 export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullName?: string; active?: boolean; serNo?: number; seniority?: number }[] }> = ({ airmen = [] }) => {
   const [tab, setTab] = useState<Tab>('overview');
-  const [editTabs, setEditTabs] = useState<Record<Tab, boolean>>({ overview: false, teams: false, group: false, fixtures: false, live: false, points: false, knockout: false });
-  const edit = editTabs[tab];
+  // Edit mode is switched on/off only from Tournament Settings (no Edit
+  // button on any tab). It enables Teams/Group editing; Fixtures are
+  // edited per card via the gear icon on each card.
+  const [editMode, setEditMode] = useState(false);
+  const edit = editMode && (tab === 'teams' || tab === 'group');
+  const [cardEditKey, setCardEditKey] = useState<string | null>(null);
   const [expandedTeam, setExpandedTeam] = useState<number | null>(null);
   const [expandedSets, setExpandedSets] = useState<Set<string>>(new Set());
   const [state, setState] = useState<State>(loadState);
   const { teams, fixtures, knockout, knockoutScores } = state;
   const settings: TournamentSettings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Settings are edited as a draft: nothing applies until Save is pressed;
+  // Cancel / close discards the draft.
+  const [settingsDraft, setSettingsDraft] = useState<TournamentSettings | null>(null);
+  const [editDraft, setEditDraft] = useState(false);
+  const openSettings = () => { setSettingsDraft({ ...settings }); setEditDraft(editMode); setSettingsOpen(true); };
+  const closeSettings = () => { setSettingsOpen(false); setSettingsDraft(null); };
   const teamById = (id?: number | null) => teams.find((t) => t.id === id) || null;
   const teamName = (id?: number | null, ph = '—') => teamById(id)?.name || ph;
 
@@ -267,7 +277,28 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (groupA[i]) interleaved.push(groupA[i]);
       if (groupB[i]) interleaved.push(groupB[i]);
     }
-    return interleaved;
+    // Fixtures are ordered by date, then time. Sets without a date keep
+    // their alternating Group A/B order after the dated sets.
+    const dateOf = (st: SetInfo) => st.matches.find((m) => m.date)?.date || '';
+    const minsOf = (st: SetInfo) => {
+      const t = st.matches.find((m) => m.time)?.time || '';
+      const m = /^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?\s*$/.exec(t);
+      if (!m) return Number.MAX_SAFE_INTEGER;
+      let h = Number(m[1]); const ap = m[3]?.toUpperCase();
+      if (ap === 'PM' && h < 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      return h * 60 + Number(m[2]);
+    };
+    return interleaved
+      .map((st, i) => ({ st, i }))
+      .sort((x, y) => {
+        const dx = dateOf(x.st); const dy = dateOf(y.st);
+        if (dx && dy) return dx.localeCompare(dy) || minsOf(x.st) - minsOf(y.st) || x.i - y.i;
+        if (dx) return -1;
+        if (dy) return 1;
+        return x.i - y.i;
+      })
+      .map(({ st }) => st);
   }, [fixtures]);
 
   // ---- standings per group + Average Points ----
@@ -704,20 +735,21 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       {sets.map((st, setIdx) => {
-        const editingSet = editTabs.fixtures && draft != null && st.matches.some((m) => m.id === draft.id);
+        const cardEditing = cardEditKey === st.key;
+        const editingSet = cardEditing && draft != null && st.matches.some((m) => m.id === draft.id);
         const expanded = expandedSets.has(st.key);
-        const squeezed = st.decided && !editingSet && !expanded;
+        const squeezed = st.decided && !cardEditing && !expanded;
         return (
           <article key={st.key} className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 ring-1 ring-slate-300/80 dark:ring-slate-700 border-b-4 border-slate-300/70 dark:border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_-12px_rgba(15,23,42,0.35),0_22px_35px_-20px_rgba(15,23,42,0.55),0_10px_18px_-12px_rgba(15,23,42,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-10px_18px_-12px_rgba(0,0,0,0.8),0_22px_35px_-18px_rgba(0,0,0,0.9)]">
             {/* Card header */}
             <div className="flex flex-wrap items-center gap-2 px-3.5 sm:px-5 pt-3">
               {chip(`Set - ${String(setIdx + 1).padStart(2, '0')}`)}
-              {!editTabs.fixtures && (setDateOf(st) || setTimeOf(st)) && (
+              {!cardEditing && (setDateOf(st) || setTimeOf(st)) && (
                 <span className="text-[11px] sm:text-xs font-black text-slate-500 dark:text-slate-300">
                   {[fmtDate(setDateOf(st)), fmtTime(setTimeOf(st))].filter(Boolean).join(' • ')}
                 </span>
               )}
-              {editTabs.fixtures && (
+              {cardEditing && (
                 <span className="flex items-center gap-1.5">
                   <CustomDatePicker  aria-label="Match date" value={setDateOf(st)}
                     onChange={(e) => setSetDateTime(st, { date: e.target.value })}
@@ -727,20 +759,25 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                     className="rounded-lg bg-white dark:bg-slate-800 px-2 py-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 ring-1 ring-slate-200 dark:ring-slate-700" />
                 </span>
               )}
-              {editTabs.fixtures && (
+              {cardEditing && (
                 <button type="button" onClick={() => setManageDraft(manageDraft?.key === st.key ? null : { key: st.key, group: st.group, a: st.a, b: st.b })}
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] ring-1 cursor-pointer ${manageDraft?.key === st.key ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700'}`}>
                   <Settings className="h-3 w-3" /> Manage Teams
                 </button>
               )}
               <span className="ml-auto flex items-center gap-1.5">
-                {st.decided && !editTabs.fixtures && (
+                {st.decided && !cardEditing && (
                   <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                 )}
                 {chip(`Group ${st.group}`)}
+                <button type="button" title={cardEditing ? 'Close card edit' : 'Edit this set'} aria-label={cardEditing ? 'Close card edit' : 'Edit this set'} aria-pressed={cardEditing}
+                  onClick={(e) => { e.stopPropagation(); if (cardEditing) { setCardEditKey(null); setDraft(null); setManageDraft(null); setDraftError(''); } else setCardEditKey(st.key); }}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 cursor-pointer transition-colors ${cardEditing ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700 hover:ring-emerald-600/40'}`}>
+                  <Settings className={`h-4 w-4 ${cardEditing ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
+                </button>
               </span>
             </div>
-            {editTabs.fixtures && manageDraft?.key === st.key && (
+            {cardEditing && manageDraft?.key === st.key && (
               <div className="mx-3 mt-3 rounded-2xl border border-emerald-600/20 bg-emerald-600/[0.04] dark:bg-emerald-400/[0.06] px-3.5 sm:px-5 py-3" onClick={(e) => e.stopPropagation()}>
                 <div className="grid grid-cols-3 gap-2.5">
                   <span>
@@ -771,15 +808,15 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             )}
             {/* Matchup */}
             <div
-              role={st.decided && !editTabs.fixtures ? 'button' : undefined}
-              aria-expanded={st.decided && !editTabs.fixtures ? expanded : undefined}
-              title={st.decided && !editTabs.fixtures ? (expanded ? 'Hide match results' : 'View match results') : undefined}
+              role={st.decided && !cardEditing ? 'button' : undefined}
+              aria-expanded={st.decided && !cardEditing ? expanded : undefined}
+              title={st.decided && !cardEditing ? (expanded ? 'Hide match results' : 'View match results') : undefined}
               onClick={() => {
-                if (st.decided && !editTabs.fixtures) {
+                if (st.decided && !cardEditing) {
                   setExpandedSets((prev) => { const next = new Set(prev); if (next.has(st.key)) next.delete(st.key); else next.add(st.key); return next; });
-                } else if (squeezed && editTabs.fixtures && st.matches[0]) startEditFixture(st.matches[0]);
+                }
               }}
-              className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-5 py-3.5 ${(st.decided && !editTabs.fixtures) || (squeezed && editTabs.fixtures) ? 'cursor-pointer' : ''}`}>
+              className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-5 py-3.5 ${st.decided && !cardEditing ? 'cursor-pointer' : ''}`}>
               {side(st.a, 'left', st.winner === st.a)}
               {st.decided && !editingSet ? centre(`${st.winsA}-${st.winsB}`, 'Result', true) : centre('VS')}
               {side(st.b, 'right', st.winner === st.b)}
@@ -791,13 +828,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                 </div>
                 {st.matches.map((f, mi) => {
                   const notNeeded = !f.winner && st.decided && Math.min(st.winsA, st.winsB) === 0;
-                  const editingRow = editTabs.fixtures && draft?.id === f.id;
+                  const editingRow = cardEditing && draft?.id === f.id;
                   const score = f.score ? f.score.replace('/', '-') : '';
                   return (
                     <Fragment key={f.id}>
                       <div
-                        onClick={() => { if (editTabs.fixtures && draft?.id !== f.id) startEditFixture(f); }}
-                        className={`grid grid-cols-[52px_1fr_auto] sm:grid-cols-[64px_1fr_auto] items-center gap-2 px-3.5 sm:px-5 py-2.5 ${mi > 0 ? 'border-t border-slate-50 dark:border-slate-800/60' : ''} ${notNeeded && !editingRow ? 'opacity-40' : ''} ${editingRow ? 'bg-emerald-600/[0.04] dark:bg-emerald-400/[0.06]' : ''} ${editTabs.fixtures ? 'cursor-pointer' : ''}`}>
+                        onClick={() => { if (cardEditing && draft?.id !== f.id) startEditFixture(f); }}
+                        className={`grid grid-cols-[52px_1fr_auto] sm:grid-cols-[64px_1fr_auto] items-center gap-2 px-3.5 sm:px-5 py-2.5 ${mi > 0 ? 'border-t border-slate-50 dark:border-slate-800/60' : ''} ${notNeeded && !editingRow ? 'opacity-40' : ''} ${editingRow ? 'bg-emerald-600/[0.04] dark:bg-emerald-400/[0.06]' : ''} ${cardEditing ? 'cursor-pointer' : ''}`}>
                         <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Match {mi + 1}</span>
                         <span className="min-w-0 truncate text-xs sm:text-sm">
                           {f.winner ? (
@@ -852,14 +889,20 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       {koStages.map((st) => {
         const winner = validWinner(st.key, st.a, st.b);
         const score = (knockoutScores[st.key] || '').replace('/', '-');
-        const editing = editTabs.fixtures && koDraft?.key === st.key && st.a != null && st.b != null;
-        const openEdit = () => { if (editTabs.fixtures && st.a != null && st.b != null && !editing) { setKoError(''); setKoDraft({ key: st.key, winner: winner ? String(winner) : '', score }); } };
+        const cardEditing = cardEditKey === `ko:${st.key}`;
+        const editing = cardEditing && koDraft?.key === st.key && st.a != null && st.b != null;
+        const openEdit = () => { if (cardEditing && st.a != null && st.b != null && !editing) { setKoError(''); setKoDraft({ key: st.key, winner: winner ? String(winner) : '', score }); } };
         return (
           <article key={st.key} className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 ring-1 ring-amber-500/40 dark:ring-slate-700 border-b-4 border-slate-300/70 dark:border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_-12px_rgba(15,23,42,0.35),0_22px_35px_-20px_rgba(15,23,42,0.55),0_10px_18px_-12px_rgba(15,23,42,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-10px_18px_-12px_rgba(0,0,0,0.8),0_22px_35px_-18px_rgba(0,0,0,0.9)]">
             <div className="flex items-center gap-2 px-3.5 sm:px-5 pt-3">
               {chip(st.label, true)}
+              <button type="button" title={cardEditing ? 'Close card edit' : 'Edit this match'} aria-label={cardEditing ? 'Close card edit' : 'Edit this match'} aria-pressed={cardEditing}
+                onClick={(e) => { e.stopPropagation(); if (cardEditing) { setCardEditKey(null); setKoDraft(null); setKoError(''); } else { setCardEditKey(`ko:${st.key}`); if (st.a != null && st.b != null) { setKoError(''); setKoDraft({ key: st.key, winner: winner ? String(winner) : '', score }); } } }}
+                className={`ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 cursor-pointer transition-colors ${cardEditing ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700 hover:ring-emerald-600/40'}`}>
+                <Settings className={`h-4 w-4 ${cardEditing ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
+              </button>
             </div>
-            <div onClick={openEdit} className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-5 py-3.5 ${editTabs.fixtures && st.a != null ? 'cursor-pointer' : ''}`}>
+            <div onClick={openEdit} className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-5 py-3.5 ${cardEditing && st.a != null ? 'cursor-pointer' : ''}`}>
               {side(st.a, 'left', winner != null && winner === st.a, st.aPh)}
               {score ? centre(score, 'Result', true) : centre('VS')}
               {side(st.b, 'right', winner != null && winner === st.b, st.bPh)}
@@ -923,16 +966,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     </div>
   );
 
-  const gearBar = (t: Tab) => (
-    <div className="flex items-center justify-end">
-      <button type="button" title={editTabs[t] ? 'View mode' : 'Edit mode'}
-        onClick={() => { if (t === 'fixtures' && editTabs.fixtures) { setDraft(null); setManageDraft(null); setDraftError(''); } setEditTabs((m) => ({ ...m, [t]: !m[t] })); }}
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black cursor-pointer transition-colors ${editTabs[t] ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:border-emerald-600 hover:text-emerald-700'}`}>
-        <Settings className={`w-4 h-4 ${editTabs[t] ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
-        {editTabs[t] ? 'Edit Mode On' : 'Edit'}
-      </button>
-    </div>
-  );
 
   // ---- Live Match ----
   const [liveFixtureId, setLiveFixtureId] = useState<string>('');
@@ -1301,7 +1334,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           <Trophy className="w-6 h-6 text-emerald-600 dark:text-emerald-400" /> Tournament
         </h1>
         <span className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-black shadow-md shadow-emerald-600/30">Badminton</span>
-        <button type="button" title="Tournament Settings" aria-label="Tournament Settings" onClick={() => setSettingsOpen(true)}
+        <button type="button" title="Tournament Settings" aria-label="Tournament Settings" onClick={openSettings}
           className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 shadow-xs cursor-pointer transition-colors hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300">
           <Settings className="w-5 h-5" />
         </button>
@@ -1420,7 +1453,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                     </div>
                   </div>
                 ) : (
-                  <p className="px-4 py-4 text-sm font-bold text-slate-500 dark:text-slate-400">No match is scheduled for today. Set a date and time for a set in Fixtures edit mode and it will appear here.</p>
+                  <p className="px-4 py-4 text-sm font-bold text-slate-500 dark:text-slate-400">No match is scheduled for today. Set a date and time for a set with the gear icon on its Fixtures card and it will appear here.</p>
                 )}
               </section>
             );
@@ -1453,7 +1486,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
       {tab === 'teams' && (
         <div className="space-y-3">
-          {gearBar('teams')}
           {(teams.filter((t) => t.group === 'A').length !== settings.groupSize || teams.filter((t) => t.group === 'B').length !== settings.groupSize) && (
             <p className="text-xs font-bold text-red-600">
               Each group should have {settings.groupSize} teams — Group A currently has {teams.filter((t) => t.group === 'A').length} and Group B has {teams.filter((t) => t.group === 'B').length}.
@@ -1564,14 +1596,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             })}
           </div>
           <p className="text-[11px] font-semibold text-slate-400">
-            Select a team to view its players. In edit mode you can change the team name and Max Strength and add or remove members — the same person cannot be in two teams. Groups can only be changed from the Group tab.
+            Select a team to view its players. With Edit Mode on (Tournament Settings) you can change the team name and Max Strength and add or remove members — the same person cannot be in two teams. Groups can only be changed from the Group tab.
           </p>
         </div>
       )}
 
       {tab === 'group' && (
         <div className="space-y-3">
-          {gearBar('group')}
           {(teams.filter((t) => t.group === 'A').length !== settings.groupSize || teams.filter((t) => t.group === 'B').length !== settings.groupSize) && (
             <p className="text-xs font-bold text-red-600">
               Each group should have {settings.groupSize} teams — Group A currently has {teams.filter((t) => t.group === 'A').length} and Group B has {teams.filter((t) => t.group === 'B').length}.
@@ -1609,18 +1640,17 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             })}
           </div>
           <p className="text-[11px] font-semibold text-slate-400">
-            Turn on edit mode with the gear icon to change a team's group.
+            Turn on Edit Mode in Tournament Settings to change a team's group.
           </p>
         </div>
       )}
 
       {tab === 'fixtures' && (
         <div className="space-y-4">
-          {gearBar('fixtures')}
           {fixturesCards()}
           <p className="text-[11px] font-semibold text-slate-400">
             Sets alternate between Group A and Group B. Three matches make one set (Match 1, 2 and 3); the first team to win two matches wins the set. Once a set is decided it collapses to a single row showing the result (2-1 or 2-0) — select the card to view the match results.
-            {edit && ' Use Manage Teams on a card to change the group or teams once for all three matches; select a match row to enter the winner and result only. Result format is Team 1 points - Team 2 points (15-21 if Team 2 won); the winner must score at least 21 points with a margin of at least 2.'}
+            {' Use the gear icon on a card to edit that card: date and time, Manage Teams (group or teams, once for all three matches), and each match row for the winner and result only. Cards are ordered by date and time. Result format is Team 1 points - Team 2 points (15-21 if Team 2 won); the winner must score at least 21 points with a margin of at least 2.'}
           </p>
         </div>
       )}
@@ -1713,16 +1743,20 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         const labCls = 'text-sm font-bold text-slate-700 dark:text-slate-200';
         const subCls = 'block text-[11px] font-semibold text-slate-400';
         const headCls = 'pt-4 pb-1 text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300';
-        const set = (patch: Partial<TournamentSettings>) => {
-          const next = { ...settings, ...patch };
-          const patchState: Partial<State> = { settings: next };
-          if (patch.teamSize != null) {
-            patchState.teams = teams.map((t) => ({ ...t, maxStrength: Math.max(t.members.length, patch.teamSize!) }));
+        const draft = settingsDraft ?? settings;
+        const set = (patch: Partial<TournamentSettings>) => setSettingsDraft({ ...draft, ...patch });
+        const saveSettings = () => {
+          const patchState: Partial<State> = { settings: draft };
+          if (draft.teamSize !== settings.teamSize) {
+            patchState.teams = teams.map((t) => ({ ...t, maxStrength: Math.max(t.members.length, draft.teamSize) }));
           }
-          if (patch.knockoutFormat && patch.knockoutFormat !== settings.knockoutFormat) {
+          if (draft.knockoutFormat !== settings.knockoutFormat) {
             patchState.knockout = {}; patchState.knockoutScores = {};
           }
           apply(patchState);
+          setEditMode(editDraft);
+          if (!editDraft) { setMemberEditTeam(null); }
+          closeSettings();
         };
         const num = (label: string, sub: string, value: number, min: number, max: number, fn: (v: number) => void) => (
           <div className={rowCls}>
@@ -1741,39 +1775,44 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
         );
         return (
-          <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4" onClick={() => setSettingsOpen(false)}>
+          <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4" onClick={closeSettings}>
             <div role="dialog" aria-label="Tournament Settings" onClick={(e) => e.stopPropagation()}
               className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 shadow-2xl ring-1 ring-slate-200 dark:ring-slate-700">
               <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-gradient-to-r from-emerald-700 to-emerald-600 px-5 py-4 text-white">
                 <Settings className="h-5 w-5" />
                 <h2 className="text-base font-black">Tournament Settings</h2>
-                <button type="button" aria-label="Close settings" onClick={() => setSettingsOpen(false)}
+                <button type="button" aria-label="Close settings" onClick={closeSettings}
                   className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 cursor-pointer hover:bg-white/25">
                   <X className="h-5 w-5" />
                 </button>
               </header>
               <div className="divide-y divide-slate-100 dark:divide-slate-800 px-5 pb-5">
                 <section>
+                  <h3 className={headCls}>Edit Mode</h3>
+                  {toggle('Edit Mode', editDraft, setEditDraft)}
+                  <p className="pb-2 text-[11px] font-semibold text-slate-400">Turn Edit Mode on and press Save to edit teams and groups. Fixture cards are edited with the gear icon on each card. Changes in this window apply everywhere only after Save; Cancel discards them.</p>
+                </section>
+                <section>
                   <h3 className={headCls}>Teams &amp; Groups</h3>
-                  {num('Team Size', 'Players per team (Max Strength for every team)', settings.teamSize, 1, 10, (v) => set({ teamSize: v }))}
-                  {num('Group Size', 'Teams in each group (Group A / Group B)', settings.groupSize, 2, 6, (v) => set({ groupSize: v }))}
+                  {num('Team Size', 'Players per team (Max Strength for every team)', draft.teamSize, 1, 10, (v) => set({ teamSize: v }))}
+                  {num('Group Size', 'Teams in each group (Group A / Group B)', draft.groupSize, 2, 6, (v) => set({ groupSize: v }))}
                 </section>
                 <section>
                   <h3 className={headCls}>Points Table Rules</h3>
-                  {num('Points per Match Win', 'Added to the table for every match win', settings.pointsPerMatchWin, 0, 10, (v) => set({ pointsPerMatchWin: v }))}
-                  {num('Points per Set Win', 'Points for winning a set', settings.pointsPerSetWin, 0, 10, (v) => set({ pointsPerSetWin: v }))}
-                  {num('Straight-Loss Average Penalty', 'Deducted from Average Points for each 0-2 set loss', settings.straightLossAvgPenalty, 0, 5, (v) => set({ straightLossAvgPenalty: v }))}
-                  {toggle('Show Set Played', settings.showSetPlayed, (v) => set({ showSetPlayed: v }))}
-                  {toggle('Show Set Win', settings.showSetWin, (v) => set({ showSetWin: v }))}
-                  {toggle('Show Match Win', settings.showMatchWin, (v) => set({ showMatchWin: v }))}
-                  {toggle('Show Average Points', settings.showAveragePoints, (v) => set({ showAveragePoints: v }))}
-                  <p className="pb-2 text-[11px] font-semibold text-slate-400">Ranking: Points{settings.showAveragePoints ? ', then Average Points (total points scored ÷ matches played, minus the straight-loss penalty)' : ''}. When Average Points is off it is also removed from the tiebreak.</p>
+                  {num('Points per Match Win', 'Added to the table for every match win', draft.pointsPerMatchWin, 0, 10, (v) => set({ pointsPerMatchWin: v }))}
+                  {num('Points per Set Win', 'Points for winning a set', draft.pointsPerSetWin, 0, 10, (v) => set({ pointsPerSetWin: v }))}
+                  {num('Straight-Loss Average Penalty', 'Deducted from Average Points for each 0-2 set loss', draft.straightLossAvgPenalty, 0, 5, (v) => set({ straightLossAvgPenalty: v }))}
+                  {toggle('Show Set Played', draft.showSetPlayed, (v) => set({ showSetPlayed: v }))}
+                  {toggle('Show Set Win', draft.showSetWin, (v) => set({ showSetWin: v }))}
+                  {toggle('Show Match Win', draft.showMatchWin, (v) => set({ showMatchWin: v }))}
+                  {toggle('Show Average Points', draft.showAveragePoints, (v) => set({ showAveragePoints: v }))}
+                  <p className="pb-2 text-[11px] font-semibold text-slate-400">Ranking: Points{draft.showAveragePoints ? ', then Average Points (total points scored ÷ matches played, minus the straight-loss penalty)' : ''}. When Average Points is off it is also removed from the tiebreak.</p>
                 </section>
                 <section>
                   <h3 className={headCls}>Match Rules</h3>
-                  {num('Winning Points', 'Points needed to win a match', settings.winningPoints, 5, 50, (v) => set({ winningPoints: v }))}
-                  {num('Winning Margin', 'Minimum point difference at the end', settings.winningMargin, 1, 10, (v) => set({ winningMargin: v }))}
-                  {num('Point Cap', 'Match ends at this score (deuce cap)', settings.pointCap, 5, 60, (v) => set({ pointCap: v }))}
+                  {num('Winning Points', 'Points needed to win a match', draft.winningPoints, 5, 50, (v) => set({ winningPoints: v }))}
+                  {num('Winning Margin', 'Minimum point difference at the end', draft.winningMargin, 1, 10, (v) => set({ winningMargin: v }))}
+                  {num('Point Cap', 'Match ends at this score (deuce cap)', draft.pointCap, 5, 60, (v) => set({ pointCap: v }))}
                 </section>
                 <section>
                   <h3 className={headCls}>Knockout Rules</h3>
@@ -1783,14 +1822,14 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                       { id: 'semifinal' as const, label: 'Semi Final Format', sub: 'Semi Final 1 • Semi Final 2 • Final' },
                     ]).map((o) => (
                       <button key={o.id} type="button" onClick={() => set({ knockoutFormat: o.id })}
-                        className={`rounded-2xl px-3 py-3 text-left cursor-pointer ring-1 ${settings.knockoutFormat === o.id ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 ring-slate-200 dark:ring-slate-700'}`}>
+                        className={`rounded-2xl px-3 py-3 text-left cursor-pointer ring-1 ${draft.knockoutFormat === o.id ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 ring-slate-200 dark:ring-slate-700'}`}>
                         <span className="block text-sm font-black">{o.label}</span>
-                        <span className={`mt-0.5 block text-[11px] font-semibold ${settings.knockoutFormat === o.id ? 'text-emerald-100' : 'text-slate-400'}`}>{o.sub}</span>
+                        <span className={`mt-0.5 block text-[11px] font-semibold ${draft.knockoutFormat === o.id ? 'text-emerald-100' : 'text-slate-400'}`}>{o.sub}</span>
                       </button>
                     ))}
                   </div>
                   <p className="pb-2 text-[11px] font-semibold text-slate-400">
-                    {settings.knockoutFormat === 'qualifier'
+                    {draft.knockoutFormat === 'qualifier'
                       ? 'Qualifier 1: Group A Champion vs Group B Champion (winner to Final, loser to Qualifier 2). Eliminator: runners-up (loser out). Qualifier 2 winner meets Qualifier 1 winner in the Final.'
                       : 'Semi Final 1: Group A Champion vs Group B Runner-up. Semi Final 2: Group B Champion vs Group A Runner-up. Winners meet in the Final.'}
                     {' '}Changing the format resets knockout picks.
@@ -1801,13 +1840,19 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   <div className={rowCls}>
                     <span className={labCls}>Reset Tournament<span className={subCls}>Clear all winners, scores and knockout picks</span></span>
                     <button type="button"
-                      onClick={() => { if (window.confirm('Reset the tournament and clear all winners and scores?')) { apply({ fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, liveMatches: {} }); setSettingsOpen(false); } }}
+                      onClick={() => { if (window.confirm('Reset the tournament and clear all winners and scores?')) { apply({ fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, liveMatches: {} }); closeSettings(); } }}
                       className="flex shrink-0 items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-900 px-3 py-2 text-xs font-black text-red-600 cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/40">
                       <RotateCcw className="h-3.5 w-3.5" /> Reset
                     </button>
                   </div>
                 </section>
               </div>
+              <footer className="sticky bottom-0 z-10 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-3.5">
+                <button type="button" onClick={closeSettings}
+                  className="rounded-xl px-4 py-2.5 text-sm font-black text-slate-500 ring-1 ring-slate-200 dark:ring-slate-700 bg-white dark:bg-slate-800 cursor-pointer">Cancel</button>
+                <button type="button" onClick={saveSettings}
+                  className="rounded-xl px-6 py-2.5 text-sm font-black text-white bg-emerald-600 shadow-md shadow-emerald-600/30 cursor-pointer">Save</button>
+              </footer>
             </div>
           </div>
         );

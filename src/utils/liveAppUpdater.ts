@@ -80,10 +80,10 @@ function showUpdatingToastAndReload(targetSig: string) {
   } catch {}
 
   pendingUpdateSig = targetSig;
-  // Web update = auto reload (no install, no prompt). Install prompt only
-  // when APK/EXE shell versionCode changes (main.tsx checkNativeAppUpdate).
-  setTimeout(() => applyPendingUpdate(targetSig), 600);
-  return;
+  // Web update: show the "New version available / Update Now" popup like
+  // the other apps — no silent auto reload. Update Now reloads onto the
+  // latest build. (APK/EXE shell updates keep their own install prompt in
+  // main.tsx checkNativeAppUpdate.)
 
   // If the overlay is already rendered, just keep its latest targetSig updated
   if (activeBannerEl && document.body?.contains(activeBannerEl)) {
