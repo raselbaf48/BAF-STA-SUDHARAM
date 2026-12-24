@@ -27,14 +27,14 @@ interface LiveEvent { kind: 'point' | 'alter'; team: number; player: string; a: 
 interface LiveMatch { a: number; b: number; serving: 'a' | 'b'; swappedA: boolean; swappedB: boolean; history: LiveEvent[]; finished: boolean; started?: boolean; firstServe?: 'a' | 'b'; }
 interface TournamentSettings {
   teamSize: number; groupSize: number;
-  pointsPerMatchWin: number; pointsPerSetWin: number; rulesVersion: number;
+  pointsPerMatchWin: number; pointsPerSetWin: number; straightLossPenalty: number; rulesVersion: number;
   showSetPlayed: boolean; showSetWin: boolean; showSetLost: boolean; showAveragePoints: boolean;
   knockoutFormat: 'qualifier' | 'semifinal';
   winningPoints: number; winningMargin: number; pointCap: number;
 }
 const DEFAULT_SETTINGS: TournamentSettings = {
   teamSize: 2, groupSize: 3,
-  pointsPerMatchWin: 0, pointsPerSetWin: 3, rulesVersion: 2,
+  pointsPerMatchWin: 0, pointsPerSetWin: 3, straightLossPenalty: 0, rulesVersion: 3,
   showSetPlayed: true, showSetWin: true, showSetLost: true, showAveragePoints: true,
   knockoutFormat: 'qualifier', winningPoints: 21, winningMargin: 2, pointCap: 30,
 };
@@ -94,11 +94,18 @@ function normalise(p: any): State | null {
   if (!p || typeof p !== 'object') return null;
   const settings: TournamentSettings = { ...DEFAULT_SETTINGS, ...(p.settings && typeof p.settings === 'object' ? p.settings : {}) };
   // Rules v2 (2026-12-24): set win = 3 points, match win = no points,
-  // Average Points = total scored / matches played (no penalty).
+  // Average Points = total scored / matches played, minus the optional
+  // Straight-Loss Average Penalty (Settings, default 0).
   if (!p.settings || Number(p.settings.rulesVersion) < 2) {
     settings.pointsPerMatchWin = 0;
     settings.pointsPerSetWin = 3;
-    settings.rulesVersion = 2;
+  }
+  // Rules v3: penalty system returns as a Settings option, default 0 so
+  // nothing applies until it is set and saved there. Any penalty value
+  // saved by the short-lived earlier version is reset to 0 once.
+  if (!p.settings || Number(p.settings.rulesVersion) < 3) {
+    settings.straightLossPenalty = 0;
+    settings.rulesVersion = 3;
   }
   const rawTeams = Array.isArray(p.teams) && p.teams.length ? p.teams : DEFAULT_TEAMS;
   const teams: Team[] = DEFAULT_TEAMS.map((d) => {
@@ -149,7 +156,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'teams', label: 'Teams' },
   { id: 'group', label: 'Group' },
   { id: 'fixtures', label: 'Fixtures' },
-  { id: 'live', label: '🔴 Live Match' },
+  { id: 'live', label: 'Live Match' },
   { id: 'points', label: 'Points Table' },
   { id: 'knockout', label: 'Knockout' },
 ];
@@ -303,7 +310,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // ---- standings per group + Average Points ----
   const standingsOf = (g: Group) => {
     const rows = teams.filter((t) => t.group === g).map((t) => ({
-      team: t, setPlayed: 0, setWin: 0, setLost: 0, matchWin: 0, matchPlayed: 0, scored: 0, points: 0, pf: 0, pa: 0,
+      team: t, setPlayed: 0, setWin: 0, setLost: 0, straightLosses: 0, matchWin: 0, matchPlayed: 0, scored: 0, points: 0, pf: 0, pa: 0,
     }));
     const byId = new Map<number, typeof rows[number]>(rows.map((r) => [r.team.id, r]));
     for (const s of sets.filter((x) => x.group === g && x.decided)) {
@@ -313,7 +320,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       const w = s.winner != null ? byId.get(s.winner) : undefined;
       if (w) { w.setWin++; w.points += settings.pointsPerSetWin; }
       const l = s.winner != null ? byId.get(s.winner === s.a ? s.b : s.a) : undefined;
-      if (l) l.setLost++;
+      if (l) { l.setLost++; if (Math.min(s.winsA, s.winsB) === 0) l.straightLosses++; }
     }
     for (const f of fixtures.filter((x) => x.group === g)) {
       if (f.winner !== f.a && f.winner !== f.b) continue;
@@ -331,9 +338,10 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       }
     }
     return rows
-      // Average Points = total points scored / matches played.
-      // Ranking: Points first, then Average Points.
-      .map((r) => ({ ...r, avgPoints: r.matchPlayed ? r.pf / r.matchPlayed : 0 }))
+      // Avg = total points scored / matches played, minus the Settings
+      // Straight-Loss Average Penalty for each straight 0-2 set loss
+      // (default penalty 0 = no deduction). Ranking: Point, then Avg.
+      .map((r) => ({ ...r, avgPoints: r.matchPlayed ? r.pf / r.matchPlayed - (settings.straightLossPenalty || 0) * r.straightLosses : 0 }))
       .sort((x, y) => y.points - x.points || (settings.showAveragePoints ? y.avgPoints - x.avgPoints : 0) || x.team.id - y.team.id);
   };
   // settings MUST be a dependency: Points/Average Points are computed
@@ -976,7 +984,10 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const activeLiveFixture = activeLiveKey && activeLiveKey !== 'custom' ? fixtures.find((f) => f.id === activeLiveKey) : undefined;
   const effectiveLiveFixtureId = activeLiveKey || liveFixtureId;
   const isCustomLive = effectiveLiveFixtureId === 'custom';
-  const liveFixture = isCustomLive ? undefined : (fixtures.find((f) => f.id === effectiveLiveFixtureId) || fixtures.find((f) => !f.winner) || fixtures[0]);
+  const isNoNeeded = (f: Fixture) => !f.winner && f.matchInSet === 3 && !!sets.find((st) => st.matches.some((m) => m.id === f.id))?.decided;
+  const nextPlayableFixture = sets.flatMap((st) => [...st.matches].sort((x, y) => x.matchInSet - y.matchInSet)).find((f) => !f.winner && !isNoNeeded(f));
+  const selectedLiveFixture = fixtures.find((f) => f.id === effectiveLiveFixtureId);
+  const liveFixture = isCustomLive ? undefined : (selectedLiveFixture && !selectedLiveFixture.winner && !isNoNeeded(selectedLiveFixture) ? selectedLiveFixture : (nextPlayableFixture || selectedLiveFixture || fixtures[0]));
   const goLive = (fixtureId: string) => {
     if (activeLiveKey && activeLiveKey !== fixtureId) return;
     setLiveFixtureId(fixtureId);
@@ -990,6 +1001,18 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const liveTeamName = (side: 'a' | 'b') => isCustomLive ? (side === 'a' ? 'Practice A' : 'Practice B') : teamName(liveTeamId(side));
   const liveTeamNameById = (id: number) => id === -1 ? 'Practice A' : id === -2 ? 'Practice B' : teamName(id);
   const [customNameInput, setCustomNameInput] = useState('');
+  const [voiceAnnounce, setVoiceAnnounce] = useState(() => { try { return localStorage.getItem('baf_badminton_voice_announce') !== 'off'; } catch { return true; } });
+  const toggleVoiceAnnounce = () => setVoiceAnnounce((v) => { try { localStorage.setItem('baf_badminton_voice_announce', v ? 'off' : 'on'); } catch { /* ignore */ } if (v) { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } } return !v; });
+  const announcePoint = (a: number, b: number, finished: boolean) => {
+    if (!voiceAnnounce || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const winnerText = finished ? ` ${liveTeamName(liveWin(a, b) ? 'a' : 'b')} wins the match.` : '';
+      const u = new SpeechSynthesisUtterance(`Point. ${liveTeamName('a')} ${a}. ${liveTeamName('b')} ${b}.${winnerText}`);
+      u.lang = 'en-US'; u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch { /* voice is optional */ }
+  };
   const setCustomPlayer = (side: 'a' | 'b', idx: number, name: string) => {
     const next = { a: [...customLive.a], b: [...customLive.b] };
     next[side][idx] = name;
@@ -1030,7 +1053,9 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     // matching the new score parity (even = right court, odd = left court)
     // serves next.
     const ownServe = live.serving === side;
-    saveLive({ ...live, a, b, serving: side, finished: liveWin(a, b) || liveWin(b, a),
+    const finishedNow = liveWin(a, b) || liveWin(b, a);
+    announcePoint(a, b, finishedNow);
+    saveLive({ ...live, a, b, serving: side, finished: finishedNow,
       swappedA: ownServe && side === 'a' ? !live.swappedA : live.swappedA,
       swappedB: ownServe && side === 'b' ? !live.swappedB : live.swappedB,
       history: [...live.history, { kind: 'point', team: teamId, player, a, b, altered: ownServe, server, receiver, status: ownServe ? 'Point' : 'Lose', at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }] });
@@ -1168,11 +1193,19 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     return (
       <div className="space-y-4">
         {!liveInProgress && (
+          <div className="flex items-center justify-between gap-2 rounded-2xl bg-white dark:bg-slate-900 px-3 py-2 ring-1 ring-slate-200 dark:ring-slate-800">
+            <span className="text-xs font-black text-slate-600 dark:text-slate-300">Voice Announcement</span>
+            <button type="button" onClick={toggleVoiceAnnounce} aria-pressed={voiceAnnounce}
+              className={`rounded-full px-3 py-1.5 text-[11px] font-black cursor-pointer ${voiceAnnounce ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>{voiceAnnounce ? '🔊 On' : '🔇 Off'}</button>
+          </div>
+        )}
+        {!liveInProgress && (
           <CustomSelect value={isCustomLive ? 'custom' : liveFixture!.id} onChange={(e) => setLiveFixtureId(e.target.value)} aria-label="Select live match"
             className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-800 dark:text-white">
             {[...fixtures].sort((x, y) => x.no - y.no).map((f) => {
               const setIdx = sets.findIndex((st) => st.matches.some((m) => m.id === f.id));
-              return <option key={f.id} value={f.id} disabled={!!f.winner}>Set {String(setIdx + 1).padStart(2, '0')} / Match {String(f.matchInSet).padStart(2, '0')}</option>;
+              const noNeeded = isNoNeeded(f);
+              return <option key={f.id} value={f.id} disabled={!!f.winner || noNeeded}>Set {String(setIdx + 1).padStart(2, '0')} / Match {String(f.matchInSet).padStart(2, '0')}{noNeeded ? ' — No Needed' : ''}</option>;
             })}
             <option value="custom">Custom</option>
           </CustomSelect>
@@ -1344,6 +1377,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap cursor-pointer transition-colors ${
               tab === t.id ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300'}`}>
+            {t.id === 'live' && <span aria-hidden="true" className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-red-500 align-middle ${activeLive ? 'animate-pulse shadow-[0_0_0_4px_rgba(239,68,68,0.25)]' : ''}`} />}
             {t.label}
           </button>
         ))}
@@ -1415,8 +1449,10 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                             </span>
                             <span><span className="inline-flex rounded-full bg-emerald-600/10 px-2 py-1 text-[10px] font-black text-emerald-700 ring-1 ring-emerald-600/15 dark:text-emerald-300">{st.group}</span></span>
                             <span className="min-w-0">
-                              <span className="block truncate text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                                {teamName(st.a)} <span className="mx-0.5 text-[9px] font-black uppercase tracking-widest text-slate-400">vs</span> {teamName(st.b)}
+                              <span className="block text-xs sm:text-sm font-black leading-tight text-slate-900 dark:text-white">
+                                <span className="block truncate sm:inline">{teamName(st.a)}</span>
+                                <span className="block text-[9px] font-black uppercase tracking-widest text-slate-400 sm:mx-1 sm:inline">Vs</span>
+                                <span className="block truncate sm:inline">{teamName(st.b)}</span>
                               </span>
                               <span className="mt-0.5 block text-[10px] font-bold text-slate-400">Set - {String(setIdx + 1).padStart(2, '0')}{nextFixture && !st.decided ? ` • Match - ${String(nextFixture.matchInSet).padStart(2, '0')}` : ''}</span>
                             </span>
@@ -1658,7 +1694,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           {pointsTable('A', standingsA, doneA)}
           {pointsTable('B', standingsB, doneB)}
           <p className="text-[11px] font-semibold text-slate-400">
-            One set win = {settings.pointsPerSetWin} points, match win = {settings.pointsPerMatchWin} points.{settings.showAveragePoints ? ` Avg = total points scored ÷ matches played.` : ''} {isSemi ? 'The group champion and runner-up advance to the Semi Finals.' : 'The group champion advances to Qualifier 1 and the runner-up to the Eliminator.'}
+            One set win = {settings.pointsPerSetWin} points, match win = {settings.pointsPerMatchWin} points.{settings.showAveragePoints ? ` Avg = total points scored ÷ matches played${settings.straightLossPenalty ? `, minus ${settings.straightLossPenalty} for each straight 0-2 set loss` : ''}.` : ''} {isSemi ? 'The group champion and runner-up advance to the Semi Finals.' : 'The group champion advances to Qualifier 1 and the runner-up to the Eliminator.'}
           </p>
         </div>
       )}
@@ -1797,6 +1833,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   <h3 className={headCls}>Points Table Rules</h3>
                   {num('Points per Match Win', 'Added to the table for every match win', draft.pointsPerMatchWin, 0, 10, (v) => set({ pointsPerMatchWin: v }))}
                   {num('Points per Set Win', 'Points for winning a set', draft.pointsPerSetWin, 0, 10, (v) => set({ pointsPerSetWin: v }))}
+                  {num('Straight-Loss Average Penalty', 'Deducted from Avg for each 0-2 set loss (0 = off)', draft.straightLossPenalty ?? 0, 0, 10, (v) => set({ straightLossPenalty: v }))}
                   {toggle('Show Set Played', draft.showSetPlayed, (v) => set({ showSetPlayed: v }))}
                   {toggle('Show Win', draft.showSetWin, (v) => set({ showSetWin: v }))}
                   {toggle('Show Lost', draft.showSetLost, (v) => set({ showSetLost: v }))}
