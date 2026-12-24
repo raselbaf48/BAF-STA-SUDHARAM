@@ -25,7 +25,20 @@ interface Fixture {
 }
 interface LiveEvent { kind: 'point' | 'alter'; team: number; player: string; a: number; b: number; at: string; altered?: boolean; server?: string; receiver?: string; status?: 'Point' | 'Lose'; }
 interface LiveMatch { a: number; b: number; serving: 'a' | 'b'; swappedA: boolean; swappedB: boolean; history: LiveEvent[]; finished: boolean; started?: boolean; firstServe?: 'a' | 'b'; }
-interface State { teams: Team[]; fixtures: Fixture[]; knockout: Record<string, number>; knockoutScores: Record<string, string>; customPlayers: string[]; liveMatches: Record<string, LiveMatch>; customLive: { a: string[]; b: string[] }; updatedAt: string; }
+interface TournamentSettings {
+  teamSize: number; groupSize: number;
+  pointsPerMatchWin: number; pointsPerSetWin: number; straightLossAvgPenalty: number; rulesVersion: number;
+  showSetPlayed: boolean; showSetWin: boolean; showMatchWin: boolean; showAveragePoints: boolean;
+  knockoutFormat: 'qualifier' | 'semifinal';
+  winningPoints: number; winningMargin: number; pointCap: number;
+}
+const DEFAULT_SETTINGS: TournamentSettings = {
+  teamSize: 2, groupSize: 3,
+  pointsPerMatchWin: 0, pointsPerSetWin: 3, straightLossAvgPenalty: 1, rulesVersion: 2,
+  showSetPlayed: true, showSetWin: true, showMatchWin: true, showAveragePoints: true,
+  knockoutFormat: 'qualifier', winningPoints: 21, winningMargin: 2, pointCap: 30,
+};
+interface State { settings: TournamentSettings; teams: Team[]; fixtures: Fixture[]; knockout: Record<string, number>; knockoutScores: Record<string, string>; customPlayers: string[]; liveMatches: Record<string, LiveMatch>; customLive: { a: string[]; b: string[] }; updatedAt: string; }
 
 const DEFAULT_TEAMS: Team[] = [
   { id: 1, name: 'Team 1', players: 'Flt Lt Ahsan / Snk Hedayet', members: ['Flt Lt Ahsan','Snk Hedayet'], maxStrength: 2, group: 'A' },
@@ -79,6 +92,15 @@ function buildFixtures(teams: Team[], prev: Fixture[] = []): Fixture[] {
 /** Normalise any stored/cloud payload; old league data resets to group format. */
 function normalise(p: any): State | null {
   if (!p || typeof p !== 'object') return null;
+  const settings: TournamentSettings = { ...DEFAULT_SETTINGS, ...(p.settings && typeof p.settings === 'object' ? p.settings : {}) };
+  // Rules v2 (2026-12-24): set win = 3 points, match win = no points,
+  // a straight 0-2 set loss deducts 1 from Average Points.
+  if (!p.settings || Number(p.settings.rulesVersion) < 2) {
+    settings.pointsPerMatchWin = 0;
+    settings.pointsPerSetWin = 3;
+    settings.straightLossAvgPenalty = 1;
+    settings.rulesVersion = 2;
+  }
   const rawTeams = Array.isArray(p.teams) && p.teams.length ? p.teams : DEFAULT_TEAMS;
   const teams: Team[] = DEFAULT_TEAMS.map((d) => {
     const t = rawTeams.find((x: any) => x?.id === d.id) || {};
@@ -96,14 +118,14 @@ function normalise(p: any): State | null {
   const isGroupFormat = p.format === FORMAT && Array.isArray(p.fixtures)
     && p.fixtures.every((f: any) => f && (f.group === 'A' || f.group === 'B') && f.setKey && f.matchInSet);
   if (isGroupFormat) {
-    return { teams, fixtures: p.fixtures, knockout: p.knockout || {}, knockoutScores: p.knockoutScores || {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
+    return { settings, teams, fixtures: p.fixtures, knockout: p.knockout || {}, knockoutScores: p.knockoutScores || {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
   }
   // Old single-league / winners-only data: keep team names, reset fixtures.
-  return { teams, fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
+  return { settings, teams, fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
 }
 
 function loadState(): State {
-  const base: State = { teams: DEFAULT_TEAMS, fixtures: buildFixtures(DEFAULT_TEAMS), knockout: {}, knockoutScores: {}, customPlayers: [], liveMatches: {}, customLive: { a: ['', ''], b: ['', ''] }, updatedAt: '' };
+  const base: State = { settings: DEFAULT_SETTINGS, teams: DEFAULT_TEAMS, fixtures: buildFixtures(DEFAULT_TEAMS), knockout: {}, knockoutScores: {}, customPlayers: [], liveMatches: {}, customLive: { a: ['', ''], b: ['', ''] }, updatedAt: '' };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return base;
@@ -141,6 +163,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const [expandedSets, setExpandedSets] = useState<Set<string>>(new Set());
   const [state, setState] = useState<State>(loadState);
   const { teams, fixtures, knockout, knockoutScores } = state;
+  const settings: TournamentSettings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const teamById = (id?: number | null) => teams.find((t) => t.id === id) || null;
   const teamName = (id?: number | null, ph = '—') => teamById(id)?.name || ph;
 
@@ -159,7 +183,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             ...Object.fromEntries(next.fixtures.filter((f) => f.winner).map((f) => [f.id, f.winner])),
             ...next.knockout,
           }),
-          tournament: JSON.stringify({ format: FORMAT, teams: next.teams, fixtures: next.fixtures, knockout: next.knockout, knockoutScores: next.knockoutScores, customPlayers: next.customPlayers, liveMatches: next.liveMatches, customLive: next.customLive }),
+          tournament: JSON.stringify({ format: FORMAT, settings: next.settings, teams: next.teams, fixtures: next.fixtures, knockout: next.knockout, knockoutScores: next.knockoutScores, customPlayers: next.customPlayers, liveMatches: next.liveMatches, customLive: next.customLive }),
           updatedAt: next.updatedAt,
         }, { merge: true });
       } catch (e) { console.warn('[Tournament] cloud push failed (kept local):', e); }
@@ -249,7 +273,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // ---- standings per group + Average Points ----
   const standingsOf = (g: Group) => {
     const rows = teams.filter((t) => t.group === g).map((t) => ({
-      team: t, setPlayed: 0, setWin: 0, matchWin: 0, matchPlayed: 0, scored: 0, points: 0, pf: 0, pa: 0,
+      team: t, setPlayed: 0, setWin: 0, matchWin: 0, matchPlayed: 0, scored: 0, points: 0, pf: 0, pa: 0, straightLosses: 0,
     }));
     const byId = new Map<number, typeof rows[number]>(rows.map((r) => [r.team.id, r]));
     for (const s of sets.filter((x) => x.group === g && x.decided)) {
@@ -257,14 +281,21 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (ra) ra.setPlayed++;
       if (rb) rb.setPlayed++;
       const w = s.winner != null ? byId.get(s.winner) : undefined;
-      if (w) { w.setWin++; }
+      if (w) { w.setWin++; w.points += settings.pointsPerSetWin; }
+      // Straight 0-2 set loss: Average Points penalty (per such set).
+      const loserId = s.winner === s.a ? s.b : s.winner === s.b ? s.a : null;
+      const loserWins = s.winner === s.a ? s.winsB : s.winsA;
+      if (loserId != null && loserWins === 0) {
+        const lr = byId.get(loserId);
+        if (lr) lr.straightLosses++;
+      }
     }
     for (const f of fixtures.filter((x) => x.group === g)) {
       if (f.winner !== f.a && f.winner !== f.b) continue;
       const loser = f.winner === f.a ? f.b : f.a;
       const rw = byId.get(f.winner); const rl = byId.get(loser);
       if (!rw || !rl) continue;
-      rw.matchWin++; rw.points += 2; rw.matchPlayed++; rl.matchPlayed++;
+      rw.matchWin++; rw.points += settings.pointsPerMatchWin; rw.matchPlayed++; rl.matchPlayed++;
       const sc = parseScore(f.score);
       if (sc) {
         // score = Team 1 point - Team 2 point (left/right of dash).
@@ -275,9 +306,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       }
     }
     return rows
-      // Average Points = total points scored / total matches played.
-      .map((r) => ({ ...r, avgPoints: r.matchPlayed ? r.pf / r.matchPlayed : 0 }))
-      .sort((x, y) => y.points - x.points || y.matchWin - x.matchWin || y.avgPoints - x.avgPoints || x.team.id - y.team.id);
+      // Average Points = total points scored / matches played, minus the
+      // straight-loss penalty (1 per 0-2 set loss). Ranking: Points first,
+      // then penalised Average Points.
+      .map((r) => ({ ...r, avgPoints: (r.matchPlayed ? r.pf / r.matchPlayed : 0) - r.straightLosses * settings.straightLossAvgPenalty }))
+      .sort((x, y) => y.points - x.points || (settings.showAveragePoints ? y.avgPoints - x.avgPoints : 0) || x.team.id - y.team.id);
   };
   const standingsA = useMemo(() => standingsOf('A'), [teams, fixtures, sets]); // eslint-disable-line react-hooks/exhaustive-deps
   const standingsB = useMemo(() => standingsOf('B'), [teams, fixtures, sets]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -303,15 +336,16 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const w = knockout[k];
     return w != null && (w === a || w === b) ? w : null;
   };
-  const qualifier1 = { a: aChampion, b: bChampion };
-  const eliminator = { a: aRunner, b: bRunner };
+  const isSemi = settings.knockoutFormat === 'semifinal';
+  const qualifier1 = isSemi ? { a: aChampion, b: bRunner } : { a: aChampion, b: bChampion };
+  const eliminator = isSemi ? { a: bChampion, b: aRunner } : { a: aRunner, b: bRunner };
   const qualifier1Winner = validWinner('qualifier1', qualifier1.a, qualifier1.b);
   const qualifier1Loser = qualifier1Winner == null ? null
     : qualifier1Winner === qualifier1.a ? qualifier1.b : qualifier1.a;
   const eliminatorWinner = validWinner('eliminator', eliminator.a, eliminator.b);
   const qualifier2 = { a: qualifier1Loser, b: eliminatorWinner };
   const qualifier2Winner = validWinner('qualifier2', qualifier2.a, qualifier2.b);
-  const final = { a: qualifier1Winner, b: qualifier2Winner };
+  const final = isSemi ? { a: qualifier1Winner, b: eliminatorWinner } : { a: qualifier1Winner, b: qualifier2Winner };
   const champion = validWinner('grandFinal', final.a, final.b);
 
   const setKnockoutWinner = (k: string, teamId: number) => {
@@ -324,7 +358,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // Fixtures Match rows for knockout stages (after group sets, Match 7-10):
   // teams auto from standings/knockout winners; winner/result editable in
   // Fixtures edit mode with same validation; syncs with Knockout picks.
-  const koStages = [
+  const koStages = isSemi ? [
+    { key: 'qualifier1', label: 'Semi Final 1', a: qualifier1.a, b: qualifier1.b, aPh: 'Group A Champion', bPh: 'Group B Runner-up' },
+    { key: 'eliminator', label: 'Semi Final 2', a: eliminator.a, b: eliminator.b, aPh: 'Group B Champion', bPh: 'Group A Runner-up' },
+    { key: 'grandFinal', label: 'Final', a: final.a, b: final.b, aPh: 'Winner Semi Final 1', bPh: 'Winner Semi Final 2' },
+  ] : [
     { key: 'qualifier1', label: 'Qualifier 1', a: qualifier1.a, b: qualifier1.b, aPh: 'Group A Champion', bPh: 'Group B Champion' },
     { key: 'eliminator', label: 'Eliminator', a: eliminator.a, b: eliminator.b, aPh: 'Group A Runner-up', bPh: 'Group B Runner-up' },
     { key: 'qualifier2', label: 'Qualifier 2', a: qualifier2.a, b: qualifier2.b, aPh: 'Loser Qualifier 1', bPh: 'Winner Eliminator' },
@@ -401,14 +439,14 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (winnerPoint <= loserPoint) {
         return `If ${teamName(winnerId)} won, that team must have the higher score. Enter the result as Team 1 - Team 2 — for a ${teamName(b)} win, use a score such as ${pb > pa ? score : `${Math.min(pa, pb)}-${Math.max(pa, pb)}`}.`;
       }
-      if (winnerPoint < 21 || winnerPoint - loserPoint < 2) {
-        return 'The winner must score at least 21 points with a margin of at least 2 points.';
+      if (!((winnerPoint >= settings.winningPoints && winnerPoint - loserPoint >= settings.winningMargin) || winnerPoint === settings.pointCap)) {
+        return `The winner must score at least ${settings.winningPoints} points with a margin of at least ${settings.winningMargin} points.`;
       }
       return '';
     }
     const hi = Math.max(pa, pb); const lo = Math.min(pa, pb);
-    if (hi < 21 || hi - lo < 2) {
-      return 'The winner must score at least 21 points with a margin of at least 2 points.';
+    if (!((hi >= settings.winningPoints && hi - lo >= settings.winningMargin) || hi === settings.pointCap)) {
+      return `The winner must score at least ${settings.winningPoints} points with a margin of at least ${settings.winningMargin} points.`;
     }
     return '';
   };
@@ -551,24 +589,28 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const pointsTable = (g: Group, rows: ReturnType<typeof standingsOf>, done: boolean) => (
     <div className="space-y-2">
       <h3 className="text-sm font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-        Group {g}{done ? ' — Complete: Champion to Qualifier 1, Runner-up to Eliminator' : ''}
+        Group {g}{done ? (isSemi ? ' — Complete: Champion and Runner-up to Semi Finals' : ' — Complete: Champion to Qualifier 1, Runner-up to Eliminator') : ''}
       </h3>
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full table-fixed text-[11px] sm:text-sm font-bold text-slate-800 dark:text-slate-100">
             <colgroup>
-              <col className="w-[15%]" /><col className="w-[19%]" /><col className="w-[13%]" />
-              <col className="w-[11%]" /><col className="w-[13%]" /><col className="w-[12%]" /><col className="w-[17%]" />
+              <col className="w-[15%]" /><col className="w-[19%]" />
+              {settings.showSetPlayed && <col className="w-[13%]" />}
+              {settings.showSetWin && <col className="w-[11%]" />}
+              {settings.showMatchWin && <col className="w-[13%]" />}
+              <col className="w-[12%]" />
+              {settings.showAveragePoints && <col className="w-[17%]" />}
             </colgroup>
             <thead>
               <tr className="text-left text-white bg-emerald-700 dark:bg-emerald-800">
                 <th className="px-1.5 sm:px-3 py-2.5">Position</th>
                 <th className="px-1.5 sm:px-3 py-2.5">Team</th>
-                <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Played</th>
-                <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Win</th>
-                <th className="px-1.5 sm:px-3 py-2.5 text-center">Match Win</th>
+                {settings.showSetPlayed && <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Played</th>}
+                {settings.showSetWin && <th className="px-1.5 sm:px-3 py-2.5 text-center">Set Win</th>}
+                {settings.showMatchWin && <th className="px-1.5 sm:px-3 py-2.5 text-center">Match Win</th>}
                 <th className="px-1.5 sm:px-3 py-2.5 text-center">Points</th>
-                <th className="px-1.5 sm:px-3 py-2.5 text-center">Average Points</th>
+                {settings.showAveragePoints && <th className="px-1.5 sm:px-3 py-2.5 text-center">Average Points</th>}
               </tr>
             </thead>
             <tbody>
@@ -576,13 +618,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                 <tr key={r.team.id} className={`border-t border-slate-100 dark:border-slate-800 ${i < 2 ? 'bg-emerald-50/70 dark:bg-emerald-900/20' : ''}`}>
                   <td className="px-1.5 sm:px-3 py-2.5 font-black text-emerald-700 dark:text-emerald-300">{g}{i + 1}</td>
                   <td className="px-1.5 sm:px-3 py-2.5 break-words">{r.team.name}</td>
-                  <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setPlayed}</td>
-                  <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setWin}</td>
-                  <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.matchWin}</td>
+                  {settings.showSetPlayed && <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setPlayed}</td>}
+                  {settings.showSetWin && <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.setWin}</td>}
+                  {settings.showMatchWin && <td className="px-1.5 sm:px-3 py-2.5 text-center">{r.matchWin}</td>}
                   <td className="px-1.5 sm:px-3 py-2.5 text-center font-black">{r.points}</td>
-                  <td className="px-1.5 sm:px-3 py-2.5 text-center font-black text-emerald-700 dark:text-emerald-300">
+                  {settings.showAveragePoints && <td className="px-1.5 sm:px-3 py-2.5 text-center font-black text-emerald-700 dark:text-emerald-300">
                     {r.avgPoints.toFixed(2)}
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>
@@ -604,15 +646,27 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const d = new Date(`${iso}T00:00:00`);
     return isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
   };
+  // Parse any stored time form ("19:30", "7:30 PM", "7:30 pm", "19:30:00")
+  // to minutes after midnight so sorting is truly chronological — string
+  // compare breaks on unpadded / 12-hour values ("9:30" vs "19:30").
+  const timeMinutes = (t: string): number => {
+    const m = /^\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?\s*$/.exec(t || '');
+    if (!m) return Number.MAX_SAFE_INTEGER;
+    let h = Number(m[1]); const min = Number(m[2]);
+    const ap = m[3]?.toUpperCase();
+    if (ap === 'PM' && h < 12) h += 12;
+    if (ap === 'AM' && h === 12) h = 0;
+    return h * 60 + min;
+  };
   const fmtTime = (t: string) => {
     if (!t) return '';
-    const [h, m] = t.split(':').map(Number);
-    if (isNaN(h)) return t;
-    const ap = h >= 12 ? 'PM' : 'AM';
-    return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, '0')} ${ap}`;
+    const mins = timeMinutes(t);
+    if (mins === Number.MAX_SAFE_INTEGER) return t;
+    const h = Math.floor(mins / 60); const m = mins % 60;
+    return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
   };
   const todayIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
-  const datedSets = sets.filter((st) => setDateOf(st)).sort((x, y) => `${setDateOf(x)}${setTimeOf(x)}`.localeCompare(`${setDateOf(y)}${setTimeOf(y)}`));
+  const datedSets = sets.filter((st) => setDateOf(st)).sort((x, y) => setDateOf(x).localeCompare(setDateOf(y)) || timeMinutes(setTimeOf(x)) - timeMinutes(setTimeOf(y)));
   const todaySets = datedSets.filter((st) => setDateOf(st) === todayIso);
   const upcomingSets = datedSets.filter((st) => setDateOf(st) > todayIso);
 
@@ -855,7 +909,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     <div className="overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_16px_30px_-22px_rgba(15,23,42,0.55)]">
       <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-700 to-emerald-600 px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-white">
         <Trophy className="h-3.5 w-3.5" /> Group {g}{done ? ' — Complete' : ''}
-        <span className="ml-auto text-[10px] font-bold normal-case tracking-normal text-emerald-100">Qualifier 1 / Eliminator</span>
+        <span className="ml-auto text-[10px] font-bold normal-case tracking-normal text-emerald-100">{isSemi ? 'Semi Finals' : 'Qualifier 1 / Eliminator'}</span>
       </div>
       <div className="space-y-2 px-4 py-3">
       {rows.map((r, i) => (
@@ -913,7 +967,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     apply({ customLive: next });
   };
   const liveStarted = !!live.started || live.history.length > 0 || live.a + live.b > 0;
-  const liveWin = (x: number, y: number) => (x >= 21 && x - y >= 2) || x === 30;
+  const liveWin = (x: number, y: number) => (x >= settings.winningPoints && x - y >= settings.winningMargin) || x === settings.pointCap;
   const saveLive = (nextLive: LiveMatch) => {
     if (!liveKey) return;
     const patch: Partial<State> = { liveMatches: { ...(state.liveMatches || {}), [liveKey]: nextLive } };
@@ -1247,11 +1301,10 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           <Trophy className="w-6 h-6 text-emerald-600 dark:text-emerald-400" /> Tournament
         </h1>
         <span className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-black shadow-md shadow-emerald-600/30">Badminton</span>
-        {tab === 'overview' && edit && (<button type="button"
-          onClick={() => { if (window.confirm('Reset the tournament and clear all winners and scores?')) apply({ fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {} }); }}
-          className="ml-auto flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xs font-bold hover:border-red-500 hover:text-red-600 cursor-pointer">
-          <RotateCcw className="w-3.5 h-3.5" /> Reset
-        </button>)}
+        <button type="button" title="Tournament Settings" aria-label="Tournament Settings" onClick={() => setSettingsOpen(true)}
+          className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 shadow-xs cursor-pointer transition-colors hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300">
+          <Settings className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Tabs side by side — visible even while a match is live; switching
@@ -1269,7 +1322,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
       {tab === 'overview' && (
         <div className="space-y-4">
-          {gearBar('overview')}
           {champion != null && (
             <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/30">
               <Crown className="w-7 h-7 shrink-0" />
@@ -1305,7 +1357,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             const isToday = todaySets.length > 0;
             const upcomingDate = upcomingSets[0] ? setDateOf(upcomingSets[0]) : '';
             const rows = [...(isToday ? todaySets : upcomingSets.filter((st) => setDateOf(st) === upcomingDate))]
-              .sort((x, y) => (setTimeOf(x) || '99:99').localeCompare(setTimeOf(y) || '99:99'));
+              .sort((x, y) => timeMinutes(setTimeOf(x)) - timeMinutes(setTimeOf(y)));
             const headerDate = isToday ? todayIso : upcomingDate;
             return (
               <section className="overflow-hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_18px_35px_-24px_rgba(15,23,42,0.6)]">
@@ -1394,7 +1446,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             {groupCard('B', standingsB, doneB)}
           </div>
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Groups A and B have three teams each. Every pair in a group plays a three-match set; the first team to win two matches wins the set (the third match is not needed at 2-0). Each group champion advances to Qualifier 1 and each runner-up to the Eliminator.
+            Groups A and B have {settings.groupSize} teams each. Every pair in a group plays a three-match set; the first team to win two matches wins the set (the third match is not needed at 2-0). {isSemi ? 'Each group champion and runner-up advance to the Semi Finals.' : 'Each group champion advances to Qualifier 1 and each runner-up to the Eliminator.'}
           </p>
         </div>
       )}
@@ -1402,9 +1454,9 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       {tab === 'teams' && (
         <div className="space-y-3">
           {gearBar('teams')}
-          {(teams.filter((t) => t.group === 'A').length !== 3 || teams.filter((t) => t.group === 'B').length !== 3) && (
+          {(teams.filter((t) => t.group === 'A').length !== settings.groupSize || teams.filter((t) => t.group === 'B').length !== settings.groupSize) && (
             <p className="text-xs font-bold text-red-600">
-              Each group should have three teams — Group A currently has {teams.filter((t) => t.group === 'A').length} and Group B has {teams.filter((t) => t.group === 'B').length}.
+              Each group should have {settings.groupSize} teams — Group A currently has {teams.filter((t) => t.group === 'A').length} and Group B has {teams.filter((t) => t.group === 'B').length}.
             </p>
           )}
           <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs divide-y divide-slate-100 dark:divide-slate-800">
@@ -1520,9 +1572,9 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       {tab === 'group' && (
         <div className="space-y-3">
           {gearBar('group')}
-          {(teams.filter((t) => t.group === 'A').length !== 3 || teams.filter((t) => t.group === 'B').length !== 3) && (
+          {(teams.filter((t) => t.group === 'A').length !== settings.groupSize || teams.filter((t) => t.group === 'B').length !== settings.groupSize) && (
             <p className="text-xs font-bold text-red-600">
-              Each group should have three teams — Group A currently has {teams.filter((t) => t.group === 'A').length} and Group B has {teams.filter((t) => t.group === 'B').length}.
+              Each group should have {settings.groupSize} teams — Group A currently has {teams.filter((t) => t.group === 'A').length} and Group B has {teams.filter((t) => t.group === 'B').length}.
             </p>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1577,12 +1629,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
       {tab === 'points' && (
         <div className="space-y-4">
-          {gearBar('points')}
           {pointsTable('A', standingsA, doneA)}
           {pointsTable('B', standingsB, doneB)}
-          {edit && (<p className="text-[11px] font-semibold text-slate-400">
-            One match win = 2 points. Average Points = total points scored ÷ matches played. The group champion advances to Qualifier 1 and the runner-up to the Eliminator.
-          </p>)}
+          <p className="text-[11px] font-semibold text-slate-400">
+            One set win = {settings.pointsPerSetWin} points, match win = {settings.pointsPerMatchWin} points.{settings.showAveragePoints ? ` Average Points = total points scored ÷ matches played, minus ${settings.straightLossAvgPenalty} for each straight 0-2 set loss.` : ''} {isSemi ? 'The group champion and runner-up advance to the Semi Finals.' : 'The group champion advances to Qualifier 1 and the runner-up to the Eliminator.'}
+          </p>
         </div>
       )}
 
@@ -1594,7 +1645,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
           {(!doneA || !doneB) && (
             <p className="px-4 sm:px-6 text-xs font-bold text-slate-300/80">
-              Qualifier 1 and Eliminator teams will be placed automatically when all group sets are complete. (Group A: {doneA ? 'complete' : 'in progress'}, Group B: {doneB ? 'complete' : 'in progress'} — {setsDecided}/{sets.length} sets complete)
+              {isSemi ? 'Semi Final' : 'Qualifier 1 and Eliminator'} teams will be placed automatically when all group sets are complete. (Group A: {doneA ? 'complete' : 'in progress'}, Group B: {doneB ? 'complete' : 'in progress'} — {setsDecided}/{sets.length} sets complete)
             </p>
           )}
           <div className="overflow-x-auto"><div className="relative p-6 py-10 min-w-[980px]">
@@ -1622,20 +1673,22 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             {lineLabel('Winner Qualifier 2', '66%', '256px')}
             <div className="relative grid grid-cols-3 gap-4 gap-x-24 items-center">
               <div className="space-y-16">
-                {bracketMatch('Qualifier 1', 'qualifier1', qualifier1.a, qualifier1.b,
-                  'Group A Champion', 'Group B Champion', 'A Champion', 'B Champion', 'Winner → Final')}
-                {bracketMatch('Eliminator', 'eliminator', eliminator.a, eliminator.b,
-                  'Group A Runner-up', 'Group B Runner-up', 'A Runner-up', 'B Runner-up', 'Loser out')}
+                {bracketMatch(isSemi ? 'Semi Final 1' : 'Qualifier 1', 'qualifier1', qualifier1.a, qualifier1.b,
+                  'Group A Champion', isSemi ? 'Group B Runner-up' : 'Group B Champion', 'A Champion', isSemi ? 'B Runner-up' : 'B Champion', 'Winner → Final')}
+                {bracketMatch(isSemi ? 'Semi Final 2' : 'Eliminator', 'eliminator', eliminator.a, eliminator.b,
+                  isSemi ? 'Group B Champion' : 'Group A Runner-up', isSemi ? 'Group A Runner-up' : 'Group B Runner-up', isSemi ? 'B Champion' : 'A Runner-up', isSemi ? 'A Runner-up' : 'B Runner-up', isSemi ? 'Winner → Final' : 'Loser out')}
               </div>
               <div>
+                {isSemi ? flowLabel('Semi Final Winners') : (<>
                 {flowLabel('Loser Qualifier 1 + Winner Eliminator')}
                 {bracketMatch('Qualifier 2', 'qualifier2', qualifier2.a, qualifier2.b,
                   'Loser Qualifier 1', 'Winner Eliminator', 'Loser Qualifier 1', 'Winner Eliminator', 'Winner → Final')}
+                </>)}
               </div>
               <div>
-                {flowLabel('Qualifier 1 Winner + Winner Qualifier 2')}
+                {flowLabel(isSemi ? 'Winner Semi Final 1 + Winner Semi Final 2' : 'Qualifier 1 Winner + Winner Qualifier 2')}
                 {bracketMatch('Final', 'grandFinal', final.a, final.b,
-                  'Winner Qualifier 1', 'Winner Qualifier 2', 'Winner Qualifier 1', 'Winner Qualifier 2', 'Champion')}
+                  isSemi ? 'Winner Semi Final 1' : 'Winner Qualifier 1', isSemi ? 'Winner Semi Final 2' : 'Winner Qualifier 2', isSemi ? 'Winner Semi Final 1' : 'Winner Qualifier 1', isSemi ? 'Winner Semi Final 2' : 'Winner Qualifier 2', 'Champion')}
                 {champion != null && (
                   <div className="mt-5 flex items-center justify-center gap-2 px-3 py-3 text-slate-900 font-black text-sm sm:text-base shadow-lg"
                     style={{ ...barClip, background: 'linear-gradient(90deg,#f59e0b,#fbbf24 55%,#fde68a)' }}>
@@ -1647,10 +1700,118 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
           </div>
           <p className="px-4 sm:px-6 pb-5 text-[11px] font-semibold text-slate-300/70">
-            Qualifier 1: Group A Champion vs Group B Champion — the winner advances to the Final and the loser to Qualifier 2. Eliminator: Group A Runner-up vs Group B Runner-up — the winner advances to Qualifier 2 and the loser is eliminated. The Qualifier 2 winner meets the Qualifier 1 winner in the Final. Select a team to set the winner.
+            {isSemi
+              ? 'Semi Final 1: Group A Champion vs Group B Runner-up. Semi Final 2: Group B Champion vs Group A Runner-up. The two winners meet in the Final. Select a team to set the winner.'
+              : 'Qualifier 1: Group A Champion vs Group B Champion — the winner advances to the Final and the loser to Qualifier 2. Eliminator: Group A Runner-up vs Group B Runner-up — the winner advances to Qualifier 2 and the loser is eliminated. The Qualifier 2 winner meets the Qualifier 1 winner in the Final. Select a team to set the winner.'}
           </p>
         </div>
       )}
+
+      {settingsOpen && (() => {
+        const numCls = 'w-20 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-2 text-center text-sm font-black text-slate-800 dark:text-slate-100';
+        const rowCls = 'flex items-center justify-between gap-3 py-2.5';
+        const labCls = 'text-sm font-bold text-slate-700 dark:text-slate-200';
+        const subCls = 'block text-[11px] font-semibold text-slate-400';
+        const headCls = 'pt-4 pb-1 text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300';
+        const set = (patch: Partial<TournamentSettings>) => {
+          const next = { ...settings, ...patch };
+          const patchState: Partial<State> = { settings: next };
+          if (patch.teamSize != null) {
+            patchState.teams = teams.map((t) => ({ ...t, maxStrength: Math.max(t.members.length, patch.teamSize!) }));
+          }
+          if (patch.knockoutFormat && patch.knockoutFormat !== settings.knockoutFormat) {
+            patchState.knockout = {}; patchState.knockoutScores = {};
+          }
+          apply(patchState);
+        };
+        const num = (label: string, sub: string, value: number, min: number, max: number, fn: (v: number) => void) => (
+          <div className={rowCls}>
+            <span className={labCls}>{label}<span className={subCls}>{sub}</span></span>
+            <input type="number" min={min} max={max} value={value} aria-label={label}
+              onChange={(e) => { const v = Math.max(min, Math.min(max, Number(e.target.value) || min)); fn(v); }} className={numCls} />
+          </div>
+        );
+        const toggle = (label: string, value: boolean, fn: (v: boolean) => void) => (
+          <div className={rowCls}>
+            <span className={labCls}>{label}</span>
+            <button type="button" role="switch" aria-checked={value} aria-label={label} onClick={() => fn(!value)}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${value ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
+              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${value ? 'left-6' : 'left-1'}`} />
+            </button>
+          </div>
+        );
+        return (
+          <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4" onClick={() => setSettingsOpen(false)}>
+            <div role="dialog" aria-label="Tournament Settings" onClick={(e) => e.stopPropagation()}
+              className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 shadow-2xl ring-1 ring-slate-200 dark:ring-slate-700">
+              <header className="sticky top-0 z-10 flex items-center gap-2.5 bg-gradient-to-r from-emerald-700 to-emerald-600 px-5 py-4 text-white">
+                <Settings className="h-5 w-5" />
+                <h2 className="text-base font-black">Tournament Settings</h2>
+                <button type="button" aria-label="Close settings" onClick={() => setSettingsOpen(false)}
+                  className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 cursor-pointer hover:bg-white/25">
+                  <X className="h-5 w-5" />
+                </button>
+              </header>
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 px-5 pb-5">
+                <section>
+                  <h3 className={headCls}>Teams &amp; Groups</h3>
+                  {num('Team Size', 'Players per team (Max Strength for every team)', settings.teamSize, 1, 10, (v) => set({ teamSize: v }))}
+                  {num('Group Size', 'Teams in each group (Group A / Group B)', settings.groupSize, 2, 6, (v) => set({ groupSize: v }))}
+                </section>
+                <section>
+                  <h3 className={headCls}>Points Table Rules</h3>
+                  {num('Points per Match Win', 'Added to the table for every match win', settings.pointsPerMatchWin, 0, 10, (v) => set({ pointsPerMatchWin: v }))}
+                  {num('Points per Set Win', 'Points for winning a set', settings.pointsPerSetWin, 0, 10, (v) => set({ pointsPerSetWin: v }))}
+                  {num('Straight-Loss Average Penalty', 'Deducted from Average Points for each 0-2 set loss', settings.straightLossAvgPenalty, 0, 5, (v) => set({ straightLossAvgPenalty: v }))}
+                  {toggle('Show Set Played', settings.showSetPlayed, (v) => set({ showSetPlayed: v }))}
+                  {toggle('Show Set Win', settings.showSetWin, (v) => set({ showSetWin: v }))}
+                  {toggle('Show Match Win', settings.showMatchWin, (v) => set({ showMatchWin: v }))}
+                  {toggle('Show Average Points', settings.showAveragePoints, (v) => set({ showAveragePoints: v }))}
+                  <p className="pb-2 text-[11px] font-semibold text-slate-400">Ranking: Points{settings.showAveragePoints ? ', then Average Points (total points scored ÷ matches played, minus the straight-loss penalty)' : ''}. When Average Points is off it is also removed from the tiebreak.</p>
+                </section>
+                <section>
+                  <h3 className={headCls}>Match Rules</h3>
+                  {num('Winning Points', 'Points needed to win a match', settings.winningPoints, 5, 50, (v) => set({ winningPoints: v }))}
+                  {num('Winning Margin', 'Minimum point difference at the end', settings.winningMargin, 1, 10, (v) => set({ winningMargin: v }))}
+                  {num('Point Cap', 'Match ends at this score (deuce cap)', settings.pointCap, 5, 60, (v) => set({ pointCap: v }))}
+                </section>
+                <section>
+                  <h3 className={headCls}>Knockout Rules</h3>
+                  <div className="grid grid-cols-2 gap-2 py-2.5">
+                    {([
+                      { id: 'qualifier' as const, label: 'Qualifier Format', sub: 'Qualifier 1 • Eliminator • Qualifier 2 • Final' },
+                      { id: 'semifinal' as const, label: 'Semi Final Format', sub: 'Semi Final 1 • Semi Final 2 • Final' },
+                    ]).map((o) => (
+                      <button key={o.id} type="button" onClick={() => set({ knockoutFormat: o.id })}
+                        className={`rounded-2xl px-3 py-3 text-left cursor-pointer ring-1 ${settings.knockoutFormat === o.id ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 ring-slate-200 dark:ring-slate-700'}`}>
+                        <span className="block text-sm font-black">{o.label}</span>
+                        <span className={`mt-0.5 block text-[11px] font-semibold ${settings.knockoutFormat === o.id ? 'text-emerald-100' : 'text-slate-400'}`}>{o.sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="pb-2 text-[11px] font-semibold text-slate-400">
+                    {settings.knockoutFormat === 'qualifier'
+                      ? 'Qualifier 1: Group A Champion vs Group B Champion (winner to Final, loser to Qualifier 2). Eliminator: runners-up (loser out). Qualifier 2 winner meets Qualifier 1 winner in the Final.'
+                      : 'Semi Final 1: Group A Champion vs Group B Runner-up. Semi Final 2: Group B Champion vs Group A Runner-up. Winners meet in the Final.'}
+                    {' '}Changing the format resets knockout picks.
+                  </p>
+                </section>
+                <section>
+                  <h3 className={headCls}>Tournament</h3>
+                  <div className={rowCls}>
+                    <span className={labCls}>Reset Tournament<span className={subCls}>Clear all winners, scores and knockout picks</span></span>
+                    <button type="button"
+                      onClick={() => { if (window.confirm('Reset the tournament and clear all winners and scores?')) { apply({ fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, liveMatches: {} }); setSettingsOpen(false); } }}
+                      className="flex shrink-0 items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-900 px-3 py-2 text-xs font-black text-red-600 cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/40">
+                      <RotateCcw className="h-3.5 w-3.5" /> Reset
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
