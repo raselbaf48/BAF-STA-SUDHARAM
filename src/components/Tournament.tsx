@@ -1031,7 +1031,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         try {
           synth.resume();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-US'; u.rate = 0.85; u.pitch = 0.8; u.volume = 1;
+          u.lang = 'en-US'; u.rate = 0.85; u.pitch = 0.75; u.volume = 1;
           const voices = synth.getVoices ? synth.getVoices() : [];
           const voice = voices.find((v) => /^en[-_]/i.test(v.lang) && v.default) || voices.find((v) => /^en[-_]/i.test(v.lang)) || voices[0];
           if (voice) u.voice = voice;
@@ -1264,7 +1264,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       <div className="space-y-4">
         {!liveInProgress && (
           <div className="flex items-center justify-between gap-2 rounded-2xl bg-white dark:bg-slate-900 px-3 py-2 ring-1 ring-slate-200 dark:ring-slate-800">
-            <span className="text-xs font-black text-slate-600 dark:text-slate-300">Voice Announcement</span>
+            <span className="text-xs font-black text-slate-600 dark:text-slate-300">Voice Announcement <span className="ml-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px]">{(() => { try { const b = (window as any).OfficeMateDownloader; return b?.speak ? `Native${b.getVersionName ? ' v' + b.getVersionName() : ''}` : 'Web'; } catch { return 'Web'; } })()}</span></span>
             <button type="button" onClick={toggleVoiceAnnounce} aria-pressed={voiceAnnounce}
               className={`rounded-full px-3 py-1.5 text-[11px] font-black cursor-pointer ${voiceAnnounce ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>{voiceAnnounce ? '🔊 On' : '🔇 Off'}</button>
           </div>
@@ -1283,7 +1283,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-3xl bg-slate-950 px-4 py-4 text-white shadow-xl">
           <div className={`rounded-2xl px-1 py-1 text-center ${live.serving === 'a' && !live.finished ? 'bg-amber-400/15 ring-2 ring-amber-400' : ''}`}><div className="truncate text-sm font-black">{tA?.name}</div><div className="text-5xl font-black tabular-nums text-emerald-400">{live.a}</div>{live.serving === 'a' && !live.finished && <div className="mx-auto mt-1 w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 animate-pulse">🏸 SERVE</div>}</div>
-          <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : `Set - ${String(liveSetIdx + 1).padStart(2, '0')} • Match - ${String(liveFixture!.matchInSet).padStart(2, '0')} • Group - ${liveFixture!.group}`}</div>{!isCustomLive && liveFixture!.matchInSet > 1 && (() => { const st = sets[liveSetIdx]; return st ? <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-200 ring-1 ring-white/15">Set Score <span className="text-sm tabular-nums text-white">{st.winsA}-{st.winsB}</span></div> : null; })()}</div>
+          <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : <>{`Set - ${String(liveSetIdx + 1).padStart(2, '0')} • Match - ${String(liveFixture!.matchInSet).padStart(2, '0')}`}<div>{`Group - ${liveFixture!.group}`}</div></>}</div>{!isCustomLive && liveFixture!.matchInSet > 1 && (() => { const st = sets[liveSetIdx]; return st ? <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-200 ring-1 ring-white/15">Set Score <span className="text-sm tabular-nums text-white">{st.winsA}-{st.winsB}</span></div> : null; })()}</div>
           <div className={`rounded-2xl px-1 py-1 text-center ${live.serving === 'b' && !live.finished ? 'bg-amber-400/15 ring-2 ring-amber-400' : ''}`}><div className="truncate text-sm font-black">{tB?.name}</div><div className="text-5xl font-black tabular-nums text-sky-400">{live.b}</div>{live.serving === 'b' && !live.finished && <div className="mx-auto mt-1 w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 animate-pulse">🏸 SERVE</div>}</div>
         </div>
         {live.finished && <div className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-3 text-center text-sm font-black text-amber-950 shadow">🏆 {liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')} won {live.a}-{live.b}{isCustomLive ? ' — Practice match complete' : ' — Result saved to Fixtures'}</div>}

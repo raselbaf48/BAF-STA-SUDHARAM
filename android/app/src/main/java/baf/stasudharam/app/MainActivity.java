@@ -78,6 +78,7 @@ public class MainActivity extends BridgeActivity {
     // calls window.OfficeMateDownloader.speak(text) instead.
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
+    private volatile String pendingSpeak = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -126,7 +127,11 @@ public class MainActivity extends BridgeActivity {
                         if (best != null) tts.setVoice(best);
                     } catch (Exception ignored2) {
                     }
+                    // Re-apply after setVoice (voice selection can reset rate/pitch)
+                    tts.setSpeechRate(0.85f);
+                    tts.setPitch(0.75f);
                     ttsReady = true;
+                    if (pendingSpeak != null) { String t = pendingSpeak; pendingSpeak = null; speakNative(t); }
                 }
             });
         } catch (Exception ignored) {
@@ -220,6 +225,33 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private boolean speakNative(String text) {
+        try {
+            if (tts == null) return false;
+            tts.setSpeechRate(0.85f);
+            tts.setPitch(0.75f);
+            Bundle params = new Bundle();
+            params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+            params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC);
+            String[] longParts = text.split("\\.{6,}");
+            boolean first = true;
+            int ok = TextToSpeech.SUCCESS;
+            for (int i = 0; i < longParts.length; i++) {
+                if (i > 0) tts.playSilentUtterance(900, TextToSpeech.QUEUE_ADD, "gap-long-" + i);
+                String[] shortParts = longParts[i].split("\\.{3,5}");
+                for (int j = 0; j < shortParts.length; j++) {
+                    if (j > 0) tts.playSilentUtterance(450, TextToSpeech.QUEUE_ADD, "gap-short-" + i + "-" + j);
+                    String part = shortParts[j].trim();
+                    if (part.isEmpty()) continue;
+                    int mode = first ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+                    first = false;
+                    ok = tts.speak(part, mode, params, "live-announce-" + i + "-" + j);
+                }
+            }
+            return ok == TextToSpeech.SUCCESS;
+        } catch (Exception e) { return false; }
+    }
+
     public class DownloaderBridge {
 
         @JavascriptInterface
@@ -255,12 +287,9 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean speak(String text) {
             try {
-                if (tts == null || !ttsReady || text == null || text.isEmpty()) return false;
-                Bundle params = new Bundle();
-                params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
-                params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC);
-                int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "live-announce");
-                return r == TextToSpeech.SUCCESS;
+                if (text == null || text.isEmpty()) return false;
+                if (tts == null || !ttsReady) { pendingSpeak = text; return true; }
+                return speakNative(text);
             } catch (Exception e) {
                 return false;
             }
