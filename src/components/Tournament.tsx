@@ -1002,16 +1002,53 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const liveTeamNameById = (id: number) => id === -1 ? 'Practice A' : id === -2 ? 'Practice B' : teamName(id);
   const [customNameInput, setCustomNameInput] = useState('');
   const [voiceAnnounce, setVoiceAnnounce] = useState(() => { try { return localStorage.getItem('baf_badminton_voice_announce') !== 'off'; } catch { return true; } });
-  const toggleVoiceAnnounce = () => setVoiceAnnounce((v) => { try { localStorage.setItem('baf_badminton_voice_announce', v ? 'off' : 'on'); } catch { /* ignore */ } if (v) { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } } return !v; });
-  const announcePoint = (a: number, b: number, finished: boolean) => {
-    if (!voiceAnnounce || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  // Android WebView speechSynthesis is often present but paused / voiceless
+  // until unlocked inside a user gesture. Unlock on toggle-on and on Start,
+  // resume() before speaking, pick an English voice when one exists, never
+  // cancel() immediately before speak() (that swallows the utterance on
+  // some WebViews), and fall back to an online TTS audio clip if the
+  // utterance never actually starts.
+  const speakText = (text: string) => {
+    if (typeof window === 'undefined') return;
+    const fallbackAudio = () => {
+      try {
+        const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(text)}`);
+        audio.volume = 1;
+        void audio.play().catch(() => { /* offline: stay silent */ });
+      } catch { /* ignore */ }
+    };
     try {
-      window.speechSynthesis.cancel();
-      const winnerText = finished ? ` ${liveTeamName(liveWin(a, b) ? 'a' : 'b')} wins the match.` : '';
-      const u = new SpeechSynthesisUtterance(`Point. ${liveTeamName('a')} ${a}. ${liveTeamName('b')} ${b}.${winnerText}`);
-      u.lang = 'en-US'; u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-    } catch { /* voice is optional */ }
+      const synth = window.speechSynthesis;
+      if (!synth || typeof SpeechSynthesisUtterance === 'undefined') { fallbackAudio(); return; }
+      const doSpeak = () => {
+        try {
+          synth.resume();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US'; u.rate = 0.95; u.pitch = 1; u.volume = 1;
+          const voices = synth.getVoices ? synth.getVoices() : [];
+          const voice = voices.find((v) => /^en[-_]/i.test(v.lang) && v.default) || voices.find((v) => /^en[-_]/i.test(v.lang)) || voices[0];
+          if (voice) u.voice = voice;
+          let started = false;
+          u.onstart = () => { started = true; };
+          u.onerror = () => { if (!started) fallbackAudio(); };
+          synth.speak(u);
+          window.setTimeout(() => { try { synth.resume(); } catch { /* ignore */ } if (!started && !synth.speaking && !synth.pending) fallbackAudio(); }, 600);
+        } catch { fallbackAudio(); }
+      };
+      if (synth.speaking || synth.pending) { synth.cancel(); window.setTimeout(doSpeak, 80); } else doSpeak();
+    } catch { fallbackAudio(); }
+  };
+  const unlockVoice = () => {
+    try {
+      const synth = window.speechSynthesis;
+      if (synth) { synth.resume(); if (synth.getVoices) synth.getVoices(); }
+    } catch { /* ignore */ }
+  };
+  const toggleVoiceAnnounce = () => setVoiceAnnounce((v) => { try { localStorage.setItem('baf_badminton_voice_announce', v ? 'off' : 'on'); } catch { /* ignore */ } if (v) { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } } else { unlockVoice(); window.setTimeout(() => speakText('Voice announcement on.'), 50); } return !v; });
+  const announcePoint = (a: number, b: number, finished: boolean) => {
+    if (!voiceAnnounce) return;
+    const winnerText = finished ? ` ${liveTeamName(liveWin(a, b) ? 'a' : 'b')} wins the match.` : '';
+    speakText(`Point. ${liveTeamName('a')} ${a}. ${liveTeamName('b')} ${b}.${winnerText}`);
   };
   const setCustomPlayer = (side: 'a' | 'b', idx: number, name: string) => {
     const next = { a: [...customLive.a], b: [...customLive.b] };
@@ -1118,11 +1155,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         onClick={() => addPoint(side, name)}
         style={{ top, left }}
         className="absolute z-10 flex w-[42%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-2xl px-1 py-2 cursor-pointer disabled:cursor-default">
-        <span className={`flex h-11 w-11 items-center justify-center rounded-full text-base font-black shadow-lg ring-4 ${serving ? 'bg-amber-400 text-amber-950 ring-amber-200' : receiving ? 'bg-sky-100 text-sky-900 ring-sky-300/80' : 'bg-white text-emerald-800 ring-emerald-900/25'}`}>
+        <span className={`relative flex items-center justify-center rounded-full font-black shadow-lg ${serving ? 'h-16 w-16 bg-amber-400 text-2xl text-amber-950 ring-4 ring-white shadow-[0_0_0_6px_rgba(251,191,36,0.55),0_0_34px_10px_rgba(251,191,36,0.85)] animate-pulse' : receiving ? 'h-11 w-11 bg-sky-100 text-base text-sky-900 ring-4 ring-sky-300/80' : 'h-11 w-11 bg-white text-base text-emerald-800 ring-4 ring-emerald-900/25'}`}>
           {name.replace(/^(Flt Lt|Snk|LAC|Cpl|Sgt|AC|Civ|WO|TM)\s+/i, '').charAt(0)}
+          {serving && <span className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg shadow-lg ring-2 ring-amber-400">🏸</span>}
         </span>
-        <span className="max-w-full truncate rounded-md bg-black/55 px-2 py-0.5 text-center text-[11px] sm:text-xs font-black leading-tight text-white">{name}</span>
-        {serving && <span className="block rounded-full bg-amber-400 px-2 py-0.5 text-[9px] font-black tracking-wide text-amber-950 shadow">🏸 SERVING</span>}
+        <span className={`max-w-full truncate rounded-md px-2 py-0.5 text-center font-black leading-tight text-white ${serving ? 'bg-amber-500 text-sm shadow-lg ring-2 ring-white/80' : 'bg-black/55 text-[11px] sm:text-xs'}`}>{name}</span>
+        {serving && <span className="block rounded-full bg-amber-400 px-3.5 py-1 text-xs font-black tracking-widest text-amber-950 shadow-[0_0_18px_rgba(251,191,36,0.9)] ring-2 ring-white animate-pulse">🏸 SERVING</span>}
         {receiving && <span className="block rounded-full bg-sky-500 px-2 py-0.5 text-[9px] font-black tracking-wide text-white shadow">RECEIVING</span>}
       </button>
     );
@@ -1176,7 +1214,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   };
   const startLive = () => {
     if (liveFixture?.winner) return; // completed matches cannot be played live again
+    unlockVoice();
     saveLive({ ...live, a: 0, b: 0, history: [], finished: false, started: true, firstServe: live.serving });
+    if (voiceAnnounce) {
+      const server = courtOf(live.serving, 1);
+      window.setTimeout(() => speakText(`Match started. ${server ? `${server} to serve. ` : ''}${liveTeamName('a')} nil. ${liveTeamName('b')} nil.`), 60);
+    }
   };
   const renderLive = () => {
     if (!liveKey) return null;
@@ -1212,9 +1255,9 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         )}
 
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-3xl bg-slate-950 px-4 py-4 text-white shadow-xl">
-          <div className="text-center"><div className="truncate text-sm font-black">{tA?.name}</div><div className="text-5xl font-black tabular-nums text-emerald-400">{live.a}</div></div>
+          <div className={`rounded-2xl px-1 py-1 text-center ${live.serving === 'a' && !live.finished ? 'bg-amber-400/15 ring-2 ring-amber-400' : ''}`}><div className="truncate text-sm font-black">{tA?.name}</div><div className="text-5xl font-black tabular-nums text-emerald-400">{live.a}</div>{live.serving === 'a' && !live.finished && <div className="mx-auto mt-1 w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 animate-pulse">🏸 SERVE</div>}</div>
           <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : `Set - ${String(liveSetIdx + 1).padStart(2, '0')} • Match - ${String(liveFixture!.matchInSet).padStart(2, '0')} • Group - ${liveFixture!.group}`}</div>{!isCustomLive && liveFixture!.matchInSet > 1 && (() => { const st = sets[liveSetIdx]; return st ? <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-200 ring-1 ring-white/15">Set Score <span className="text-sm tabular-nums text-white">{st.winsA}-{st.winsB}</span></div> : null; })()}</div>
-          <div className="text-center"><div className="truncate text-sm font-black">{tB?.name}</div><div className="text-5xl font-black tabular-nums text-sky-400">{live.b}</div></div>
+          <div className={`rounded-2xl px-1 py-1 text-center ${live.serving === 'b' && !live.finished ? 'bg-amber-400/15 ring-2 ring-amber-400' : ''}`}><div className="truncate text-sm font-black">{tB?.name}</div><div className="text-5xl font-black tabular-nums text-sky-400">{live.b}</div>{live.serving === 'b' && !live.finished && <div className="mx-auto mt-1 w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 animate-pulse">🏸 SERVE</div>}</div>
         </div>
         {live.finished && <div className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-3 text-center text-sm font-black text-amber-950 shadow">🏆 {liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')} won {live.a}-{live.b}{isCustomLive ? ' — Practice match complete' : ' — Result saved to Fixtures'}</div>}
         {liveCompleted && !liveStarted && <p className="rounded-2xl bg-slate-100 dark:bg-slate-900 px-4 py-3 text-center text-sm font-bold text-slate-500 dark:text-slate-400">This match is complete and cannot be played live again. Select another match.</p>}
@@ -1294,6 +1337,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
         )}
 
+        {liveInProgress && serverName && (
+          <div className="flex items-center justify-center gap-2 rounded-2xl bg-amber-400 px-4 py-2.5 text-center shadow-[0_0_24px_rgba(251,191,36,0.55)] ring-2 ring-amber-200">
+            <span className="text-xl">🏸</span>
+            <span className="text-sm font-black tracking-wide text-amber-950">SERVING: {serverName}</span>
+            <span className="rounded-full bg-amber-950 px-2 py-0.5 text-[10px] font-black text-amber-300">{live.serving === 'a' ? tA?.name : tB?.name}</span>
+          </div>
+        )}
         {/* Badminton court — original shape, true proportion */}
         <div className="mx-auto w-full sm:max-w-[600px]">
           <div className="relative aspect-[610/740] w-full overflow-hidden rounded-[10px] shadow-[0_24px_40px_-20px_rgba(6,78,59,0.8)] ring-1 ring-emerald-900/40">
