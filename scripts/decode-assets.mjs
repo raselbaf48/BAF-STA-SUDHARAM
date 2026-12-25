@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,4 +41,23 @@ if (zip) {
     count++; off = start + size;
   }
   console.log(`decode: ${count} public PNGs`);
+}
+
+// voice-parts is a stored zip of bundled Voice-3 clips -> dist/voice/*.mp3
+const vzip = readParts('voice-parts');
+if (vzip) {
+  let off = 0, count = 0;
+  mkdirSync(join(distDir, 'voice'), { recursive: true });
+  while (off + 30 <= vzip.length && vzip.readUInt32LE(off) === 0x04034b50) {
+    const method = vzip.readUInt16LE(off + 8);
+    const size = vzip.readUInt32LE(off + 18);
+    const nameLen = vzip.readUInt16LE(off + 26);
+    const extraLen = vzip.readUInt16LE(off + 28);
+    const name = vzip.toString('utf8', off + 30, off + 30 + nameLen);
+    const start = off + 30 + nameLen + extraLen;
+    if (method !== 0) throw new Error(`voice zip entry ${name} not stored`);
+    writeFileSync(join(distDir, 'voice', name), vzip.subarray(start, start + size));
+    count++; off = start + size;
+  }
+  console.log(`decode: ${count} voice clips`);
 }
