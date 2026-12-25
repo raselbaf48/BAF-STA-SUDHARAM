@@ -18,7 +18,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.media.AudioAttributes;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import java.util.Locale;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -96,7 +98,34 @@ public class MainActivity extends BridgeActivity {
                     if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                         tts.setLanguage(Locale.ENGLISH);
                     }
-                    tts.setSpeechRate(0.95f);
+                    // Slow, clear announcements over the media stream
+                    // (full speaker volume, not the quieter notification
+                    // stream some engines default to).
+                    tts.setSpeechRate(0.85f);
+                    tts.setPitch(0.8f);
+                    try {
+                        tts.setAudioAttributes(
+                            new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                .build()
+                        );
+                    } catch (Exception ignored2) {
+                    }
+                    // Prefer the highest-quality offline English voice.
+                    try {
+                        Voice best = null;
+                        for (Voice v : tts.getVoices()) {
+                            if (v.getLocale() != null
+                                && Locale.ENGLISH.getLanguage().equals(v.getLocale().getLanguage())
+                                && !v.isNetworkConnectionRequired()
+                                && (best == null || v.getQuality() > best.getQuality())) {
+                                best = v;
+                            }
+                        }
+                        if (best != null) tts.setVoice(best);
+                    } catch (Exception ignored2) {
+                    }
                     ttsReady = true;
                 }
             });
@@ -227,7 +256,10 @@ public class MainActivity extends BridgeActivity {
         public boolean speak(String text) {
             try {
                 if (tts == null || !ttsReady || text == null || text.isEmpty()) return false;
-                int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "live-announce");
+                Bundle params = new Bundle();
+                params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+                params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, android.media.AudioManager.STREAM_MUSIC);
+                int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "live-announce");
                 return r == TextToSpeech.SUCCESS;
             } catch (Exception e) {
                 return false;

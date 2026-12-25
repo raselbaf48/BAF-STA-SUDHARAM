@@ -1031,7 +1031,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         try {
           synth.resume();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-US'; u.rate = 0.95; u.pitch = 1; u.volume = 1;
+          u.lang = 'en-US'; u.rate = 0.85; u.pitch = 0.8; u.volume = 1;
           const voices = synth.getVoices ? synth.getVoices() : [];
           const voice = voices.find((v) => /^en[-_]/i.test(v.lang) && v.default) || voices.find((v) => /^en[-_]/i.test(v.lang)) || voices[0];
           if (voice) u.voice = voice;
@@ -1052,10 +1052,16 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     } catch { /* ignore */ }
   };
   const toggleVoiceAnnounce = () => setVoiceAnnounce((v) => { try { localStorage.setItem('baf_badminton_voice_announce', v ? 'off' : 'on'); } catch { /* ignore */ } if (v) { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } } else { unlockVoice(); window.setTimeout(() => speakText('Voice announcement on.'), 50); } return !v; });
-  const announcePoint = (a: number, b: number, finished: boolean) => {
+  // Announce names only, never the rank ("LAC Rasel" -> "Rasel").
+  const speakName = (name: string) => name.replace(/^(Flt Lt|Snk|SNK|LAC|Cpl|Sgt|AC|Civ|WO|TM)\s+/i, '').trim();
+  const announcePoint = (a: number, b: number, finished: boolean, status: 'Point' | 'Lose', nextServer: string, nextReceiver: string) => {
     if (!voiceAnnounce) return;
-    const winnerText = finished ? ` ${liveTeamName(liveWin(a, b) ? 'a' : 'b')} wins the match.` : '';
-    speakText(`Point. ${liveTeamName('a')} ${a}. ${liveTeamName('b')} ${b}.${winnerText}`);
+    const score = `${speakName(liveTeamName('a'))} ${a}...... ${speakName(liveTeamName('b'))} ${b}......`;
+    if (finished) {
+      speakText(`${status}... ${score}... ${speakName(liveTeamName(liveWin(a, b) ? 'a' : 'b'))} wins the match.`);
+    } else {
+      speakText(`${status}... ${score} Serve ${speakName(nextServer)}.`);
+    }
   };
   const setCustomPlayer = (side: 'a' | 'b', idx: number, name: string) => {
     const next = { a: [...customLive.a], b: [...customLive.b] };
@@ -1098,10 +1104,24 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     // serves next.
     const ownServe = live.serving === side;
     const finishedNow = liveWin(a, b) || liveWin(b, a);
-    announcePoint(a, b, finishedNow);
+    const nextSwappedA = ownServe && side === 'a' ? !live.swappedA : live.swappedA;
+    const nextSwappedB = ownServe && side === 'b' ? !live.swappedB : live.swappedB;
+    // Next server / receiver after this point, for the announcement.
+    const colsNext = (sd: 'a' | 'b') => {
+      const m = liveMembers(sd).length ? liveMembers(sd) : [liveTeamName(sd)];
+      const cols: (string | undefined)[] = sd === 'a' ? [m[0], m[1]] : [m[1], m[0]];
+      if (sd === 'a' ? nextSwappedA : nextSwappedB) cols.reverse();
+      return cols;
+    };
+    const nextServeScore = side === 'a' ? a : b;
+    const nextRightCol = side === 'a' ? 0 : 1;
+    const nextSCol = nextServeScore % 2 === 0 ? nextRightCol : 1 - nextRightCol;
+    const nextServer = colsNext(side)[nextSCol] || '';
+    const nextReceiver = colsNext(side === 'a' ? 'b' : 'a')[1 - nextSCol] || '';
+    announcePoint(a, b, finishedNow, ownServe ? 'Point' : 'Lose', nextServer, nextReceiver);
     saveLive({ ...live, a, b, serving: side, finished: finishedNow,
-      swappedA: ownServe && side === 'a' ? !live.swappedA : live.swappedA,
-      swappedB: ownServe && side === 'b' ? !live.swappedB : live.swappedB,
+      swappedA: nextSwappedA,
+      swappedB: nextSwappedB,
       history: [...live.history, { kind: 'point', team: teamId, player, a, b, altered: ownServe, server, receiver, status: ownServe ? 'Point' : 'Lose', at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }] });
   };
   const alterPlayers = (side: 'a' | 'b') => {
@@ -1225,7 +1245,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     saveLive({ ...live, a: 0, b: 0, history: [], finished: false, started: true, firstServe: live.serving });
     if (voiceAnnounce) {
       const server = courtOf(live.serving, 1);
-      window.setTimeout(() => speakText(`Match started. ${server ? `${server} to serve. ` : ''}${liveTeamName('a')} nil. ${liveTeamName('b')} nil.`), 60);
+      window.setTimeout(() => speakText(`Match started... ${speakName(liveTeamName('a'))} nil... ${speakName(liveTeamName('b'))} nil${server ? `... Serve ${speakName(server)}` : ''}.`), 60);
     }
   };
   const renderLive = () => {
