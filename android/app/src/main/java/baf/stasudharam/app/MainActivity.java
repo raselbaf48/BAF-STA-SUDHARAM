@@ -18,6 +18,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
@@ -29,7 +31,7 @@ import com.getcapacitor.BridgeActivity;
 import java.io.OutputStream;
 
 /**
- * BAF STA SUDHARAM Android shell.
+ * BAF STATION SUDHARAM Android shell.
  *
  * The WebView cannot save blob: downloads by itself, so this activity
  * exposes a bridge, `window.OfficeMateDownloader`, to the web app:
@@ -51,7 +53,7 @@ import java.io.OutputStream;
  *   setLauncherOffice(office)
  *       Kept for bridge compatibility with the shared web code;
  *       this is a single-office app, so it is a no-op and the
- *       launcher identity always stays "BAF STA SUDHARAM".
+ *       launcher identity always stays "BAF STATION SUDHARAM".
  *
  *   getDistributionChannel()
  *       "play" for the Google Play build (Play updates the app itself,
@@ -69,6 +71,12 @@ public class MainActivity extends BridgeActivity {
     private static final String PREFS = "baf_sta_sudharam_updater";
     private static final String KEY_UPDATE_DL_ID = "update_download_id";
 
+    // Native text-to-speech for Live Match voice announcements. WebView
+    // speechSynthesis is silent on many Android devices, so the web app
+    // calls window.OfficeMateDownloader.speak(text) instead.
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -81,6 +89,28 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().setScrollbarFadingEnabled(true);
         }
         requestStartupPermissions();
+        try {
+            tts = new TextToSpeech(this, status -> {
+                if (status == TextToSpeech.SUCCESS && tts != null) {
+                    int r = tts.setLanguage(Locale.US);
+                    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        tts.setLanguage(Locale.ENGLISH);
+                    }
+                    tts.setSpeechRate(0.95f);
+                    ttsReady = true;
+                }
+            });
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        try {
+            if (tts != null) { tts.stop(); tts.shutdown(); }
+        } catch (Exception ignored) {
+        }
+        super.onDestroy();
     }
 
     /**
@@ -98,7 +128,7 @@ public class MainActivity extends BridgeActivity {
             Build.VERSION.SDK_INT >= 26 &&
             !getPackageManager().canRequestPackageInstalls()
         ) {
-            showToast("Allow 'Install unknown apps' so BAF STA SUDHARAM can install its updates");
+            showToast("Allow 'Install unknown apps' so BAF STATION SUDHARAM can install its updates");
             try {
                 Intent settings = new Intent(
                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -194,6 +224,17 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public boolean speak(String text) {
+            try {
+                if (tts == null || !ttsReady || text == null || text.isEmpty()) return false;
+                int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "live-announce");
+                return r == TextToSpeech.SUCCESS;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
         public int getVersionCode() {
             try {
                 if (Build.VERSION.SDK_INT >= 28) {
@@ -241,8 +282,8 @@ public class MainActivity extends BridgeActivity {
                     return;
                 }
                 DownloadManager.Request request = new DownloadManager.Request(Uri.parse(apkUrl));
-                request.setTitle("BAF STA SUDHARAM update");
-                request.setDescription("Downloading the new BAF STA SUDHARAM version");
+                request.setTitle("BAF STATION SUDHARAM update");
+                request.setDescription("Downloading the new BAF STATION SUDHARAM version");
                 request.setMimeType("application/vnd.android.package-archive");
                 request.setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED

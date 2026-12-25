@@ -1010,6 +1010,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // utterance never actually starts.
   const speakText = (text: string) => {
     if (typeof window === 'undefined') return;
+    // Native Android TTS bridge (APK v1.3+): WebView speechSynthesis is
+    // silent on many devices and the online fallback clip is often
+    // blocked, so the shell's TextToSpeech is the reliable route.
+    try {
+      const bridge = (window as unknown as { OfficeMateDownloader?: { speak?: (t: string) => boolean } }).OfficeMateDownloader;
+      if (bridge?.speak && bridge.speak(text)) return;
+    } catch { /* fall through to web speech */ }
     const fallbackAudio = () => {
       try {
         const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(text)}`);
@@ -1155,12 +1162,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         onClick={() => addPoint(side, name)}
         style={{ top, left }}
         className="absolute z-10 flex w-[42%] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-2xl px-1 py-2 cursor-pointer disabled:cursor-default">
-        <span className={`relative flex items-center justify-center rounded-full font-black shadow-lg ${serving ? 'h-16 w-16 bg-amber-400 text-2xl text-amber-950 ring-4 ring-white shadow-[0_0_0_6px_rgba(251,191,36,0.55),0_0_34px_10px_rgba(251,191,36,0.85)] animate-pulse' : receiving ? 'h-11 w-11 bg-sky-100 text-base text-sky-900 ring-4 ring-sky-300/80' : 'h-11 w-11 bg-white text-base text-emerald-800 ring-4 ring-emerald-900/25'}`}>
+        <span className={`relative flex items-center justify-center rounded-full font-black shadow-lg ${serving ? 'h-20 w-20 bg-amber-400 text-3xl text-amber-950 ring-4 ring-white shadow-[0_0_0_8px_rgba(251,191,36,0.6),0_0_44px_16px_rgba(251,191,36,0.95)] animate-pulse scale-110' : receiving ? 'h-11 w-11 bg-sky-100 text-base text-sky-900 ring-4 ring-sky-300/80' : 'h-11 w-11 bg-white text-base text-emerald-800 ring-4 ring-emerald-900/25'}`}>
           {name.replace(/^(Flt Lt|Snk|LAC|Cpl|Sgt|AC|Civ|WO|TM)\s+/i, '').charAt(0)}
-          {serving && <span className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg shadow-lg ring-2 ring-amber-400">🏸</span>}
+          {serving && <span className="absolute inset-0 rounded-full ring-4 ring-amber-300 animate-ping" />}{serving && <span className="absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg shadow-lg ring-2 ring-amber-400">🏸</span>}
         </span>
-        <span className={`max-w-full truncate rounded-md px-2 py-0.5 text-center font-black leading-tight text-white ${serving ? 'bg-amber-500 text-sm shadow-lg ring-2 ring-white/80' : 'bg-black/55 text-[11px] sm:text-xs'}`}>{name}</span>
-        {serving && <span className="block rounded-full bg-amber-400 px-3.5 py-1 text-xs font-black tracking-widest text-amber-950 shadow-[0_0_18px_rgba(251,191,36,0.9)] ring-2 ring-white animate-pulse">🏸 SERVING</span>}
+        <span className={`max-w-full truncate rounded-md px-2 py-0.5 text-center font-black leading-tight text-white ${serving ? 'bg-amber-500 text-base shadow-[0_0_22px_rgba(245,158,11,0.95)] ring-2 ring-white' : 'bg-black/55 text-[11px] sm:text-xs'}`}>{name}</span>
+        {serving && <span className="block rounded-full bg-amber-400 px-4 py-1.5 text-sm font-black tracking-widest text-amber-950 shadow-[0_0_18px_rgba(251,191,36,0.9)] ring-2 ring-white animate-pulse">🏸 SERVING</span>}
         {receiving && <span className="block rounded-full bg-sky-500 px-2 py-0.5 text-[9px] font-black tracking-wide text-white shadow">RECEIVING</span>}
       </button>
     );
@@ -1337,13 +1344,6 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
         )}
 
-        {liveInProgress && serverName && (
-          <div className="flex items-center justify-center gap-2 rounded-2xl bg-amber-400 px-4 py-2.5 text-center shadow-[0_0_24px_rgba(251,191,36,0.55)] ring-2 ring-amber-200">
-            <span className="text-xl">🏸</span>
-            <span className="text-sm font-black tracking-wide text-amber-950">SERVING: {serverName}</span>
-            <span className="rounded-full bg-amber-950 px-2 py-0.5 text-[10px] font-black text-amber-300">{live.serving === 'a' ? tA?.name : tB?.name}</span>
-          </div>
-        )}
         {/* Badminton court — original shape, true proportion */}
         <div className="mx-auto w-full sm:max-w-[600px]">
           <div className="relative aspect-[610/740] w-full overflow-hidden rounded-[10px] shadow-[0_24px_40px_-20px_rgba(6,78,59,0.8)] ring-1 ring-emerald-900/40">
