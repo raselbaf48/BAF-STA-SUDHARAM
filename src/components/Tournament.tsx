@@ -1066,6 +1066,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // Bundled Voice-3 (deep male) clips: exact sample voice, works offline.
   // Refs (not a fresh object per render) so a new point can cancel the
   // announce that is still playing from the previous point.
+  // Clip URLs carry a version query: the phone's WebView HTTP-caches the
+  // mp3s, so a replaced clip at the same URL keeps playing the old audio
+  // (Rahmatullah fix never reached the device). Bump this whenever any
+  // clip file changes so every clip is fetched fresh.
+  const VOICE_CLIP_VERSION = 2;
   const clipToken = useRef(0);
   const clipAudio = useRef<HTMLAudioElement | null>(null);
   const clipTimer = useRef<number | null>(null);
@@ -1087,7 +1092,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (token !== clipToken.current || i >= items.length) return;
       const it = items[i];
       if (typeof it === 'number') { clipTimer.current = window.setTimeout(() => next(i + 1), it); return; }
-      const audio = new Audio(`/voice/${it}.mp3`);
+      const audio = new Audio(`/voice/${it}.mp3?v=${VOICE_CLIP_VERSION}`);
       clipAudio.current = audio;
       audio.volume = 1;
       let done = false;
