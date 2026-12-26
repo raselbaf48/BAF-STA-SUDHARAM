@@ -1042,7 +1042,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const liveTeamName = (side: 'a' | 'b') => isCustomLive ? (side === 'a' ? 'Practice A' : 'Practice B') : teamName(liveTeamId(side));
   const liveTeamNameById = (id: number) => id === -1 ? 'Practice A' : id === -2 ? 'Practice B' : teamName(id);
   const [customNameInput, setCustomNameInput] = useState('');
+  const [congratsKey, setCongratsKey] = useState('');
+  const congratsShownRef = useRef<Set<string>>(new Set());
   const [voiceAnnounce, setVoiceAnnounce] = useState(() => { try { return localStorage.getItem('baf_badminton_voice_announce') !== 'off'; } catch { return true; } });
+  const [voiceChoice, setVoiceChoice] = useState<number>(() => { try { const v = Number(localStorage.getItem('baf_badminton_voice_choice')); return [1,2,3,4,5].includes(v) ? v : 3; } catch { return 3; } });
+  const voiceChoiceRef = useRef(3); voiceChoiceRef.current = voiceChoice;
+  const selectVoice = (v: number) => { setVoiceChoice(v); voiceChoiceRef.current = v; try { localStorage.setItem('baf_badminton_voice_choice', String(v)); } catch { /* ignore */ } unlockVoice(); window.setTimeout(() => playClips(['voice-on'], 'Voice announcement on.'), 50); };
   // Android WebView speechSynthesis is often present but paused / voiceless
   // until unlocked inside a user gesture. Unlock on toggle-on and on Start,
   // resume() before speaking, pick an English voice when one exists, never
@@ -1125,7 +1130,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (token !== clipToken.current || i >= items.length) return;
       const it = items[i];
       if (typeof it === 'number') { clipTimer.current = window.setTimeout(() => next(i + 1), it); return; }
-      const audio = new Audio(`/voice/${it}.mp3?v=${VOICE_CLIP_VERSION}`);
+      const vc = voiceChoiceRef.current; const audio = new Audio(`/voice/${vc === 3 ? '' : `v${vc}-`}${it}.mp3?v=${VOICE_CLIP_VERSION}`);
       clipAudio.current = audio;
       audio.volume = 1;
       let done = false;
@@ -1389,6 +1394,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       window.setTimeout(() => playClips(['started', 300, nameClip(liveTeamName('a')), 'nil', 600, nameClip(liveTeamName('b')), 'nil', ...(server ? [600, 'serve', nameClip(server)] : [])], `Match started... ${speakName(liveTeamName('a'))} nil... ${speakName(liveTeamName('b'))} nil${server ? `... Serve ${speakName(server)}` : ''}.`), 60);
     }
   };
+  useEffect(() => {
+    if (live.finished && liveKey) {
+      const k = `${liveKey}|${live.a}-${live.b}|${live.history.length}`;
+      if (!congratsShownRef.current.has(k)) { congratsShownRef.current.add(k); setCongratsKey(k); }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live.finished, live.a, live.b, liveKey]);
   const renderLive = () => {
     if (!liveKey) return null;
     const tA = { name: liveTeamName('a'), members: liveMembers('a') };
@@ -1403,14 +1415,20 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const liveCompleted = !!liveFixture?.winner;
     return (
       <div className="space-y-4">
-        {!liveInProgress && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-white dark:bg-slate-900 px-3 py-2 ring-1 ring-slate-200 dark:ring-slate-800">
-            <span className="text-xs font-black text-slate-600 dark:text-slate-300">Voice Announcement <span className="ml-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px]">{(() => { try { const b = (window as any).OfficeMateDownloader; return 'Voice 3'; } catch { return 'Web'; } })()}</span></span>
+        {(
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white dark:bg-slate-900 px-3 py-2 ring-1 ring-slate-200 dark:ring-slate-800">
+            <span className="text-xs font-black text-slate-600 dark:text-slate-300">Voice Announcement</span>
+            <div className="flex items-center gap-1" role="group" aria-label="Select voice">
+              {[1,2,3,4,5].map((v) => (
+                <button key={v} type="button" onClick={() => selectVoice(v)} aria-pressed={voiceChoice === v} title={`Voice ${v}`}
+                  className={`rounded-full px-2.5 py-1.5 text-[11px] font-black cursor-pointer ${voiceChoice === v ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>Voice {v}</button>
+              ))}
+            </div>
             <button type="button" onClick={toggleVoiceAnnounce} aria-pressed={voiceAnnounce}
               className={`rounded-full px-3 py-1.5 text-[11px] font-black cursor-pointer ${voiceAnnounce ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}`}>{voiceAnnounce ? '🔊 On' : '🔇 Off'}</button>
           </div>
         )}
-        {!liveInProgress && (
+        {!liveInProgress && canEdit && (
           <CustomSelect value={isCustomLive ? 'custom' : liveFixture!.id} onChange={(e) => setLiveFixtureId(e.target.value)} aria-label="Select live match"
             className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-800 dark:text-white">
             {[...fixtures].sort((x, y) => x.no - y.no).map((f) => {
@@ -1428,6 +1446,23 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           <div className={`rounded-2xl px-1 py-1 text-center ${live.serving === 'b' && !live.finished ? 'bg-amber-400/15 ring-2 ring-amber-400' : ''}`}><div className="truncate text-sm font-black">{tB?.name}</div><div className="text-5xl font-black tabular-nums text-sky-400">{live.b}</div>{live.serving === 'b' && !live.finished && <div className="mx-auto mt-1 w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 animate-pulse">🏸 SERVE</div>}</div>
         </div>
         {live.finished && <div className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-3 text-center text-sm font-black text-amber-950 shadow">🏆 {liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')} won {live.a}-{live.b}{isCustomLive ? ' — Practice match complete' : ' — Result saved to Fixtures'}</div>}
+        {live.finished && congratsKey && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-label="Congratulations">
+            <div className="w-full max-w-sm rounded-3xl bg-gradient-to-b from-amber-300 to-amber-500 px-6 py-8 text-center shadow-2xl">
+              <div className="text-5xl">🏆</div>
+              <div className="mt-2 text-2xl font-black text-amber-950">Congratulations!</div>
+              <div className="mt-1 text-lg font-black text-amber-900">{liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')}</div>
+              <div className="mt-1 text-sm font-bold text-amber-800">Won {live.a}-{live.b}</div>
+              <div className="mt-5 flex gap-2">
+                <button type="button" onClick={() => setCongratsKey('')} className="flex-1 rounded-2xl bg-white/80 px-3 py-3 text-sm font-black text-amber-950 cursor-pointer">Close</button>
+                {canEdit && nextPlayableFixture && <button type="button" onClick={() => { setCongratsKey(''); setLiveFixtureId(nextPlayableFixture.id); }} className="flex-1 rounded-2xl bg-emerald-700 px-3 py-3 text-sm font-black text-white cursor-pointer">Next Match ▶</button>}
+              </div>
+            </div>
+          </div>
+        )}
+        {canEdit && live.finished && nextPlayableFixture && (
+          <button type="button" onClick={() => setLiveFixtureId(nextPlayableFixture.id)} className="w-full rounded-2xl bg-emerald-600 px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-emerald-600/30 cursor-pointer">Next Match ▶</button>
+        )}
         {liveCompleted && !liveStarted && <p className="rounded-2xl bg-slate-100 dark:bg-slate-900 px-4 py-3 text-center text-sm font-bold text-slate-500 dark:text-slate-400">This match is complete and cannot be played live again. Select another match.</p>}
 
 {canEdit && isCustomLive && !liveStarted && (
