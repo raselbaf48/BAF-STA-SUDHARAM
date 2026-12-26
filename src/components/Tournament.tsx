@@ -1092,7 +1092,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const announcePoint = (a: number, b: number, finished: boolean, status: 'Point' | 'Lose', nextServer: string, nextReceiver: string) => {
     if (!voiceAnnounce) return;
     const fallback = `${status}... ${speakName(liveTeamName('a'))} ${a}...... ${speakName(liveTeamName('b'))} ${b}...... ${finished ? `${speakName(liveTeamName(liveWin(a, b) ? 'a' : 'b'))} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
-    const seq: (string | number | null)[] = [status.toLowerCase(), 300, nameClip(liveTeamName('a')), `n${a}`, 600, nameClip(liveTeamName('b')), `n${b}`, 350];
+    const seq: (string | number | null)[] = [status.toLowerCase(), 300, nameClip(liveTeamName('a')), `n${a}`, 600, nameClip(liveTeamName('b')), `n${b}`, 500];
     if (finished) seq.push(nameClip(liveTeamName(liveWin(a, b) ? 'a' : 'b')), 'wins');
     else seq.push('serve', nameClip(nextServer));
     playClips(seq, fallback);
