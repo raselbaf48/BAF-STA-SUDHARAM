@@ -48,6 +48,8 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
   const [rankFilter, setRankFilter] = useState<Rank | 'All' | ''>('All');
   const [statusFilter, setStatusFilter] = useState<'Total' | 'Active' | 'Previous Airmen'>('Active');
   const officeHasFlights = doesOfficeHaveFlights(airmen);
+  // Super Admin/Admin only: add/remove/edit members. Users view only.
+  const canEditMembers = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner';
   const tradesList = ['All', ...getBiodataTrades(airmen)];
   const [syncing, setSyncing] = useState(false);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
@@ -213,7 +215,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
             <span>Official Export/Print</span>
           </button>
 
-          {variant === 'biodata' && (
+          {variant === 'biodata' && canEditMembers && (
             <>
               <button
                 type="button"
@@ -251,7 +253,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
             <span>History</span>
           </button>
 
-          {onAddAirman && (role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner') && (
+          {onAddAirman && canEditMembers && (
             <button
               onClick={onAddAirman}
               className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
@@ -381,13 +383,13 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                 <tr
                   key={`${airman.id}-${idx}`}
                   onClick={() => {
-                    if (variant === 'biodata') {
+                    if (variant === 'biodata' && canEditMembers) {
                       onEditAirman(airman);
                     } else {
                       onViewProfile(airman);
                     }
                   }}
-                  title={variant === 'biodata' ? "Click to Edit Airman Details" : "Click to View Profile"}
+                  title={variant === 'biodata' && canEditMembers ? "Click to Edit Airman Details" : "Click to View Profile"}
                   className="hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors even:bg-slate-50 odd:bg-white dark:even:bg-slate-800/20 dark:odd:bg-slate-900 cursor-pointer group/row"
                 >
                   <td className="py-3 px-4 font-mono font-bold text-slate-400 text-center">
@@ -477,6 +479,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                             </a>
                           );
                         }
+                        if (!canEditMembers) return <span className="text-slate-400 dark:text-slate-500 font-mono">-</span>;
                         return (
                           <button
                             type="button"
@@ -623,9 +626,10 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                       ) : (
                         <div 
                           className="group/date inline-flex items-center justify-center space-x-1.5 cursor-pointer py-1 px-2.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-800 transition-all select-none"
-                          title="Double-click to open calendar & edit date"
+                          title={canEditMembers ? "Double-click to open calendar & edit date" : undefined}
                           onDoubleClick={(e) => {
                             e.stopPropagation();
+                            if (!canEditMembers) return;
                             setEditingDateAirmanId(airman.id);
                             setEditingDateValue(airman.dateJoined ? normalizeDateToISO(airman.dateJoined) : '');
                           }}
@@ -633,7 +637,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
                           <span className="font-mono text-slate-700 dark:text-slate-200 group-hover/date:text-emerald-700 dark:group-hover/date:text-emerald-300 font-bold transition-colors">
                             {formatShortDate(airman.dateJoined)}
                           </span>
-                          <Calendar className="w-3.5 h-3.5 text-slate-400 group-hover/date:text-emerald-600 dark:group-hover/date:text-emerald-400 transition-colors shrink-0" />
+                          {canEditMembers && <Calendar className="w-3.5 h-3.5 text-slate-400 group-hover/date:text-emerald-600 dark:group-hover/date:text-emerald-400 transition-colors shrink-0" />}
                         </div>
                       )}
                     </td>
@@ -654,7 +658,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
       </div>
 
       {/* Custom In-App Delete Airman Confirmation Modal */}
-      {airmanToDelete && (
+      {airmanToDelete && canEditMembers && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-xs p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center space-x-3 text-rose-600 dark:text-rose-400">
@@ -728,7 +732,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
 
       {/* Bulk Import Airmen Modal */}
       <BulkImportAirmenModal
-        isOpen={isBulkImportOpen}
+        isOpen={isBulkImportOpen && canEditMembers}
         onClose={() => setIsBulkImportOpen(false)}
         existingAirmen={airmen}
         onImportComplete={() => {
@@ -739,7 +743,7 @@ export const NominalRoll: React.FC<NominalRollProps> = ({
 
       {/* Biodata Register Import History Modal */}
       <BiodataImportHistoryModal
-        isOpen={isBiodataImportHistoryOpen}
+        isOpen={isBiodataImportHistoryOpen && canEditMembers}
         onClose={() => setIsBiodataImportHistoryOpen(false)}
         currentAirmen={airmen}
         onDataChanged={() => {

@@ -178,6 +178,9 @@ export default function App() {
     return null;
   });
   const [role, setRole] = useState<UserRole>('USER');
+  // Only Super Admin / Admin (incl. Master/Owner) may add/remove Nominal
+  // Roll members or edit the Tournament; normal Users are view-only there.
+  const canEditAdminAreas = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner';
   const [justLoggedIn, setJustLoggedIn] = useState<boolean>(false);
   const [isQuotaPopupOpen, setIsQuotaPopupOpen] = useState<boolean>(false);
   const [standaloneView, setStandaloneView] = useState<'backup' | null>(null);
@@ -894,6 +897,7 @@ export default function App() {
 
   // Airman CRUD Handlers
   const handleSaveAirman = async (airmanData: Partial<Airman>) => {
+    if (!canEditAdminAreas) return;
     try {
       if (airmanToEdit) {
         const res = await fetch(`/api/airmen/${airmanToEdit.id}`, {
@@ -944,6 +948,7 @@ export default function App() {
   };
 
   const handleDeleteAirman = async (airmanId: string) => {
+    if (!canEditAdminAreas) return;
     if (String(airmanId).replace(/\D/g, '') === '48456') return;
     try {
       const res = await fetch(`/api/airmen/${airmanId}`, { method: 'DELETE' });
@@ -1168,7 +1173,7 @@ export default function App() {
       case "book-out-register":
         return <BookOutRegister airmen={airmen} role={role} />;
       case "tournament":
-        return <Tournament airmen={airmen} />;
+        return <Tournament airmen={airmen} role={role} active={tab === activeTab} />;
       case "downloads":
         return <DownloadsView />;
       default:
@@ -1325,6 +1330,7 @@ export default function App() {
           initialYear={selectedAirmanProfile.initialYear}
           onClose={() => setSelectedAirmanProfile(null)}
           onEditAirman={(a) => {
+            if (!canEditAdminAreas) return;
             setAirmanToEdit(a);
             setIsAddEditOpen(true);
           }}
@@ -1335,7 +1341,7 @@ export default function App() {
         </React.Suspense>
       )}
 
-      {isAddEditOpen && (
+      {isAddEditOpen && canEditAdminAreas && (
         <React.Suspense fallback={<LazyModalFallback />}>
         <AddEditAirmanModal
           key={airmanToEdit ? `edit-${airmanToEdit.id || airmanToEdit.bdNo}` : 'add-new'}

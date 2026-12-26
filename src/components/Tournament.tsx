@@ -161,17 +161,32 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'knockout', label: 'Knockout' },
 ];
 
-export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullName?: string; active?: boolean; serNo?: number; seniority?: number }[] }> = ({ airmen = [] }) => {
+export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullName?: string; active?: boolean; serNo?: number; seniority?: number }[]; role?: string; active?: boolean }> = ({ airmen = [], role, active = true }) => {
+  // Only Super Admin / Admin (incl. Master/Owner) can edit the tournament;
+  // normal Users are view-only (no gear, settings, or point buttons).
+  const canEdit = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner';
   const [tab, setTab] = useState<Tab>('overview');
   // Edit mode is switched on/off only from Tournament Settings (no Edit
   // button on any tab). It enables Teams/Group editing; Fixtures are
   // edited per card via the gear icon on each card.
   const [editMode, setEditMode] = useState(false);
-  const edit = editMode && (tab === 'teams' || tab === 'group');
+  const edit = canEdit && editMode && (tab === 'teams' || tab === 'group');
   const [cardEditKey, setCardEditKey] = useState<string | null>(null);
   const [expandedTeam, setExpandedTeam] = useState<number | null>(null);
   const [expandedSets, setExpandedSets] = useState<Set<string>>(new Set());
   const [state, setState] = useState<State>(loadState);
+  // Voice announcement reaches every device currently INSIDE the Tournament
+  // option: a point scored on another device arrives via the cloud poll
+  // below and is announced here too. Visited tabs stay mounted (hidden) in
+  // App.tsx, so `active` — not mount — decides "inside Tournament".
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const remoteAnnounceRef = useRef<((prev: State, cloud: State) => void) | null>(null);
+  // First cloud snapshot after entering is only a baseline: points scored
+  // before this device opened Tournament are never replayed.
+  const cloudBaselineRef = useRef(false);
   const { teams, fixtures, knockout, knockoutScores } = state;
   const settings: TournamentSettings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -179,7 +194,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // Cancel / close discards the draft.
   const [settingsDraft, setSettingsDraft] = useState<TournamentSettings | null>(null);
   const [editDraft, setEditDraft] = useState(false);
-  const openSettings = () => { setSettingsDraft({ ...settings }); setEditDraft(editMode); setSettingsOpen(true); };
+  const openSettings = () => { if (!canEdit) return; setSettingsDraft({ ...settings }); setEditDraft(editMode); setSettingsOpen(true); };
   const closeSettings = () => { setSettingsOpen(false); setSettingsDraft(null); };
   const teamById = (id?: number | null) => teams.find((t) => t.id === id) || null;
   const teamName = (id?: number | null, ph = '—') => teamById(id)?.name || ph;
@@ -189,6 +204,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   }, [state]);
 
   const pushCloud = (next: State) => {
+    if (!canEdit) return; // view-only users never write tournament data
     if (!isFirebaseConfigured || !dbLite) return;
     void (async () => {
       try {
@@ -222,6 +238,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         if (!(await ensureCloudAuth())) return;
         const snap = await getDoc(doc(dbLite, 'app_settings', 'badminton_v1'));
         if (!snap.exists()) {
+          cloudBaselineRef.current = true;
           setState((cur) => { if (cur.updatedAt) pushCloud(cur); return cur; });
           return;
         }
@@ -231,11 +248,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         if (c.tournament) {
           cloud = normalise({ ...JSON.parse(c.tournament), updatedAt: cloudUpdated });
         }
-        setState((cur) => {
-          if (cloud && cloudWins(cloud, cloudUpdated, cur)) return cloud;
-          if (cur.updatedAt > cloudUpdated && !isDefaultTeamNames(cur)) pushCloud(cur);
-          return cur;
-        });
+        const cur = stateRef.current;
+        if (cloud && cloudWins(cloud, cloudUpdated, cur)) {
+          if (cloudBaselineRef.current) remoteAnnounceRef.current?.(cur, cloud);
+          setState(cloud);
+        } else if (cur.updatedAt > cloudUpdated && !isDefaultTeamNames(cur)) pushCloud(cur);
+        cloudBaselineRef.current = true;
       } catch (e) { console.warn('[Tournament] cloud pull failed (kept local):', e); }
     })();
     // Realtime refresh: another device scoring a Live Match pushes to the
@@ -251,15 +269,25 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           const cloudUpdated = String(c.updatedAt || '');
           if (!c.tournament) return;
           const cloud = normalise({ ...JSON.parse(c.tournament), updatedAt: cloudUpdated });
-          if (cloud) setState((cur) => (cloudWins(cloud, cloudUpdated, cur) ? cloud : cur));
+          if (!cloud) return;
+          const cur = stateRef.current;
+          if (cloudWins(cloud, cloudUpdated, cur)) {
+            // Point scored on another device: announce it here as well,
+            // but only while this device is inside the Tournament option
+            // (checked again in the handler) and never for the baseline.
+            if (cloudBaselineRef.current) remoteAnnounceRef.current?.(cur, cloud);
+            setState(cloud);
+          }
+          cloudBaselineRef.current = true;
         } catch { /* keep local */ }
       })();
-    }, 4000);
+    }, 2000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const apply = (patch: Partial<State>) => {
+    if (!canEdit) return;
     const next: State = { ...state, ...patch, updatedAt: new Date().toISOString() };
     setState(next);
     pushCloud(next);
@@ -580,8 +608,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const isWinner = teamId != null && picked === teamId;
     const isLoser = teamId != null && picked != null && picked !== teamId;
     return (
-      <button type="button" disabled={teamId == null}
-        onClick={() => teamId != null && setKnockoutWinner(matchKey, teamId)}
+      <button type="button" disabled={teamId == null || !canEdit}
+        onClick={() => canEdit && teamId != null && setKnockoutWinner(matchKey, teamId)}
         style={{ ...barClip, background: isWinner
           ? 'linear-gradient(90deg,#064e3b 0%,#047857 55%,#059669 100%)'
           : teamId != null
@@ -589,7 +617,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             : 'rgba(148,163,184,0.14)' }}
         className={`w-full text-left pl-4 pr-7 py-3 font-black text-xs sm:text-sm tracking-wide transition-all ${
           isWinner ? 'text-white shadow-lg shadow-emerald-950/50'
-            : teamId != null ? `text-slate-900 hover:brightness-105 cursor-pointer ${isLoser ? 'opacity-45 saturate-50' : ''}`
+            : teamId != null ? `text-slate-900 ${canEdit ? 'hover:brightness-105 cursor-pointer' : 'cursor-default'} ${isLoser ? 'opacity-45 saturate-50' : ''}`
             : 'text-slate-400 cursor-not-allowed'}`}>
         <span className="flex items-center gap-2">
           <span className={`w-1 self-stretch rounded-full shrink-0 ${isWinner ? 'bg-amber-300' : teamId != null ? 'bg-emerald-700/70' : 'bg-slate-500/50'}`} />
@@ -748,7 +776,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     return (
     <div className="grid items-start gap-5 xl:grid-cols-2">
       {sets.map((st, setIdx) => {
-        const cardEditing = cardEditKey === st.key;
+        const cardEditing = canEdit && cardEditKey === st.key;
         const editingSet = cardEditing && draft != null && st.matches.some((m) => m.id === draft.id);
         const expanded = expandedSets.has(st.key);
         const squeezed = st.decided && !cardEditing && !expanded;
@@ -783,11 +811,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
                 )}
                 {chip(`Group ${st.group}`)}
+                {canEdit && (
                 <button type="button" title={cardEditing ? 'Close card edit' : 'Edit this set'} aria-label={cardEditing ? 'Close card edit' : 'Edit this set'} aria-pressed={cardEditing}
                   onClick={(e) => { e.stopPropagation(); if (cardEditing) { setCardEditKey(null); setDraft(null); setManageDraft(null); setDraftError(''); } else setCardEditKey(st.key); }}
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 cursor-pointer transition-colors ${cardEditing ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700 hover:ring-emerald-600/40'}`}>
                   <Settings className={`h-4 w-4 ${cardEditing ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
                 </button>
+                )}
               </span>
             </div>
             {cardEditing && manageDraft?.key === st.key && (
@@ -902,18 +932,20 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       {koStages.map((st) => {
         const winner = validWinner(st.key, st.a, st.b);
         const score = (knockoutScores[st.key] || '').replace('/', '-');
-        const cardEditing = cardEditKey === `ko:${st.key}`;
+        const cardEditing = canEdit && cardEditKey === `ko:${st.key}`;
         const editing = cardEditing && koDraft?.key === st.key && st.a != null && st.b != null;
         const openEdit = () => { if (cardEditing && st.a != null && st.b != null && !editing) { setKoError(''); setKoDraft({ key: st.key, winner: winner ? String(winner) : '', score }); } };
         return (
           <article key={st.key} className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 ring-1 ring-amber-500/40 dark:ring-slate-700 border-b-4 border-slate-300/70 dark:border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_-12px_rgba(15,23,42,0.35),0_22px_35px_-20px_rgba(15,23,42,0.55),0_10px_18px_-12px_rgba(15,23,42,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-10px_18px_-12px_rgba(0,0,0,0.8),0_22px_35px_-18px_rgba(0,0,0,0.9)]">
             <div className="flex items-center gap-2 px-3.5 sm:px-5 pt-3">
               {chip(st.label, true)}
+              {canEdit && (
               <button type="button" title={cardEditing ? 'Close card edit' : 'Edit this match'} aria-label={cardEditing ? 'Close card edit' : 'Edit this match'} aria-pressed={cardEditing}
                 onClick={(e) => { e.stopPropagation(); if (cardEditing) { setCardEditKey(null); setKoDraft(null); setKoError(''); } else { setCardEditKey(`ko:${st.key}`); if (st.a != null && st.b != null) { setKoError(''); setKoDraft({ key: st.key, winner: winner ? String(winner) : '', score }); } } }}
                 className={`ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 cursor-pointer transition-colors ${cardEditing ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700 hover:ring-emerald-600/40'}`}>
                 <Settings className={`h-4 w-4 ${cardEditing ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
               </button>
+              )}
             </div>
             <div onClick={openEdit} className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-5 py-3.5 ${cardEditing && st.a != null ? 'cursor-pointer' : ''}`}>
               {side(st.a, 'left', winner != null && winner === st.a, st.aPh)}
@@ -1071,6 +1103,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // (Rahmatullah fix never reached the device). Bump this whenever any
   // clip file changes so every clip is fetched fresh.
   const VOICE_CLIP_VERSION = 2;
+  const announcedSigRef = useRef<Set<string>>(new Set());
   const clipToken = useRef(0);
   const clipAudio = useRef<HTMLAudioElement | null>(null);
   const clipTimer = useRef<number | null>(null);
@@ -1111,6 +1144,65 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     else seq.push('serve', nameClip(nextServer));
     playClips(seq, fallback);
   };
+  // Announce a point that arrived from another device through the cloud.
+  // Only while this device is inside the Tournament option; the scoring
+  // device already announced locally and its signature is skipped, so no
+  // device hears a point twice. Undo/reset (history shrinking) is silent.
+  remoteAnnounceRef.current = (prev: State, cloud: State) => {
+    if (!voiceAnnounce || !activeRef.current) return;
+    for (const [key, cm] of Object.entries(cloud.liveMatches || {})) {
+      if (!cm || !Array.isArray(cm.history) || !cm.history.length) continue;
+      const prevLen = prev.liveMatches?.[key]?.history?.length || 0;
+      if (cm.history.length <= prevLen) continue;
+      const last = cm.history[cm.history.length - 1];
+      if (!last || last.kind !== 'point') continue;
+      const sig = `${key}|${cm.history.length}|${last.a}-${last.b}`;
+      if (announcedSigRef.current.has(sig)) continue;
+      announcedSigRef.current.add(sig);
+      const fixture = cloud.fixtures.find((f) => f.id === key);
+      const teamOf = (side: 'a' | 'b') => key === 'custom' ? null : cloud.teams.find((t) => t.id === (side === 'a' ? fixture?.a : fixture?.b)) || null;
+      const nameA = key === 'custom' ? 'Practice A' : teamOf('a')?.name;
+      const nameB = key === 'custom' ? 'Practice B' : teamOf('b')?.name;
+      if (!nameA || !nameB) continue;
+      const membersOf = (side: 'a' | 'b'): string[] => key === 'custom'
+        ? [...(cloud.customLive?.[side] || [])]
+        : [...(teamOf(side)?.members || [])];
+      // Next server from the cloud match state (same court rules as local).
+      const serveSide: 'a' | 'b' = cm.serving === 'b' ? 'b' : 'a';
+      const m = membersOf(serveSide).length ? membersOf(serveSide) : [serveSide === 'a' ? nameA : nameB];
+      const cols: (string | undefined)[] = serveSide === 'a' ? [m[0], m[1]] : [m[1], m[0]];
+      if (serveSide === 'a' ? cm.swappedA : cm.swappedB) cols.reverse();
+      const serveScore = serveSide === 'a' ? cm.a : cm.b;
+      const rightCol = serveSide === 'a' ? 0 : 1;
+      const sCol = serveScore % 2 === 0 ? rightCol : 1 - rightCol;
+      const nextServer = cols[sCol] || '';
+      const status: 'Point' | 'Lose' = last.status === 'Lose' ? 'Lose' : 'Point';
+      const winnerName = cm.a > cm.b ? nameA : nameB;
+      const fallback = `${status}... ${speakName(nameA)} ${cm.a}...... ${speakName(nameB)} ${cm.b}...... ${cm.finished ? `${speakName(winnerName)} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
+      const seq: (string | number | null)[] = [status.toLowerCase(), 300, nameClip(nameA), `n${cm.a}`, 600, nameClip(nameB), `n${cm.b}`, 500];
+      if (cm.finished) seq.push(nameClip(winnerName), 'wins');
+      else seq.push('serve', nameClip(nextServer));
+      playClips(seq, fallback);
+      break; // one announce per cloud update — the latest point
+    }
+  };
+  // Browsers block audio until a user gesture on this device; unlock on the
+  // first tap inside Tournament so remote announcements can play.
+  useEffect(() => {
+    const unlock = () => {
+      unlockVoice();
+      try {
+        const a = new Audio(`/voice/point.mp3?v=${VOICE_CLIP_VERSION}`);
+        a.volume = 0;
+        void a.play().then(() => { a.pause(); }).catch(() => { /* ignore */ });
+      } catch { /* ignore */ }
+    };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    return () => window.removeEventListener('pointerdown', unlock);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Leaving the Tournament option silences any announce still playing.
+  useEffect(() => { if (!active) stopClips(); }, [active]);
   const setCustomPlayer = (side: 'a' | 'b', idx: number, name: string) => {
     const next = { a: [...customLive.a], b: [...customLive.b] };
     next[side][idx] = name;
@@ -1119,7 +1211,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const liveStarted = !!live.started || live.history.length > 0 || live.a + live.b > 0;
   const liveWin = (x: number, y: number) => (x >= settings.winningPoints && x - y >= settings.winningMargin) || x === settings.pointCap;
   const saveLive = (nextLive: LiveMatch) => {
-    if (!liveKey) return;
+    if (!canEdit || !liveKey) return;
     const patch: Partial<State> = { liveMatches: { ...(state.liveMatches || {}), [liveKey]: nextLive } };
     if (nextLive.finished && liveFixture) {
       const winner = liveWin(nextLive.a, nextLive.b) ? liveFixture.a : liveFixture.b;
@@ -1167,6 +1259,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const nextServer = colsNext(side)[nextSCol] || '';
     const nextReceiver = colsNext(side === 'a' ? 'b' : 'a')[1 - nextSCol] || '';
     announcePoint(a, b, finishedNow, ownServe ? 'Point' : 'Lose', nextServer, nextReceiver);
+    announcedSigRef.current.add(`${liveKey}|${live.history.length + 1}|${a}-${b}`);
     saveLive({ ...live, a, b, serving: side, finished: finishedNow,
       swappedA: nextSwappedA,
       swappedB: nextSwappedB,
@@ -1225,7 +1318,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const top = side === 'a' ? '20.3%' : '79.7%';
     const left = col === 0 ? '25%' : '75%';
     return (
-      <button key={`${side}-${col}`} type="button" disabled={live.finished || !liveStarted}
+      <button key={`${side}-${col}`} type="button" disabled={!canEdit || live.finished || !liveStarted}
         data-live-side={side} data-live-col={col} data-live-role={serving ? 'serving' : receiving ? 'receiving' : ''}
         onClick={() => addPoint(side, name)}
         style={{ top, left }}
@@ -1337,7 +1430,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         {live.finished && <div className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-3 text-center text-sm font-black text-amber-950 shadow">🏆 {liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')} won {live.a}-{live.b}{isCustomLive ? ' — Practice match complete' : ' — Result saved to Fixtures'}</div>}
         {liveCompleted && !liveStarted && <p className="rounded-2xl bg-slate-100 dark:bg-slate-900 px-4 py-3 text-center text-sm font-bold text-slate-500 dark:text-slate-400">This match is complete and cannot be played live again. Select another match.</p>}
 
-{isCustomLive && !liveStarted && (
+{canEdit && isCustomLive && !liveStarted && (
           <div className="rounded-3xl bg-white dark:bg-slate-900 p-4 ring-1 ring-slate-200 dark:ring-slate-800 space-y-4">
             <div className="text-sm font-black text-slate-800 dark:text-white">Custom Practice Match — Select Players (2 vs 2)</div>
             {(['a', 'b'] as const).map((side) => (
@@ -1369,7 +1462,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
         )}
 
-        {!liveStarted && !liveCompleted && (
+        {canEdit && !liveStarted && !liveCompleted && (
           <div className="rounded-3xl bg-white dark:bg-slate-900 p-4 ring-1 ring-slate-200 dark:ring-slate-800 space-y-4">
             <div className="text-sm font-black text-slate-800 dark:text-white">Match Setup — Set Court Positions and First Serve</div>
             {(['a', 'b'] as const).map((side) => {
@@ -1421,13 +1514,15 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
         </div>
 
+        {canEdit && (
         <div className="grid grid-cols-2 gap-2.5">
           <button type="button" disabled={live.finished || !liveStarted} onClick={() => addPoint(live.serving, serverName)}
             className="rounded-2xl bg-emerald-600 px-3 py-4 text-base font-black text-white shadow-lg shadow-emerald-600/30 cursor-pointer disabled:opacity-40">🏸 Point</button>
           <button type="button" disabled={live.finished || !liveStarted} onClick={() => addPoint(oppSide, receiverName)}
             className="rounded-2xl bg-red-600 px-3 py-4 text-base font-black text-white shadow-lg shadow-red-600/30 cursor-pointer disabled:opacity-40">✕ Lose</button>
         </div>
-        {!liveInProgress && (
+        )}
+        {canEdit && !liveInProgress && (
           <div className="grid grid-cols-2 gap-2.5">
             {(['a', 'b'] as const).map((side) => {
               const team = side === 'a' ? tA : tB;
@@ -1438,10 +1533,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             })}
           </div>
         )}
+        {canEdit && (
         <div className="flex gap-2">
           <button type="button" onClick={undoLive} disabled={!live.history.length} className="flex-1 rounded-xl bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-black text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700 cursor-pointer disabled:opacity-40">↩ Undo</button>
           <button type="button" disabled={liveCompleted} onClick={() => { if (window.confirm('Reset this live match?')) saveLive({ a: 0, b: 0, serving: live.firstServe || 'a', firstServe: live.firstServe || 'a', swappedA: live.swappedA, swappedB: live.swappedB, history: [], finished: false, started: false }); }} className="flex-1 rounded-xl bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-black text-red-600 ring-1 ring-slate-200 dark:ring-slate-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Reset Live</button>
         </div>
+        )}
 
         <div className="rounded-2xl bg-white dark:bg-slate-900 p-4 ring-1 ring-slate-200 dark:ring-slate-800">
           <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">History</div>
@@ -1456,8 +1553,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   </tr>
                 </thead>
                 <tbody>
-                  {live.history.map((e, i) => (
-                    <tr key={i} className="border-b border-slate-100 dark:border-slate-800/60 last:border-0">
+                  {[...live.history].reverse().map((e, i) => (
+                    <tr key={live.history.length - 1 - i} className="border-b border-slate-100 dark:border-slate-800/60 last:border-0">
                       <td className="py-2 pr-2">{e.kind === 'point' && e.server && e.receiver ? `${e.server} to ${e.receiver}` : e.player}</td>
                       <td className={`py-2 px-2 text-center font-black ${e.kind === 'alter' ? 'text-slate-400' : (e.status || (e.altered ? 'Point' : 'Lose')) === 'Point' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
                         {e.kind === 'alter' ? 'Alter' : (e.status || (e.altered ? 'Point' : 'Lose'))}
@@ -1481,10 +1578,12 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           <Trophy className="w-6 h-6 text-emerald-600 dark:text-emerald-400" /> Tournament
         </h1>
         <span className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-black shadow-md shadow-emerald-600/30">Badminton</span>
+        {canEdit && (
         <button type="button" title="Tournament Settings" aria-label="Tournament Settings" onClick={openSettings}
           className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 shadow-xs cursor-pointer transition-colors hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300">
           <Settings className="w-5 h-5" />
         </button>
+        )}
       </div>
 
       {/* Tabs side by side — visible even while a match is live; switching
@@ -1590,9 +1689,9 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                                 <span className="inline-flex flex-col items-end gap-1">
                                   {(st.winsA + st.winsB) > 0 && <span className="text-xs font-black tabular-nums text-slate-500 dark:text-slate-400">Set {st.winsA}-{st.winsB}</span>}
                                   <button type="button" disabled={blocked} onClick={() => goLive(nextFixture.id)}
-                                    title={blocked ? 'Another match is live. Finish or reset it before starting a new live match.' : 'Go live with this match'}
+                                    title={blocked ? 'Another match is live. Finish or reset it before starting a new live match.' : canEdit ? 'Go live with this match' : 'View this match'}
                                     className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-1.5 text-[10px] sm:text-[11px] font-black uppercase tracking-wide text-white shadow-md shadow-red-600/30 cursor-pointer disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none dark:disabled:bg-slate-700 dark:disabled:text-slate-400">
-                                    <Radio className="h-3 w-3" /> Go Live
+                                    <Radio className="h-3 w-3" /> {canEdit ? 'Go Live' : 'View'}
                                   </button>
                                 </span>
                               ) : <span className="text-sm font-black text-slate-300">—</span>}
@@ -1887,7 +1986,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         </div>
       )}
 
-      {settingsOpen && (() => {
+      {settingsOpen && canEdit && (() => {
         const numCls = 'w-20 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-2 text-center text-sm font-black text-slate-800 dark:text-slate-100';
         const rowCls = 'flex items-center justify-between gap-3 py-2.5';
         const labCls = 'text-sm font-bold text-slate-700 dark:text-slate-200';
