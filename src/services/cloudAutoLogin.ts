@@ -34,6 +34,7 @@ import {
   isFirebaseConfigured,
   officeAuth,
   setCloudApproved,
+  setCloudAuthPending,
 } from '../firebase';
 import { getDetailedUsers } from '../utils/authSession';
 
@@ -182,7 +183,17 @@ async function ensureApproved(user: User, info: AutoLoginInfo): Promise<boolean>
  * Sign in / create the user's cloud account silently after a successful
  * local USER ID + PIN login. Fire-and-forget: never blocks, never shows UI.
  */
-export async function autoCloudLogin(info: AutoLoginInfo): Promise<boolean> {
+export function autoCloudLogin(info: AutoLoginInfo): Promise<boolean> {
+  // Register the in-flight login so ensureCloudAuth() callers (login sync,
+  // Tournament/Book Out pull) wait for it instead of aborting as
+  // "not approved" and never retrying.
+  const p = autoCloudLoginInner(info);
+  setCloudAuthPending(p);
+  void p.finally(() => setCloudAuthPending(null)).catch(() => { /* silent */ });
+  return p;
+}
+
+async function autoCloudLoginInner(info: AutoLoginInfo): Promise<boolean> {
   if (!cloudOn() || !info.bdNo || !info.pin) return false;
   const bd = cleanBdNo(info.bdNo);
   const email = cloudEmailForBd(bd);
@@ -230,7 +241,14 @@ export async function autoCloudLogin(info: AutoLoginInfo): Promise<boolean> {
 }
 
 /** Silent approval check for an already signed-in session (no PIN known). */
-export async function checkCloudApprovalSilently(bdNo: string): Promise<boolean> {
+export function checkCloudApprovalSilently(bdNo: string): Promise<boolean> {
+  const p = checkCloudApprovalSilentlyInner(bdNo);
+  setCloudAuthPending(p);
+  void p.finally(() => setCloudAuthPending(null)).catch(() => { /* silent */ });
+  return p;
+}
+
+async function checkCloudApprovalSilentlyInner(bdNo: string): Promise<boolean> {
   if (!cloudOn()) return false;
   const user = officeAuth.currentUser;
   if (!user || user.email !== cloudEmailForBd(bdNo)) {

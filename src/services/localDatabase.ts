@@ -651,6 +651,13 @@ export class LocalDatabaseEngine {
       window.addEventListener("baf_detailed_users_changed", () => {
         this.reconcileCustomOfficeAirmenAndUsers(this.db, true);
       });
+      // Cloud approval often lands AFTER the login sync already ran (silent
+      // auto-login is async). Re-pull as soon as approval arrives so this
+      // device converges with the others instead of staying on local seed.
+      window.addEventListener('baf_cloud_approved', () => {
+        this.attachManifestListener();
+        void this.syncFromFirebase({ isLoginSync: true });
+      });
 
       // React to active user count switching between single (30m) and multi (10s)
       window.addEventListener('baf_active_users_changed', () => {
@@ -1871,7 +1878,10 @@ export class LocalDatabaseEngine {
               pushBackAirmen.push(airmenMap.get(k));
             }
             pushedAirmenIds.push(docId);
-          } else if (!cloudA && cloudAirmen.length === 0) {
+          } else if (!cloudA && !cloudDeletedAirmenKeys.has(k)) {
+            // Union merge: a member added on THIS device (e.g. mobile's
+            // 23rd) must never be dropped just because cloud has others.
+            // Only a cloud tombstone / pending local delete removes them.
             airmenMap.set(k, localA);
             pushBackAirmen.push(localA);
           }
@@ -1886,7 +1896,7 @@ export class LocalDatabaseEngine {
         // 2. Reconcile Duty Assignments (normalized by canonical slot ID so legacy duplicate docs never resurrect deleted duties)
         const mergedAsnMap = new Map<string, { item: any; isDeleted: boolean; updatedAtMs: number }>();
 
-        if (modeIncremental) {
+        {
           Object.values(this.db.assignments || {}).forEach((monthList) => {
             (monthList || []).forEach((rawA) => {
               if (isCorruptedAssignmentRecord(rawA)) return;
@@ -1895,7 +1905,7 @@ export class LocalDatabaseEngine {
               mergedAsnMap.set(docId, {
                 item: a,
                 isDeleted: false,
-                updatedAtMs: this.parseTimeMs((a as any).updatedAt || this.lastPullAt),
+                updatedAtMs: this.parseTimeMs((a as any).updatedAt),
               });
             });
           });
@@ -2031,8 +2041,9 @@ export class LocalDatabaseEngine {
               pushBackHistory.push(localH);
             }
             pushedHistoryIds.push(docId);
-          } else if (modeIncremental && !cloudH) {
+          } else if (!cloudH) {
             histMap.set(localH.id, localH);
+            pushBackHistory.push(localH);
           }
         });
         candidateDb.activityHistory = Array.from(histMap.values()).sort(
@@ -2057,6 +2068,7 @@ export class LocalDatabaseEngine {
         };
 
         const userMap = new Map<string, any>();
+        const cloudDeletedUserKeys = new Set<string>();
         const getUserBdKey = (u: any) => String(u?.bdNo || u?.id || '').replace(/^BD\/?/i, '').trim().toLowerCase();
         if (modeIncremental) {
           (this.db.detailedUsers || []).forEach((u: any) => {
@@ -2070,6 +2082,7 @@ export class LocalDatabaseEngine {
           const k = getUserBdKey(u);
           if (!k) return;
           if (u?.remarks === '__DELETED__' || u?.status === 'DELETED') {
+            cloudDeletedUserKeys.add(k);
             userMap.delete(k);
             return;
           }
@@ -2090,7 +2103,8 @@ export class LocalDatabaseEngine {
               pushBackUsers.push(localU);
             }
             pushedUserIds.push(docId, legacyDocId);
-          } else if (!cloudU && cloudUsers.length === 0) {
+          } else if (!cloudU && !cloudDeletedUserKeys.has(k)) {
+            // Union merge (see airmen): local-only user survives + pushes.
             userMap.set(k, localU);
             pushBackUsers.push(localU);
           }

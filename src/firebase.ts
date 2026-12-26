@@ -959,13 +959,36 @@ initDynamicOfficeFirebase(activeCustomOffice);
 // see components/CloudAuthGate.tsx). Sync is allowed only after that account
 // is on the approved list (approved_users/{uid}, enforced by Firestore rules).
 let cloudApproved = false;
-export function setCloudApproved(v: boolean): void { cloudApproved = v; }
+// Silent auto-login (USER ID + PIN -> Firebase) takes a few seconds, but
+// login sync / Tournament pull fire ~80ms after login. They used to see
+// "not approved yet", abort, and never retry — so a second device (PC)
+// stayed on its local seed (22 members, Team 1/2) forever. ensureCloudAuth
+// now WAITS for the in-flight auto-login, and approval broadcasts an event
+// so localDatabase re-pulls immediately.
+let cloudAuthPending: Promise<boolean> | null = null;
+export function setCloudAuthPending(p: Promise<boolean> | null): void { cloudAuthPending = p; }
+export function setCloudApproved(v: boolean): void {
+  const was = cloudApproved;
+  cloudApproved = v;
+  if (v && !was && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('baf_cloud_approved'));
+  }
+}
 export function isCloudApproved(): boolean {
   return cloudApproved && Boolean(officeAuthInstance?.currentUser);
 }
-export function ensureCloudAuth(): Promise<boolean> {
-  if (!isFirebaseConfigured || IS_AI_STUDIO_PRACTICE_MODE || !officeAuthInstance) return Promise.resolve(false);
-  return Promise.resolve(isCloudApproved());
+export async function ensureCloudAuth(): Promise<boolean> {
+  if (!isFirebaseConfigured || IS_AI_STUDIO_PRACTICE_MODE || !officeAuthInstance) return false;
+  if (isCloudApproved()) return true;
+  if (cloudAuthPending) {
+    try {
+      await Promise.race([
+        cloudAuthPending,
+        new Promise((r) => setTimeout(r, 20000)),
+      ]);
+    } catch { /* fall through */ }
+  }
+  return isCloudApproved();
 }
 
 export function saveCustomOfficeConfig(

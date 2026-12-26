@@ -206,6 +206,15 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     })();
   };
 
+
+  // A fresh device seeds default "Team 1..6" names; if cloud teams were
+  // renamed on another device, cloud must win even if this device's local
+  // updatedAt happens to be newer (e.g. PC opened Tournament before sync).
+  const isDefaultTeamNames = (st: State) => st.teams.every((t) => /^Team \d+$/.test(t.name.trim()));
+  const cloudWins = (cloud: State, cloudUpdated: string, cur: State) =>
+    cloudUpdated > cur.updatedAt ||
+    (isDefaultTeamNames(cur) && !isDefaultTeamNames(cloud));
+
   useEffect(() => {
     if (!isFirebaseConfigured || !dbLite) return;
     void (async () => {
@@ -223,8 +232,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           cloud = normalise({ ...JSON.parse(c.tournament), updatedAt: cloudUpdated });
         }
         setState((cur) => {
-          if (cloud && cloudUpdated > cur.updatedAt) return cloud;
-          if (cur.updatedAt > cloudUpdated) pushCloud(cur);
+          if (cloud && cloudWins(cloud, cloudUpdated, cur)) return cloud;
+          if (cur.updatedAt > cloudUpdated && !isDefaultTeamNames(cur)) pushCloud(cur);
           return cur;
         });
       } catch (e) { console.warn('[Tournament] cloud pull failed (kept local):', e); }
@@ -242,7 +251,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           const cloudUpdated = String(c.updatedAt || '');
           if (!c.tournament) return;
           const cloud = normalise({ ...JSON.parse(c.tournament), updatedAt: cloudUpdated });
-          if (cloud) setState((cur) => (cloudUpdated > cur.updatedAt ? cloud : cur));
+          if (cloud) setState((cur) => (cloudWins(cloud, cloudUpdated, cur) ? cloud : cur));
         } catch { /* keep local */ }
       })();
     }, 4000);
