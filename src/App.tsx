@@ -16,35 +16,55 @@ import { getAppConfig, saveAppConfig, isFeatureActive, AppConfig } from './utils
 import { UserLoginGate } from './components/UserLoginGate';
 import { CloudAuthGate } from './components/CloudAuthGate';
 import { useGlobalTheme } from './utils/themeManager';
+import { isChunkLoadError, recoverFromStaleChunk, hardRetryStaleChunk, withChunkRecovery } from './utils/chunkRecovery';
 
-class TabErrorBoundary extends Component<{ children: ReactNode; tabKey: string }, { hasError: boolean }> {
+class TabErrorBoundary extends Component<{ children: ReactNode; tabKey: string }, { hasError: boolean; error: unknown }> {
   declare props: { children: ReactNode; tabKey: string };
-  declare state: { hasError: boolean };
-  declare setState: (nextState: { hasError: boolean }) => void;
+  declare state: { hasError: boolean; error: unknown };
+  declare setState: (nextState: Partial<{ hasError: boolean; error: unknown }>) => void;
 
   constructor(props: { children: ReactNode; tabKey: string }) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, error: null };
   }
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: unknown) {
+    // Stale chunk after a deploy: clear shell caches and reload once,
+    // automatically — no user action needed.
+    if (isChunkLoadError(error)) recoverFromStaleChunk();
   }
 
   componentDidUpdate(prevProps: { tabKey: string }) {
     if (prevProps.tabKey !== this.props.tabKey && this.state.hasError) {
-      this.setState({ hasError: false });
+      this.setState({ hasError: false, error: null });
     }
   }
 
+  handleRetry = () => {
+    // A chunk error can never be fixed by re-rendering (React.lazy caches
+    // the rejected import) — Retry must clear caches and reload fresh.
+    if (isChunkLoadError(this.state.error)) {
+      hardRetryStaleChunk();
+    } else {
+      this.setState({ hasError: false, error: null });
+    }
+  };
+
   render() {
     if (this.state.hasError) {
+      const stale = isChunkLoadError(this.state.error);
       return (
         <div className="min-h-[40vh] flex flex-col items-center justify-center text-slate-600 dark:text-slate-400 gap-3 p-6 text-center">
-          <p className="text-sm font-bold text-slate-800 dark:text-slate-300">Failed to load view.</p>
+          <p className="text-sm font-bold text-slate-800 dark:text-slate-300">
+            {stale ? 'A new version is available. Updating…' : 'Failed to load view.'}
+          </p>
           <button
             type="button"
-            onClick={() => this.setState({ hasError: false })}
+            onClick={this.handleRetry}
             className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
           >
             Retry
@@ -66,19 +86,19 @@ import { AppUpdateModal } from './components/AppUpdateModal';
 import { FirebaseQuotaPopupModal } from './components/FirebaseQuotaPopupModal';
 import { ExportFeedbackPopup } from './components/ExportFeedbackPopup';
 
-const loadNominalRoll = () => import('./components/NominalRoll').then((m) => ({ default: m.NominalRoll }));
-const loadDutyRosterPeriodView = () => import('./components/SudharamDutyRoster').then((m) => ({ default: m.SudharamDutyRoster }));
-const loadDutyRatioView = () => import('./components/SudharamDutyRatio').then((m) => ({ default: m.SudharamDutyRatio }));
-const loadNightCountStateView = () => import('./components/SudharamNtCount').then((m) => ({ default: m.SudharamNtCount })); const _unusedNight = () => import('./components/NightCountStateView').then((m) => ({ default: m.NightCountStateView }));
-const loadAirmanProfileModal = () => import('./components/AirmanProfileModal').then((m) => ({ default: m.AirmanProfileModal }));
-const loadAddEditAirmanModal = () => import('./components/AddEditAirmanModal').then((m) => ({ default: m.AddEditAirmanModal }));
-const loadPdfDutyImportModal = () => import('./components/PdfDutyImportModal').then((m) => ({ default: m.PdfDutyImportModal }));
-const loadDownloadsView = () => import('./components/DownloadsView').then((m) => ({ default: m.DownloadsView }));
-const loadBookOutRegister = () => import('./components/BookOutRegister').then((m) => ({ default: m.BookOutRegister }));
-const loadTournament = () => import('./components/Tournament').then((m) => ({ default: m.Tournament }));
-const loadSettingsModal = () => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }));
-const loadAdminPasscodeModal = () => import('./components/AdminPasscodeModal').then((m) => ({ default: m.AdminPasscodeModal }));
-const loadStandaloneBackupPage = () => import('./components/StandaloneBackupPage').then((m) => ({ default: m.StandaloneBackupPage }));
+const loadNominalRoll = withChunkRecovery(() => import('./components/NominalRoll').then((m) => ({ default: m.NominalRoll })));
+const loadDutyRosterPeriodView = withChunkRecovery(() => import('./components/SudharamDutyRoster').then((m) => ({ default: m.SudharamDutyRoster })));
+const loadDutyRatioView = withChunkRecovery(() => import('./components/SudharamDutyRatio').then((m) => ({ default: m.SudharamDutyRatio })));
+const loadNightCountStateView = withChunkRecovery(() => import('./components/SudharamNtCount').then((m) => ({ default: m.SudharamNtCount }))); const _unusedNight = () => import('./components/NightCountStateView').then((m) => ({ default: m.NightCountStateView }));
+const loadAirmanProfileModal = withChunkRecovery(() => import('./components/AirmanProfileModal').then((m) => ({ default: m.AirmanProfileModal })));
+const loadAddEditAirmanModal = withChunkRecovery(() => import('./components/AddEditAirmanModal').then((m) => ({ default: m.AddEditAirmanModal })));
+const loadPdfDutyImportModal = withChunkRecovery(() => import('./components/PdfDutyImportModal').then((m) => ({ default: m.PdfDutyImportModal })));
+const loadDownloadsView = withChunkRecovery(() => import('./components/DownloadsView').then((m) => ({ default: m.DownloadsView })));
+const loadBookOutRegister = withChunkRecovery(() => import('./components/BookOutRegister').then((m) => ({ default: m.BookOutRegister })));
+const loadTournament = withChunkRecovery(() => import('./components/Tournament').then((m) => ({ default: m.Tournament })));
+const loadSettingsModal = withChunkRecovery(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const loadAdminPasscodeModal = withChunkRecovery(() => import('./components/AdminPasscodeModal').then((m) => ({ default: m.AdminPasscodeModal })));
+const loadStandaloneBackupPage = withChunkRecovery(() => import('./components/StandaloneBackupPage').then((m) => ({ default: m.StandaloneBackupPage })));
 const NominalRoll = React.lazy(loadNominalRoll);
 const DutyRosterPeriodView = React.lazy(loadDutyRosterPeriodView);
 const NightCountStateView = React.lazy(loadNightCountStateView);
@@ -96,20 +116,19 @@ const StandaloneBackupPage = React.lazy(loadStandaloneBackupPage);
 // User rule (2026-12-17): login-এর পর সব option auto load হয়ে যাবে, option বদলালে
 // "লোড হচ্ছে..." screen আসবে না। তাই login হলেই সব lazy chunk idle সময়ে একে একে
 // preload করা হয়; Suspense fallback-ও খালি (কোনো spinner screen নয়)।
+let lazyPreloadStarted = false;
 const preloadAllLazyChunks = () => {
-  const loaders = [loadNominalRoll, loadDutyRosterPeriodView, loadNightCountStateView, loadDutyRatioView, loadAirmanProfileModal, loadAddEditAirmanModal, loadPdfDutyImportModal, loadDownloadsView, loadSettingsModal, loadAdminPasscodeModal, loadStandaloneBackupPage];
-  let i = 0;
-  const schedule = (fn: () => void) => {
-    const ric = (window as any).requestIdleCallback as ((cb: () => void, opts?: any) => void) | undefined;
-    if (ric) ric(fn, { timeout: 2000 });
-    else window.setTimeout(fn, 50);
-  };
-  const next = () => {
-    if (i >= loaders.length) return;
-    const load = loaders[i++];
-    load().catch(() => {}).finally(() => schedule(next));
-  };
-  schedule(next);
+  if (lazyPreloadStarted) return;
+  lazyPreloadStarted = true;
+  // Sidebar tab chunks first, in parallel (not idle-sequential — that took
+  // many seconds, so the first click on an option still waited on its chunk).
+  const tabLoaders = [loadTournament, loadDutyRosterPeriodView, loadNightCountStateView, loadNominalRoll, loadDutyRatioView, loadBookOutRegister, loadDownloadsView];
+  tabLoaders.forEach((load) => { load().catch(() => {}); });
+  // Modals after a short delay so they don't compete with the tab chunks.
+  window.setTimeout(() => {
+    [loadAirmanProfileModal, loadAddEditAirmanModal, loadPdfDutyImportModal, loadSettingsModal, loadAdminPasscodeModal, loadStandaloneBackupPage]
+      .forEach((load) => { load().catch(() => {}); });
+  }, 1200);
 };
 
 const LazyTabFallback: React.FC = () => null;
@@ -242,7 +261,7 @@ export default function App() {
       window.scrollTo(0, saved?.y ?? 0);
       const root = tabContainerRefs.current[activeTab];
       if (root && saved) {
-        const els = root.querySelectorAll('*');
+        const els = root.querySelectorAll('.overflow-auto, .overflow-x-auto, .overflow-y-auto, .overflow-scroll, [data-scroll]');
         saved.inner.forEach((rec) => {
           const el = els[rec.i] as HTMLElement | undefined;
           if (el) { el.scrollTop = rec.top; el.scrollLeft = rec.left; }
@@ -1159,8 +1178,10 @@ export default function App() {
 
   const saveTabScroll = (tab: SidebarTab) => {
     const root = tabContainerRefs.current[tab];
+    // Only likely scroll containers — scanning every element (querySelectorAll('*')
+    // + scrollTop on each) on every sidebar click was a visible lag on mobile.
     const inner = root
-      ? Array.from(root.querySelectorAll('*'))
+      ? Array.from(root.querySelectorAll('.overflow-auto, .overflow-x-auto, .overflow-y-auto, .overflow-scroll, [data-scroll]'))
           .map((el, i) => ({ i, top: (el as HTMLElement).scrollTop, left: (el as HTMLElement).scrollLeft }))
           .filter((rec) => rec.top > 0 || rec.left > 0)
       : [];
@@ -1234,7 +1255,7 @@ export default function App() {
       />
 
       {/* Right Content Wrapper */}
-      <div className={`flex flex-col min-h-screen transition-[padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] print:min-h-0 print:pl-0 print:p-0 print:bg-white ${sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'}`}>
+      <div className={`flex flex-col min-h-screen transition-[padding] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] print:min-h-0 print:pl-0 print:p-0 print:bg-white ${sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'}`}>
         {/* Top Header Bar */}
         <TopHeader
           activeTab={activeTab}

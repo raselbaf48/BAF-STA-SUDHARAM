@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Trophy, Crown, RotateCcw, Check, Settings, ChevronDown, X, Plus, CalendarDays, Clock3, Radio, Users, Layers, Swords } from 'lucide-react';
 import { doc, getDoc, setDoc } from 'firebase/firestore/lite';
 import { dbLite, ensureCloudAuth, isFirebaseConfigured } from '../firebase';
@@ -1051,35 +1051,48 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (synth) { synth.resume(); if (synth.getVoices) synth.getVoices(); }
     } catch { /* ignore */ }
   };
-  const toggleVoiceAnnounce = () => setVoiceAnnounce((v) => { try { localStorage.setItem('baf_badminton_voice_announce', v ? 'off' : 'on'); } catch { /* ignore */ } if (v) { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } } else { unlockVoice(); window.setTimeout(() => playClips(['voice-on'], 'Voice announcement on.'), 50); } return !v; });
+  const toggleVoiceAnnounce = () => setVoiceAnnounce((v) => { try { localStorage.setItem('baf_badminton_voice_announce', v ? 'off' : 'on'); } catch { /* ignore */ } if (v) { stopClips(); } else { unlockVoice(); window.setTimeout(() => playClips(['voice-on'], 'Voice announcement on.'), 50); } return !v; });
   // Announce names only, never the rank ("LAC Rasel" -> "Rasel").
   const speakName = (name: string) => name.replace(/^(Flt Lt|Snk|SNK|LAC|Cpl|Sgt|AC|Civ|WO|TM)\s+/i, '').trim();
   // Bundled Voice-3 (deep male) clips: exact sample voice, works offline.
-  const clipToken = { current: 0 };
+  // Refs (not a fresh object per render) so a new point can cancel the
+  // announce that is still playing from the previous point.
+  const clipToken = useRef(0);
+  const clipAudio = useRef<HTMLAudioElement | null>(null);
+  const clipTimer = useRef<number | null>(null);
+  const stopClips = () => {
+    clipToken.current++;
+    if (clipTimer.current !== null) { window.clearTimeout(clipTimer.current); clipTimer.current = null; }
+    if (clipAudio.current) { try { clipAudio.current.pause(); clipAudio.current.removeAttribute('src'); } catch { /* ignore */ } clipAudio.current = null; }
+    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+  };
   const KNOWN_CLIPS = new Set(['ahsan','mehedee','yusuf','halim','masum','rasel','shohel','asadullah','touhidul','tonmoy','nur-nabi','jayanta','joyonto','hedayet','jihad','sazzad','jakir','anowar','habib','rahmat','rahmatullah','rahmutullah','alauddin','nobir','razib','practice-a','practice-b']);
   const nameClip = (name: string): string | null => { const slug = speakName(name).toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''); if (KNOWN_CLIPS.has(slug)) return `name-${slug}`; const m = slug.match(/^team-([1-6])$/); return m ? `team-${m[1]}` : null; };
   const playClips = (seq: (string | number | null)[], fallbackText: string) => {
+    // Latest announce wins: stop whatever is still playing first.
+    stopClips();
     if (seq.some((x) => x === null)) { speakText(fallbackText); return; }
-    const token = ++clipToken.current;
+    const token = clipToken.current;
     const items = seq.filter((x): x is string | number => x !== null && x !== '');
     const next = (i: number) => {
       if (token !== clipToken.current || i >= items.length) return;
       const it = items[i];
-      if (typeof it === 'number') { window.setTimeout(() => next(i + 1), it); return; }
+      if (typeof it === 'number') { clipTimer.current = window.setTimeout(() => next(i + 1), it); return; }
       const audio = new Audio(`/voice/${it}.mp3`);
+      clipAudio.current = audio;
       audio.volume = 1;
       let done = false;
-      const adv = () => { if (!done) { done = true; next(i + 1); } };
+      const adv = () => { if (!done && token === clipToken.current) { done = true; next(i + 1); } };
       audio.onended = adv; audio.onerror = adv;
       void audio.play().catch(adv);
-      window.setTimeout(adv, 4000);
+      clipTimer.current = window.setTimeout(adv, 4000);
     };
     next(0);
   };
   const announcePoint = (a: number, b: number, finished: boolean, status: 'Point' | 'Lose', nextServer: string, nextReceiver: string) => {
     if (!voiceAnnounce) return;
     const fallback = `${status}... ${speakName(liveTeamName('a'))} ${a}...... ${speakName(liveTeamName('b'))} ${b}...... ${finished ? `${speakName(liveTeamName(liveWin(a, b) ? 'a' : 'b'))} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
-    const seq: (string | number | null)[] = [status.toLowerCase(), 450, nameClip(liveTeamName('a')), `n${a}`, 900, nameClip(liveTeamName('b')), `n${b}`, 900];
+    const seq: (string | number | null)[] = [status.toLowerCase(), 300, nameClip(liveTeamName('a')), `n${a}`, 600, nameClip(liveTeamName('b')), `n${b}`, 600];
     if (finished) seq.push(nameClip(liveTeamName(liveWin(a, b) ? 'a' : 'b')), 'wins');
     else seq.push('serve', nameClip(nextServer));
     playClips(seq, fallback);
@@ -1266,7 +1279,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     saveLive({ ...live, a: 0, b: 0, history: [], finished: false, started: true, firstServe: live.serving });
     if (voiceAnnounce) {
       const server = courtOf(live.serving, 1);
-      window.setTimeout(() => playClips(['started', 450, nameClip(liveTeamName('a')), 'nil', 900, nameClip(liveTeamName('b')), 'nil', ...(server ? [900, 'serve', nameClip(server)] : [])], `Match started... ${speakName(liveTeamName('a'))} nil... ${speakName(liveTeamName('b'))} nil${server ? `... Serve ${speakName(server)}` : ''}.`), 60);
+      window.setTimeout(() => playClips(['started', 300, nameClip(liveTeamName('a')), 'nil', 600, nameClip(liveTeamName('b')), 'nil', ...(server ? [600, 'serve', nameClip(server)] : [])], `Match started... ${speakName(liveTeamName('a'))} nil... ${speakName(liveTeamName('b'))} nil${server ? `... Serve ${speakName(server)}` : ''}.`), 60);
     }
   };
   const renderLive = () => {
