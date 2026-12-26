@@ -204,14 +204,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 exit={{ opacity: 0, x: 12 }}
                 transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="flex items-center space-x-2 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider min-w-0">
-                  <span className="truncate">{officeIdentity.officeName}</span>
-                  {officeIdentity.officeBase && (
-                    <>
-                      <span className="hidden sm:inline shrink-0">•</span>
-                      <span className="hidden sm:inline text-slate-500 dark:text-slate-400 truncate">{officeIdentity.officeBase}</span>
-                    </>
-                  )}
+                <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider leading-[1.1]">
+                  <span className="block whitespace-nowrap">BAF STATION</span>
+                  <span className="block whitespace-nowrap">SUDHARAM</span>
                 </div>
                 <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight leading-none mt-0.5">
                   {title}

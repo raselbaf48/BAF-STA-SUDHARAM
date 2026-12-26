@@ -5,6 +5,7 @@
 // 3. Server SSE buildId changes (/api/realtime/events & /api/app-build-version)
 
 const RELOADED_SIG_SESSION_KEY = 'baf_live_reloaded_sig_v1';
+const LAST_SEEN_SIG_KEY = 'baf_live_last_seen_sig_v1';
 
 let isInitialized = false;
 let initialBuildId: string | null = null;
@@ -49,6 +50,7 @@ function applyPendingUpdate(targetSig: string) {
 
   try {
     window.sessionStorage.setItem(RELOADED_SIG_SESSION_KEY, targetSig);
+    window.localStorage.setItem(LAST_SEEN_SIG_KEY, targetSig.replace(/^bundle:/, ''));
   } catch {}
 
   try {
@@ -209,6 +211,17 @@ export function initLiveAppUpdater(): void {
   isInitialized = true;
 
   initialBundleSig = getCurrentDocumentBundleSignature();
+  // App reopened after a deploy: SW network-first already loaded the new
+  // bundle, so remote==current and no popup would ever show. Compare with
+  // the last session's bundle instead and show the update popup once.
+  try {
+    const lastSeen = window.localStorage.getItem(LAST_SEEN_SIG_KEY);
+    if (initialBundleSig && lastSeen && lastSeen !== initialBundleSig) {
+      setTimeout(() => showUpdatingToastAndReload(`bundle:${initialBundleSig}`), 800);
+    } else if (initialBundleSig && !lastSeen) {
+      window.localStorage.setItem(LAST_SEEN_SIG_KEY, initialBundleSig);
+    }
+  } catch {}
 
   let swReg: ServiceWorkerRegistration | null = null;
   let initialSwControllerScript = navigator.serviceWorker?.controller?.scriptURL || null;
@@ -216,7 +229,7 @@ export function initLiveAppUpdater(): void {
   // 1. Register / update Service Worker with updateViaCache: 'none'
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker
-      .register('/sw.js?v=32', { updateViaCache: 'none' })
+      .register('/sw.js?v=33', { updateViaCache: 'none' })
       .then((reg) => {
         swReg = reg;
         reg.update().catch(() => {});
@@ -287,5 +300,6 @@ export function initLiveAppUpdater(): void {
   window.addEventListener('online', runUpdateChecks);
 
   // Periodic background check every 30 seconds while open
-  setInterval(runUpdateChecks, 30_000);
+  setTimeout(runUpdateChecks, 2000);
+  setInterval(runUpdateChecks, 15_000);
 }

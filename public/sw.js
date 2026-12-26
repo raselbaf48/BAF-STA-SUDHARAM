@@ -1,4 +1,4 @@
-const PWA_SW_VERSION = 'v32';
+const PWA_SW_VERSION = 'v33';
 const IDENTITY_CACHE = 'baf-pwa-identity-v1';
 const SHELL_FALLBACK_CACHE = `baf-shell-${PWA_SW_VERSION}`;
 let activeOfficePwaData = null;

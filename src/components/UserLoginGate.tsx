@@ -1188,12 +1188,15 @@ export const UserLoginGate: React.FC<UserLoginGateProps> = ({
                     : 'USER LOGIN PORTAL'}
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-wide text-slate-900 dark:text-white flex items-center justify-center space-x-2 uppercase">
-                <span>
-                  {isRegisterMode
-                    ? resolvedRegUnitName || 'REGISTER A NEW OFFICE'
-                    : displayedOfficeName}
-                </span>
+              <h1 className="text-xl sm:text-2xl font-black tracking-wide text-slate-900 dark:text-white uppercase leading-[1.12]">
+                {isRegisterMode ? (
+                  <span>{resolvedRegUnitName || 'REGISTER A NEW OFFICE'}</span>
+                ) : (
+                  <>
+                    <span className="block">BAF STATION</span>
+                    <span className="block">SUDHARAM</span>
+                  </>
+                )}
               </h1>
               {(isRegisterMode || displayedOfficeSubtitle) && (
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">

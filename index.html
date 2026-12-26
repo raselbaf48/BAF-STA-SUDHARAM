@@ -19,12 +19,13 @@
     <link id="pwa-icon-512" rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512-trans.png?v=27" />
     <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=27" />
     <meta name="apple-mobile-web-app-title" content="BAF STATION SUDHARAM" />
+    <link rel="preload" as="image" href="/pwa-192x192-trans.png?v=27" fetchpriority="high" />
     <link id="pwa-manifest-link" rel="manifest" href="/manifest.json" />
     <script>
       (function () {
         try {
           if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js?v=32', { updateViaCache: 'none' }).catch(function () {});
+            navigator.serviceWorker.register('/sw.js?v=33', { updateViaCache: 'none' }).catch(function () {});
           }
           var hasSession = false;
           try {

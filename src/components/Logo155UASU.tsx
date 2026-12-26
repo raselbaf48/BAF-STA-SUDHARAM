@@ -63,12 +63,12 @@ export const Logo155UASU: React.FC<LogoProps> = ({
     rawLogoSrc.includes('155-uasu-baf-logo')
       ? '/155-uasu-baf-logo.png?v=26'
       : rawLogoSrc.includes('/baf-logo')
-        ? '/baf-logo.png'
+        ? '/pwa-192x192-trans.png?v=27'
         : rawLogoSrc.includes('office-management-logo') || rawLogoSrc.includes('BAF Logo')
-          ? '/baf-logo.png'
+          ? '/pwa-192x192-trans.png?v=27'
           : rawLogoSrc;
 
-  const activeLogoSrc = imgError ? '/baf-logo.png' : normalizedLogoSrc;
+  const activeLogoSrc = imgError ? '/pwa-192x192-trans.png?v=27' : normalizedLogoSrc;
 
   return (
     <div
@@ -83,7 +83,7 @@ export const Logo155UASU: React.FC<LogoProps> = ({
         src={activeLogoSrc}
         alt={`${identity.officeName} Crest`}
         onError={() => setImgError(true)}
-        className="h-full w-full object-contain drop-shadow-md"
+        decoding="async" fetchPriority="high" className="h-full w-full object-contain"
       />
     </div>
   );

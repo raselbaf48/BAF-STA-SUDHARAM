@@ -208,11 +208,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="shrink-0 drop-shadow-sm">
                 <Logo155UASU className="h-10 w-10" />
               </div>
-              <div className="leading-tight truncate">
-                <div className="font-black text-[13px] tracking-normal whitespace-nowrap text-slate-900 dark:text-white">
-                  {officeIdentity.officeName}
+              <div className="leading-[1.08]">
+                <div className="font-black text-[15px] tracking-wide whitespace-nowrap text-slate-900 dark:text-white">
+                  BAF STATION
                 </div>
-                {officeIdentity.officeSlogan ? (
+                <div className="font-black text-[15px] tracking-wide whitespace-nowrap text-[#047857] dark:text-amber-400">
+                  SUDHARAM
+                </div>
+                {officeIdentity.officeSlogan &&
+                officeIdentity.officeSlogan !== officeIdentity.officeName ? (
                   <div className="text-[10px] font-bold text-[#047857] dark:text-amber-400 uppercase tracking-wider truncate">
                     {officeIdentity.officeSlogan}
                   </div>
@@ -428,7 +432,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!isCollapsed && (
           <div className="px-3 py-2 bg-[#dff0e7] dark:bg-[#042013] border-t border-[#d1fae5] dark:border-[#093c24] shrink-0">
             <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-emerald-300/60">
-              <span className="font-semibold truncate">{officeIdentity.officeName}</span>
+              <span className="font-semibold leading-[1.1]">
+                <span className="block">BAF STATION</span>
+                <span className="block">SUDHARAM</span>
+              </span>
               <span className="text-[10px] text-[#047857] dark:text-emerald-400/70 font-mono font-bold">v2.5</span>
             </div>
           </div>
@@ -441,7 +448,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Desktop Sidebar (Permanent left sidebar for large screens) */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 hidden lg:flex flex-col bg-[#ecfdf5] dark:bg-[#1e293b] text-slate-800 dark:text-white border-r border-[#d1fae5] dark:border-[#064e3b] transition-[width,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] select-none print:hidden ${
+        className={`fixed top-0 bottom-0 left-0 z-40 hidden lg:flex flex-col bg-[#ecfdf5] dark:bg-[#1e293b] text-slate-800 dark:text-white border-r border-[#d1fae5] dark:border-[#064e3b] transition-[width,background-color] duration-200 ease-out select-none print:hidden ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
@@ -456,8 +463,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: 'easeInOut' }}
-            className="fixed inset-0 bg-slate-900/40 dark:bg-black/55 backdrop-blur-[2px] z-50 lg:hidden"
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="fixed inset-0 bg-slate-900/40 dark:bg-black/55 z-50 lg:hidden"
             onClick={() => setMobileOpen(false)}
           />
         )}
@@ -467,8 +474,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
-            transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed top-0 bottom-0 left-0 z-[60] flex flex-col w-72 max-w-[85vw] bg-[#ecfdf5] dark:bg-[#1e293b] text-slate-800 dark:text-white border-r border-[#d1fae5] dark:border-[#064e3b] shadow-[12px_0_40px_rgba(15,23,42,0.22)] dark:shadow-[12px_0_40px_rgba(0,0,0,0.65)] select-none lg:hidden"
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed top-0 bottom-0 left-0 z-[60] flex flex-col w-72 max-w-[85vw] bg-[#ecfdf5] dark:bg-[#1e293b] text-slate-800 dark:text-white border-r border-[#d1fae5] dark:border-[#064e3b] shadow-[12px_0_40px_rgba(15,23,42,0.22)] dark:shadow-[12px_0_40px_rgba(0,0,0,0.65)] select-none lg:hidden will-change-transform"
           >
             {renderSidebarContent(true)}
           </motion.aside>
