@@ -1237,7 +1237,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const first = servingSide === 'a' ? a : b;
     const second = servingSide === 'a' ? b : a;
     const fallback = `${status}... ${first}...... ${second}...... ${finished ? `${speakName(liveTeamName(liveWin(a, b) ? 'a' : 'b'))} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
-    const seq: (string | number | null)[] = [status.toLowerCase(), 300, `n${first}`, 600, `n${second}`, 500];
+    const seq: (string | number | null)[] = [status.toLowerCase(), 200, `n${first}`, 400, `n${second}`, 350];
     if (finished) seq.push(nameClip(liveTeamName(liveWin(a, b) ? 'a' : 'b')), 'wins');
     else seq.push('serve', nameClip(nextServer));
     playClips(seq, fallback);
@@ -1280,7 +1280,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       const first = serveSide === 'a' ? cm.a : cm.b;
       const second = serveSide === 'a' ? cm.b : cm.a;
       const fallback = `${status}... ${first}...... ${second}...... ${cm.finished ? `${speakName(winnerName)} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
-      const seq: (string | number | null)[] = [status.toLowerCase(), 300, `n${first}`, 600, `n${second}`, 500];
+      const seq: (string | number | null)[] = [status.toLowerCase(), 200, `n${first}`, 400, `n${second}`, 350];
       if (cm.finished) seq.push(nameClip(winnerName), 'wins');
       else seq.push('serve', nameClip(nextServer));
       playClips(seq, fallback);
@@ -1505,7 +1505,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     saveLive({ ...live, a: 0, b: 0, history: [], finished: false, started: true, firstServe: live.serving });
     if (voiceAnnounce) {
       const server = courtOf(live.serving, 1);
-      window.setTimeout(() => playClips(['started', 300, nameClip(liveTeamName('a')), 'nil', 600, nameClip(liveTeamName('b')), 'nil', ...(server ? [600, 'serve', nameClip(server)] : [])], `Match started... ${speakName(liveTeamName('a'))} nil... ${speakName(liveTeamName('b'))} nil${server ? `... Serve ${speakName(server)}` : ''}.`), 60);
+      window.setTimeout(() => playClips(['started', 200, nameClip(liveTeamName('a')), 'nil', 400, nameClip(liveTeamName('b')), 'nil', ...(server ? [350, 'serve', nameClip(server)] : [])], `Match started... ${speakName(liveTeamName('a'))} nil... ${speakName(liveTeamName('b'))} nil${server ? `... Serve ${speakName(server)}` : ''}.`), 60);
     }
   };
   useEffect(() => {
