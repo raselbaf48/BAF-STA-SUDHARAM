@@ -203,7 +203,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
       trade: '',
     };
     
-    const existingIdx = updatedDetailedUsers.findIndex(u => u.bdNo === newDetail.bdNo);
+    const existingIdx = updatedDetailedUsers.findIndex(u => String(u.bdNo || u.userId || '').replace(/^BD\/?/i, '').trim().toLowerCase() === newDetail.bdNo.toLowerCase());
     if (existingIdx >= 0) {
       updatedDetailedUsers[existingIdx] = newDetail;
     } else {
@@ -238,7 +238,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
     }
     
     const updatedDetailedUsers = [...detailedUsers];
-    const existingIdx = updatedDetailedUsers.findIndex(u => u.bdNo === selectedUser.cleanBd);
+    const existingIdx = updatedDetailedUsers.findIndex(u => String(u.bdNo || u.userId || '').replace(/^BD\/?/i, '').trim().toLowerCase() === String(selectedUser.cleanBd).toLowerCase());
     
     const newDetail: DetailedUserLogin = {
       id: `user-login-${selectedUser.cleanBd}`,
@@ -470,7 +470,7 @@ export const UserManagementTab: React.FC<UserManagementTabProps> = ({
                       try {
                          await fetch(`/api/users/${selectedUser.cleanBd}`, { method: 'DELETE' });
                       } catch (e) { console.error('Failed to delete user:', e); }
-                      const newDetailed = detailedUsers.filter(d => d.bdNo !== selectedUser.cleanBd);
+                      const newDetailed = detailedUsers.filter(d => String(d.bdNo || d.userId || '').replace(/^BD\/?/i, '').trim().toLowerCase() !== String(selectedUser.cleanBd).toLowerCase());
                       setDetailedUsers(newDetailed);
                       saveDetailedUsers(newDetailed);
                       const nonMasterCount = newDetailed.filter(

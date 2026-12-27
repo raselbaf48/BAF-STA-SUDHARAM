@@ -10,6 +10,16 @@ html, body, button, a, input, textarea, [role="button"], .cursor-pointer {
   touch-action: manipulation;
 }
 
+/* Keypad must not cover the focused field or the options below it:
+   leave room under fields when they are scrolled into view. */
+html {
+  scroll-padding-bottom: 45vh;
+}
+input, textarea, select, [contenteditable="true"] {
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 45vh;
+}
+
 /* Fallback for all Bengali text across the application */
 body, button, input, select, textarea, table, th, td {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;

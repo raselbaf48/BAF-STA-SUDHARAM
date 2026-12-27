@@ -180,7 +180,9 @@ export default function App() {
   const [role, setRole] = useState<UserRole>('USER');
   // Only Super Admin / Admin (incl. Master/Owner) may add/remove Nominal
   // Roll members or edit the Tournament; normal Users are view-only there.
-  const canEditAdminAreas = role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'OWNER' || role === 'master_owner';
+  const isMasterSession = String(userSession?.bdNo || '').replace(/^BD\/?/i,'').trim() === '48456' || (userSession as any)?.systemRole === 'master_owner';
+  const effectiveRole = isMasterSession ? 'OWNER' : role;
+  const canEditAdminAreas = effectiveRole === 'ADMIN' || effectiveRole === 'SUPER_ADMIN' || effectiveRole === 'OWNER' || effectiveRole === 'master_owner';
   const [justLoggedIn, setJustLoggedIn] = useState<boolean>(false);
   const [isQuotaPopupOpen, setIsQuotaPopupOpen] = useState<boolean>(false);
   const [standaloneView, setStandaloneView] = useState<'backup' | null>(null);
@@ -782,6 +784,7 @@ export default function App() {
     const handleDetailedUsersChange = (e: any) => {
       const newUsers = e.detail;
       if (userSession && newUsers) {
+        if (String(userSession.bdNo).replace(/^BD\/?/i,'').trim() === '48456') return; // Master 48456 never demoted
         const myDetail = newUsers.find((u: any) => u.bdNo.toLowerCase() === userSession.bdNo.toLowerCase());
         if (myDetail) {
           if (myDetail.status !== 'ACTIVE') {
@@ -1173,7 +1176,7 @@ export default function App() {
       case "book-out-register":
         return <BookOutRegister airmen={airmen} role={role} />;
       case "tournament":
-        return <Tournament airmen={airmen} role={role} active={tab === activeTab} />;
+        return <Tournament airmen={airmen} role={effectiveRole} active={tab === activeTab} />;
       case "downloads":
         return <DownloadsView />;
       default:

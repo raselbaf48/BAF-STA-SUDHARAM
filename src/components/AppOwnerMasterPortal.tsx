@@ -118,6 +118,8 @@ import {
   isMasterPinMatch,
   clearUserSession,
   getLatestPinLocalMap,
+  getDetailedUsers,
+  saveDetailedUsers,
 } from '../utils/authSession';
 import { localDb } from '../services/localDatabase';
 import { MasterApprovalsPanel, MasterCloudUsersPanel, MasterLoginHistoryPanel } from './MasterCloudAdmin';
@@ -3263,29 +3265,57 @@ export const AppOwnerMasterPortal: React.FC<AppOwnerMasterPortalProps> = ({
               {/* TAB 3: MASTER PROFILE, ID & PIN CONFIGURATION */}
 
               {activeTab === 'usermgmt' && (() => {
-                const detailed: any[] = (() => { try { return localDb.getDb().detailedUsers || []; } catch { return []; } })();
-                const byBd = new Map(detailed.map((u: any) => [String(u.bdNo || u.id || ''), u]));
+                // Single source of truth: authSession detailed users (same store
+                // login + Settings User Management read). Writing only localDb
+                // here made role changes diverge / appear to hit everyone when
+                // the two stores were reconciled.
+                const normBd = (v: any) => String(v || '').replace(/^BD\/?/i, '').trim().toLowerCase();
+                const detailed: any[] = (() => { try { return getDetailedUsers(airmen as any) || []; } catch { return []; } })();
+                const byBd = new Map(detailed.map((u: any) => [normBd(u.bdNo || u.userId), u]));
                 const latestPins = getLatestPinLocalMap();
                 const rows = airmen.map((a: any) => {
-                  const u = byBd.get(String(a.bdNo || '')) || {};
-                  const pin = latestPins[String(a.bdNo || '').toLowerCase()] || u.latestPin || u.pin || u.password || '';
+                  const u = byBd.get(normBd(a.bdNo)) || {};
+                  const pin = latestPins[normBd(a.bdNo)] || u.latestPin || u.pin || u.password || '';
                   return { bdNo: a.bdNo, rank: a.rank, name: a.name, trade: a.trade || a.brTrade || '', role: u.role || u.systemRole || 'USER', pin, status: u.status || 'ACTIVE' };
                 });
                 const setRole = (bdNo: string, role: string) => {
                   try {
-                    const db = localDb.getDb();
-                    db.detailedUsers = (db.detailedUsers || []).map((u: any) =>
-                      String(u.bdNo || '') === String(bdNo) ? { ...u, role, updatedAt: new Date().toISOString() } : u);
-                    localDb.saveToStorage(db);
+                    const target = normBd(bdNo);
+                    const users = getDetailedUsers(airmen as any) as any[];
+                    let found = false;
+                    // Only the matching BD No changes; every other user object
+                    // is passed through untouched.
+                    const next = users.map((u: any) => {
+                      if (normBd(u.bdNo || u.userId) !== target) return u;
+                      found = true;
+                      return { ...u, role, updatedAt: new Date().toISOString() };
+                    });
+                    if (!found) {
+                      const a: any = airmen.find((x: any) => normBd(x.bdNo) === target) || {};
+                      next.push({
+                        id: `user-login-${target}`,
+                        userId: target,
+                        bdNo: target,
+                        airmanId: a.id,
+                        rank: a.rank || '',
+                        name: a.name || '',
+                        trade: a.trade || '',
+                        role,
+                        status: 'ACTIVE',
+                        detailedAt: new Date().toISOString(),
+                        detailedBy: 'Master Control',
+                      });
+                    }
+                    saveDetailedUsers(next as any);
                     setApprovalBanner(`BD ${bdNo} role ${role} kora hoyeche.`);
                   } catch {}
                 };
                 const removeUser = (bdNo: string, name: string) => {
                   if (!window.confirm(`${name} (BD ${bdNo}) user remove korba? Nominal Roll thakbe, sudhu login user bad jabe.`)) return;
                   try {
-                    const db = localDb.getDb();
-                    db.detailedUsers = (db.detailedUsers || []).filter((u: any) => String(u.bdNo || '') !== String(bdNo));
-                    localDb.saveToStorage(db);
+                    const target = normBd(bdNo);
+                    const users = getDetailedUsers(airmen as any) as any[];
+                    saveDetailedUsers(users.filter((u: any) => normBd(u.bdNo || u.userId) !== target) as any);
                     setApprovalBanner(`BD ${bdNo} user remove kora hoyeche.`);
                   } catch {}
                 };

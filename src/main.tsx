@@ -5,6 +5,8 @@ import './index.css';
 import { installApiInterceptor } from './services/apiBridge';
 import { installSafeStorageProtection } from './utils/safeStorage';
 import { initLiveAppUpdater } from './utils/liveAppUpdater';
+import { installKeyboardSafeScroll } from './utils/keyboardSafeScroll';
+import { isChunkLoadError, recoverFromStaleChunk } from './utils/chunkRecovery';
 import { getNativeBridge, isWailsShell, NativeDownloaderBridge } from './utils/nativeBridge';
 
 // Initialize Universal API Bridge and Safe Storage Protection
@@ -12,6 +14,17 @@ try {
   installSafeStorageProtection();
   installApiInterceptor();
   initLiveAppUpdater();
+  installKeyboardSafeScroll();
+
+  // Stale chunk after a deploy: Vite fires vite:preloadError when a lazy
+  // chunk (or its CSS) no longer exists on the server. Clear shell caches
+  // and reload once onto the new build instead of showing a dead view.
+  if (typeof window !== 'undefined') {
+    window.addEventListener('vite:preloadError', (event) => {
+      event.preventDefault();
+      recoverFromStaleChunk();
+    });
+  }
 
   // Suppress false-positive Vite HMR WebSocket connection notices in iframe preview
   if (typeof window !== 'undefined') {
@@ -63,6 +76,7 @@ class AppErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
 
   componentDidCatch(error: Error, errorInfo: any) {
     console.error('App Error Caught:', error, errorInfo);
+    if (isChunkLoadError(error)) recoverFromStaleChunk();
   }
 
   handleReset = () => {

@@ -4198,7 +4198,7 @@ export class LocalDatabaseEngine {
             (airman as any).role === 'ADMIN' ||
             (airman as any).role === 'USER'
               ? (airman as any).role
-              : 'SUPER_ADMIN';
+              : 'USER';
           currentUsers.push({
             id: `user-login-${digits}`,
             userId: digits,
@@ -4225,13 +4225,31 @@ export class LocalDatabaseEngine {
         }
       });
       if (usersUpdated) {
-        targetDb.detailedUsers = currentUsers;
-        changed = true;
+        // Merge into the scoped user store instead of overwriting it:
+        // role/PIN edits made in User Management live there, and a blind
+        // overwrite with this (possibly stale) copy reset everyone's role.
+        let mergedUsers = currentUsers;
         if (typeof window !== 'undefined' && window.localStorage) {
           try {
-            window.localStorage.setItem(getActiveDetailedUsersStorageKey(), JSON.stringify(currentUsers));
+            const rawScoped = window.localStorage.getItem(getActiveDetailedUsersStorageKey());
+            const scopedUsers = rawScoped ? JSON.parse(rawScoped) : [];
+            if (Array.isArray(scopedUsers) && scopedUsers.length > 0) {
+              const keyOf = (u: any) =>
+                String(u?.bdNo || u?.userId || '').replace(/^BD\/?/i, '').trim().toLowerCase();
+              const scopedByBd = new Map(scopedUsers.map((u: any) => [keyOf(u), u]));
+              mergedUsers = currentUsers.map((u: any) => {
+                const scoped = scopedByBd.get(keyOf(u));
+                return scoped ? { ...u, ...scoped } : u;
+              });
+              scopedUsers.forEach((u: any) => {
+                if (!mergedUsers.some((m: any) => keyOf(m) === keyOf(u))) mergedUsers.push(u);
+              });
+            }
+            window.localStorage.setItem(getActiveDetailedUsersStorageKey(), JSON.stringify(mergedUsers));
           } catch {}
         }
+        targetDb.detailedUsers = mergedUsers;
+        changed = true;
       }
     }
 
