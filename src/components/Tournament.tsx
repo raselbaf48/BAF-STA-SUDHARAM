@@ -24,7 +24,7 @@ interface Fixture {
   group: Group; setKey: string; matchInSet: number; // 1..3
 }
 interface LiveEvent { kind: 'point' | 'alter'; team: number; player: string; a: number; b: number; at: string; altered?: boolean; server?: string; receiver?: string; status?: 'Point' | 'Lose'; }
-interface LiveMatch { a: number; b: number; serving: 'a' | 'b'; swappedA: boolean; swappedB: boolean; history: LiveEvent[]; finished: boolean; started?: boolean; firstServe?: 'a' | 'b'; }
+interface LiveMatch { a: number; b: number; serving: 'a' | 'b'; swappedA: boolean; swappedB: boolean; history: LiveEvent[]; finished: boolean; started?: boolean; firstServe?: 'a' | 'b'; aTeam?: number; bTeam?: number; }
 interface TournamentSettings {
   teamSize: number; groupSize: number;
   pointsPerMatchWin: number; pointsPerSetWin: number; straightLossPenalty: number; rulesVersion: number;
@@ -404,7 +404,29 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const aRunner = doneA ? standingsA[1]?.team.id ?? null : null;
   const bChampion = doneB ? standingsB[0]?.team.id ?? null : null;
   const bRunner = doneB ? standingsB[1]?.team.id ?? null : null;
+  // Knockout stages are also three-match sets like the group stage:
+  // Match 1/2/3 stored as `${stage}-m1..m3` in knockout/knockoutScores,
+  // first to win two matches wins the set (third match not needed at
+  // 2-0). knockout[stage] / knockoutScores[stage] hold the set winner /
+  // set score (e.g. 2-1) for the bracket and Fixtures card.
+  const koMatchKey = (k: string, n: number) => `${k}-m${n}`;
+  const koSetWins = (k: string, a: number | null, b: number | null, map: Record<string, number> = knockout) => ({
+    winsA: [1, 2, 3].filter((n) => a != null && map[koMatchKey(k, n)] === a).length,
+    winsB: [1, 2, 3].filter((n) => b != null && map[koMatchKey(k, n)] === b).length,
+  });
+  const syncKoAggregate = (next: Record<string, number>, scores: Record<string, string>, k: string, a: number | null, b: number | null) => {
+    const { winsA, winsB } = koSetWins(k, a, b, next);
+    if (winsA >= 2 && a != null) next[k] = a;
+    else if (winsB >= 2 && b != null) next[k] = b;
+    else delete next[k];
+    if (winsA + winsB > 0) scores[k] = `${winsA}-${winsB}`;
+    else delete scores[k];
+  };
   const validWinner = (k: string, a: number | null, b: number | null) => {
+    const { winsA, winsB } = koSetWins(k, a, b);
+    if (winsA >= 2) return a;
+    if (winsB >= 2) return b;
+    if (winsA + winsB > 0) return null; // set in progress, not decided yet
     const w = knockout[k];
     return w != null && (w === a || w === b) ? w : null;
   };
@@ -421,10 +443,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const champion = validWinner('grandFinal', final.a, final.b);
 
   const setKnockoutWinner = (k: string, teamId: number) => {
+    // Bracket click = manual set-winner override: clear the per-match
+    // results so the set is decided by this pick alone.
     const next = { ...knockout };
     const scores = { ...knockoutScores };
+    [1, 2, 3].forEach((n) => { delete next[koMatchKey(k, n)]; delete scores[koMatchKey(k, n)]; });
     if (next[k] === teamId) { delete next[k]; delete scores[k]; }
-    else { if (next[k] != null) delete scores[k]; next[k] = teamId; }
+    else { delete scores[k]; next[k] = teamId; }
     apply({ knockout: next, knockoutScores: scores });
   };
   // Fixtures Match rows for knockout stages (after group sets, Match 7-10):
@@ -451,6 +476,8 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const next = { ...knockout }; const scores = { ...knockoutScores };
     if (winnerId) next[key] = winnerId; else delete next[key];
     if (score) scores[key] = score; else delete scores[key];
+    const stageKey = key.replace(/-m[123]$/, '');
+    if (stageKey !== key) syncKoAggregate(next, scores, stageKey, a, b);
     apply({ knockout: next, knockoutScores: scores });
   };
 
@@ -636,7 +663,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       <div className="flex items-end justify-between gap-2 px-0.5">
         <span className="flex items-center gap-2">
           <span className={`w-5 h-[3px] rounded-full ${matchKey === 'grandFinal' ? 'bg-amber-400' : 'bg-emerald-400/80'}`} />
-          <span className={`text-[11px] sm:text-xs font-black uppercase tracking-[0.22em] ${matchKey === 'grandFinal' ? 'text-amber-300' : 'text-slate-100'}`}>{title}</span>
+          <span className={`text-[11px] sm:text-xs font-black uppercase tracking-[0.22em] ${matchKey === 'grandFinal' ? 'text-amber-300' : 'text-slate-100'}`}>{title}{(() => { const w = koSetWins(matchKey, a, b); return w.winsA + w.winsB > 0 ? ` • ${w.winsA}-${w.winsB}` : ''; })()}</span>
         </span>
         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-right">{note}</span>
       </div>
@@ -931,59 +958,90 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       })}
       {koStages.map((st) => {
         const winner = validWinner(st.key, st.a, st.b);
-        const score = (knockoutScores[st.key] || '').replace('/', '-');
+        const { winsA, winsB } = koSetWins(st.key, st.a, st.b);
         const cardEditing = canEdit && cardEditKey === `ko:${st.key}`;
-        const editing = cardEditing && koDraft?.key === st.key && st.a != null && st.b != null;
-        const openEdit = () => { if (cardEditing && st.a != null && st.b != null && !editing) { setKoError(''); setKoDraft({ key: st.key, winner: winner ? String(winner) : '', score }); } };
         return (
           <article key={st.key} className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 ring-1 ring-amber-500/40 dark:ring-slate-700 border-b-4 border-slate-300/70 dark:border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_-12px_rgba(15,23,42,0.35),0_22px_35px_-20px_rgba(15,23,42,0.55),0_10px_18px_-12px_rgba(15,23,42,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-10px_18px_-12px_rgba(0,0,0,0.8),0_22px_35px_-18px_rgba(0,0,0,0.9)]">
             <div className="flex items-center gap-2 px-3.5 sm:px-5 pt-3">
               {chip(st.label, true)}
               {canEdit && (
-              <button type="button" title={cardEditing ? 'Close card edit' : 'Edit this match'} aria-label={cardEditing ? 'Close card edit' : 'Edit this match'} aria-pressed={cardEditing}
-                onClick={(e) => { e.stopPropagation(); if (cardEditing) { setCardEditKey(null); setKoDraft(null); setKoError(''); } else { setCardEditKey(`ko:${st.key}`); if (st.a != null && st.b != null) { setKoError(''); setKoDraft({ key: st.key, winner: winner ? String(winner) : '', score }); } } }}
+              <button type="button" title={cardEditing ? 'Close card edit' : 'Edit this set'} aria-label={cardEditing ? 'Close card edit' : 'Edit this set'} aria-pressed={cardEditing}
+                onClick={(e) => { e.stopPropagation(); if (cardEditing) { setCardEditKey(null); setKoDraft(null); setKoError(''); } else setCardEditKey(`ko:${st.key}`); }}
                 className={`ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1 cursor-pointer transition-colors ${cardEditing ? 'bg-emerald-600 text-white ring-emerald-600 shadow-md shadow-emerald-600/30' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 ring-slate-200 dark:ring-slate-700 hover:text-emerald-700 hover:ring-emerald-600/40'}`}>
                 <Settings className={`h-4 w-4 ${cardEditing ? 'animate-[spin_3s_linear_infinite]' : ''}`} />
               </button>
               )}
             </div>
-            <div onClick={openEdit} className={`grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-5 py-3.5 ${cardEditing && st.a != null ? 'cursor-pointer' : ''}`}>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-5 py-3.5">
               {side(st.a, 'left', winner != null && winner === st.a, st.aPh)}
-              {score ? centre(score, 'Result', true) : centre('VS')}
+              {winner != null ? centre(`${winsA}-${winsB}`, 'Result', true) : centre('VS')}
               {side(st.b, 'right', winner != null && winner === st.b, st.bPh)}
             </div>
-            {winner != null && !editing && st.key === 'grandFinal' && (
+            <div className="mx-3 mb-3 overflow-hidden rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 dark:from-slate-800/70 dark:to-slate-950/60 ring-1 ring-slate-200/80 dark:ring-slate-800 shadow-[inset_0_2px_6px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_2px_8px_rgba(0,0,0,0.55)]">
+              <div className="grid grid-cols-[52px_1fr_auto] sm:grid-cols-[64px_1fr_auto] items-center gap-2 px-3.5 sm:px-5 py-2 bg-slate-900/[0.04] dark:bg-white/[0.04] border-b border-slate-200/70 dark:border-slate-800 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
+                <span>Match</span><span>Winner</span><span className="text-right">Result</span>
+              </div>
+              {[1, 2, 3].map((n) => {
+                const mk = koMatchKey(st.key, n);
+                const mw = knockout[mk] != null && (knockout[mk] === st.a || knockout[mk] === st.b) ? knockout[mk] : null;
+                const mScore = (knockoutScores[mk] || '').replace('/', '-');
+                const notNeeded = !mw && winner != null;
+                const editingRow = cardEditing && koDraft?.key === mk && st.a != null && st.b != null;
+                return (
+                  <Fragment key={mk}>
+                    <div
+                      onClick={() => { if (cardEditing && st.a != null && st.b != null && koDraft?.key !== mk) { setKoError(''); setKoDraft({ key: mk, winner: mw ? String(mw) : '', score: mScore }); } }}
+                      className={`grid grid-cols-[52px_1fr_auto] sm:grid-cols-[64px_1fr_auto] items-center gap-2 px-3.5 sm:px-5 py-2.5 ${n > 1 ? 'border-t border-slate-50 dark:border-slate-800/60' : ''} ${notNeeded && !editingRow ? 'opacity-40' : ''} ${editingRow ? 'bg-emerald-600/[0.04] dark:bg-emerald-400/[0.06]' : ''} ${cardEditing && st.a != null ? 'cursor-pointer' : ''}`}>
+                      <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Match {n}</span>
+                      <span className="min-w-0 truncate text-xs sm:text-sm">
+                        {mw ? (
+                          <span className="font-black text-slate-800 dark:text-slate-100">{teamName(mw)} <span className="font-semibold text-slate-400">won</span></span>
+                        ) : notNeeded ? (
+                          <span className="font-semibold text-slate-400">Not needed</span>
+                        ) : (
+                          <span className="font-semibold text-slate-400"></span>
+                        )}
+                      </span>
+                      <span className={`inline-flex items-center gap-1 text-base sm:text-lg font-black tabular-nums tracking-tight ${mScore ? 'text-slate-900 dark:text-white' : 'text-slate-300 dark:text-slate-600'}`}>
+                        {mScore || '—'}
+                      </span>
+                    </div>
+                    {editingRow && koDraft && (
+                      <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 px-3.5 sm:px-5 py-3" onClick={(e) => e.stopPropagation()}>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <span>
+                            <span className={labelCls}>Winner</span>
+                            <CustomSelect value={koDraft.winner} aria-label="Winner"
+                              onChange={(e) => { const d = { ...koDraft, winner: e.target.value }; setKoDraft(d); commitKo(mk, d.winner, d.score, st.a, st.b); }} className={selectCls}>
+                              <option value="">— Winner —</option>
+                              <option value={st.a ?? ''}>{teamName(st.a)}</option>
+                              <option value={st.b ?? ''}>{teamName(st.b)}</option>
+                            </CustomSelect>
+                          </span>
+                          <span>
+                            <span className={labelCls}>Result</span>
+                            <input value={koDraft.score} aria-label="Result" inputMode="numeric" placeholder="21-15"
+                              onChange={(e) => { const sc = formatPoints(e.target.value); const d = { ...koDraft, score: sc }; setKoDraft(d); if (sc.length === 5 || sc === '') commitKo(mk, d.winner, sc, st.a, st.b); else setKoError(''); }}
+                              onBlur={() => commitKo(mk, koDraft.winner, koDraft.score, st.a, st.b)}
+                              className={`${selectCls} text-center tabular-nums`} />
+                          </span>
+                        </div>
+                        {koError && (
+                          <p role="alert" className="mt-2.5 rounded-lg bg-red-50 dark:bg-red-900/25 px-3 py-2 text-[11px] sm:text-xs font-bold text-red-700 dark:text-red-300">⚠ {koError} Not saved.</p>
+                        )}
+                        <div className="mt-3 flex justify-end gap-2">
+                          <button type="button" onClick={() => { setKoDraft(null); setKoError(''); }} className="rounded-lg px-3.5 py-2 text-xs font-black text-slate-500 ring-1 ring-slate-200 dark:ring-slate-700 bg-white dark:bg-slate-800 cursor-pointer">Cancel</button>
+                          <button type="button" onClick={() => { if (!koError) setKoDraft(null); }} className="rounded-lg px-4 py-2 text-xs font-black text-white bg-emerald-600 shadow-md shadow-emerald-600/30 cursor-pointer">Save</button>
+                        </div>
+                      </div>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </div>
+            {winner != null && st.key === 'grandFinal' && (
               <div className="mx-3 mb-3 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-2 text-xs sm:text-sm font-black text-amber-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),inset_0_-3px_5px_rgba(120,53,15,0.35),0_6px_12px_-6px_rgba(180,83,9,0.7)]">
                 <Crown className="h-4 w-4" /> {teamName(winner)} — Champion
-              </div>
-            )}
-            {editing && koDraft && (
-              <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 px-3.5 sm:px-5 py-3" onClick={(e) => e.stopPropagation()}>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <span>
-                    <span className={labelCls}>Winner</span>
-                    <CustomSelect value={koDraft.winner} aria-label="Winner"
-                      onChange={(e) => { const d = { ...koDraft, winner: e.target.value }; setKoDraft(d); commitKo(st.key, d.winner, d.score, st.a, st.b); }} className={selectCls}>
-                      <option value="">— Winner —</option>
-                      <option value={st.a ?? ''}>{teamName(st.a)}</option>
-                      <option value={st.b ?? ''}>{teamName(st.b)}</option>
-                    </CustomSelect>
-                  </span>
-                  <span>
-                    <span className={labelCls}>Result</span>
-                    <input value={koDraft.score} aria-label="Result" inputMode="numeric" placeholder="21-15"
-                      onChange={(e) => { const sc = formatPoints(e.target.value); const d = { ...koDraft, score: sc }; setKoDraft(d); if (sc.length === 5 || sc === '') commitKo(st.key, d.winner, sc, st.a, st.b); else setKoError(''); }}
-                      onBlur={() => commitKo(st.key, koDraft.winner, koDraft.score, st.a, st.b)}
-                      className={`${selectCls} text-center tabular-nums`} />
-                  </span>
-                </div>
-                {koError && (
-                  <p role="alert" className="mt-2.5 rounded-lg bg-red-50 dark:bg-red-900/25 px-3 py-2 text-[11px] sm:text-xs font-bold text-red-700 dark:text-red-300">⚠ {koError} Not saved.</p>
-                )}
-                <div className="mt-3 flex justify-end gap-2">
-                  <button type="button" onClick={() => { setKoDraft(null); setKoError(''); }} className="rounded-lg px-3.5 py-2 text-xs font-black text-slate-500 ring-1 ring-slate-200 dark:ring-slate-700 bg-white dark:bg-slate-800 cursor-pointer">Cancel</button>
-                  <button type="button" onClick={() => { if (!koError) setKoDraft(null); }} className="rounded-lg px-4 py-2 text-xs font-black text-white bg-emerald-600 shadow-md shadow-emerald-600/30 cursor-pointer">Save</button>
-                </div>
               </div>
             )}
           </article>
@@ -1014,30 +1072,61 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
 
   // ---- Live Match ----
   const [liveFixtureId, setLiveFixtureId] = useState<string>('');
+  // Knockout stages join the Live Match list once the group matches are
+  // finished: Qualifier 1, Eliminator, Qualifier 2, then Final (full
+  // names). A stage is playable only when both its teams are known
+  // (Qualifier 2 / Final wait for the earlier winners) and it has no
+  // winner yet.
+  const groupStageDone = doneA && doneB;
+  const koLiveStages = koStages.flatMap((st, i) => [1, 2, 3].map((n) => {
+    const mk = koMatchKey(st.key, n);
+    const stageWinner = validWinner(st.key, st.a, st.b);
+    const matchWinner = knockout[mk] != null && (knockout[mk] === st.a || knockout[mk] === st.b) ? knockout[mk] : null;
+    return {
+      ...st,
+      id: `ko:${mk}`,
+      matchKey: mk,
+      matchInSet: n,
+      order: 100 + i * 10 + n,
+      winner: matchWinner,
+      stageWinner,
+      noNeeded: !matchWinner && stageWinner != null,
+      playable: groupStageDone && st.a != null && st.b != null && matchWinner == null && stageWinner == null,
+    };
+  }));
+  const koStageById = (id: string) => koLiveStages.find((st) => st.id === id);
   // A started, unfinished live match is the one and only live match: it is
   // restored after tab/app navigation and no other match can go live until
   // it finishes or is reset.
   const activeLiveEntry = Object.entries((state.liveMatches || {}) as Record<string, LiveMatch>)
-    .filter(([k, v]) => !!v?.started && !v.finished && (k === 'custom' || fixtures.some((f) => f.id === k && !f.winner)))
-    .sort(([ka], [kb]) => (ka === 'custom' ? 999 : fixtures.find((f) => f.id === ka)?.no ?? 998) - (kb === 'custom' ? 999 : fixtures.find((f) => f.id === kb)?.no ?? 998))[0];
+    .filter(([k, v]) => !!v?.started && !v.finished && (k === 'custom' || fixtures.some((f) => f.id === k && !f.winner) || !!koStageById(k)?.playable))
+    .sort(([ka], [kb]) => (ka === 'custom' ? 999 : fixtures.find((f) => f.id === ka)?.no ?? koStageById(ka)?.order ?? 998) - (kb === 'custom' ? 999 : fixtures.find((f) => f.id === kb)?.no ?? koStageById(kb)?.order ?? 998))[0];
   const activeLiveKey = activeLiveEntry?.[0] || '';
   const activeLive = activeLiveEntry?.[1] || null;
   const activeLiveFixture = activeLiveKey && activeLiveKey !== 'custom' ? fixtures.find((f) => f.id === activeLiveKey) : undefined;
+  const activeLiveKo = activeLiveKey ? koStageById(activeLiveKey) : undefined;
   const effectiveLiveFixtureId = activeLiveKey || liveFixtureId;
   const isCustomLive = effectiveLiveFixtureId === 'custom';
   const isNoNeeded = (f: Fixture) => !f.winner && f.matchInSet === 3 && !!sets.find((st) => st.matches.some((m) => m.id === f.id))?.decided;
   const nextPlayableFixture = sets.flatMap((st) => [...st.matches].sort((x, y) => x.matchInSet - y.matchInSet)).find((f) => !f.winner && !isNoNeeded(f));
+  const nextPlayableKo = nextPlayableFixture ? undefined : koLiveStages.find((st) => st.playable);
+  const nextPlayableId = nextPlayableFixture?.id || nextPlayableKo?.id || '';
   const selectedLiveFixture = fixtures.find((f) => f.id === effectiveLiveFixtureId);
-  const liveFixture = isCustomLive ? undefined : (selectedLiveFixture && !selectedLiveFixture.winner && !isNoNeeded(selectedLiveFixture) ? selectedLiveFixture : (nextPlayableFixture || selectedLiveFixture || fixtures[0]));
+  const selectedKoStage = koStageById(effectiveLiveFixtureId);
+  const liveKoStage = isCustomLive ? undefined
+    : selectedKoStage && (selectedKoStage.playable || selectedKoStage.winner != null || state.liveMatches?.[selectedKoStage.id]?.started)
+      ? selectedKoStage
+      : (!selectedLiveFixture && !nextPlayableFixture ? nextPlayableKo : undefined);
+  const liveFixture = isCustomLive || liveKoStage ? undefined : (selectedLiveFixture && !selectedLiveFixture.winner && !isNoNeeded(selectedLiveFixture) ? selectedLiveFixture : (nextPlayableFixture || selectedLiveFixture || fixtures[0]));
   const goLive = (fixtureId: string) => {
     if (activeLiveKey && activeLiveKey !== fixtureId) return;
     setLiveFixtureId(fixtureId);
     setTab('live');
   };
-  const liveKey = isCustomLive ? 'custom' : liveFixture?.id;
+  const liveKey = isCustomLive ? 'custom' : liveKoStage ? liveKoStage.id : liveFixture?.id;
   const live: LiveMatch = (liveKey && state.liveMatches?.[liveKey]) || { a: 0, b: 0, serving: 'a', swappedA: false, swappedB: false, history: [], finished: false };
   const customLive = state.customLive || { a: ['', ''], b: ['', ''] };
-  const liveTeamId = (side: 'a' | 'b') => isCustomLive ? (side === 'a' ? -1 : -2) : (side === 'a' ? liveFixture!.a : liveFixture!.b);
+  const liveTeamId = (side: 'a' | 'b') => isCustomLive ? (side === 'a' ? -1 : -2) : liveKoStage ? ((side === 'a' ? liveKoStage.a : liveKoStage.b) ?? (side === 'a' ? -1 : -2)) : (side === 'a' ? liveFixture!.a : liveFixture!.b);
   const liveMembers = (side: 'a' | 'b'): string[] => isCustomLive ? [...(customLive[side] || [])] : [...(teamById(liveTeamId(side))?.members || [])];
   const liveTeamName = (side: 'a' | 'b') => isCustomLive ? (side === 'a' ? 'Practice A' : 'Practice B') : teamName(liveTeamId(side));
   const liveTeamNameById = (id: number) => id === -1 ? 'Practice A' : id === -2 ? 'Practice B' : teamName(id);
@@ -1141,10 +1230,14 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     };
     next(0);
   };
-  const announcePoint = (a: number, b: number, finished: boolean, status: 'Point' | 'Lose', nextServer: string, nextReceiver: string) => {
+  const announcePoint = (a: number, b: number, finished: boolean, status: 'Point' | 'Lose', nextServer: string, nextReceiver: string, servingSide: 'a' | 'b') => {
     if (!voiceAnnounce) return;
-    const fallback = `${status}... ${speakName(liveTeamName('a'))} ${a}...... ${speakName(liveTeamName('b'))} ${b}...... ${finished ? `${speakName(liveTeamName(liveWin(a, b) ? 'a' : 'b'))} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
-    const seq: (string | number | null)[] = [status.toLowerCase(), 300, nameClip(liveTeamName('a')), `n${a}`, 600, nameClip(liveTeamName('b')), `n${b}`, 500];
+    // Points only, no team names. The serving team's point is announced
+    // first, then the opposite team's point, then Serve [name].
+    const first = servingSide === 'a' ? a : b;
+    const second = servingSide === 'a' ? b : a;
+    const fallback = `${status}... ${first}...... ${second}...... ${finished ? `${speakName(liveTeamName(liveWin(a, b) ? 'a' : 'b'))} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
+    const seq: (string | number | null)[] = [status.toLowerCase(), 300, `n${first}`, 600, `n${second}`, 500];
     if (finished) seq.push(nameClip(liveTeamName(liveWin(a, b) ? 'a' : 'b')), 'wins');
     else seq.push('serve', nameClip(nextServer));
     playClips(seq, fallback);
@@ -1165,7 +1258,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       if (announcedSigRef.current.has(sig)) continue;
       announcedSigRef.current.add(sig);
       const fixture = cloud.fixtures.find((f) => f.id === key);
-      const teamOf = (side: 'a' | 'b') => key === 'custom' ? null : cloud.teams.find((t) => t.id === (side === 'a' ? fixture?.a : fixture?.b)) || null;
+      const teamOf = (side: 'a' | 'b') => key === 'custom' ? null : cloud.teams.find((t) => t.id === (side === 'a' ? (fixture?.a ?? cm.aTeam) : (fixture?.b ?? cm.bTeam))) || null;
       const nameA = key === 'custom' ? 'Practice A' : teamOf('a')?.name;
       const nameB = key === 'custom' ? 'Practice B' : teamOf('b')?.name;
       if (!nameA || !nameB) continue;
@@ -1183,8 +1276,11 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
       const nextServer = cols[sCol] || '';
       const status: 'Point' | 'Lose' = last.status === 'Lose' ? 'Lose' : 'Point';
       const winnerName = cm.a > cm.b ? nameA : nameB;
-      const fallback = `${status}... ${speakName(nameA)} ${cm.a}...... ${speakName(nameB)} ${cm.b}...... ${cm.finished ? `${speakName(winnerName)} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
-      const seq: (string | number | null)[] = [status.toLowerCase(), 300, nameClip(nameA), `n${cm.a}`, 600, nameClip(nameB), `n${cm.b}`, 500];
+      // Serving team's point first, then the opposite team's point.
+      const first = serveSide === 'a' ? cm.a : cm.b;
+      const second = serveSide === 'a' ? cm.b : cm.a;
+      const fallback = `${status}... ${first}...... ${second}...... ${cm.finished ? `${speakName(winnerName)} wins the match.` : `Serve ${speakName(nextServer)}.`}`;
+      const seq: (string | number | null)[] = [status.toLowerCase(), 300, `n${first}`, 600, `n${second}`, 500];
       if (cm.finished) seq.push(nameClip(winnerName), 'wins');
       else seq.push('serve', nameClip(nextServer));
       playClips(seq, fallback);
@@ -1217,16 +1313,34 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   const liveWin = (x: number, y: number) => (x >= settings.winningPoints && x - y >= settings.winningMargin) || x === settings.pointCap;
   const saveLive = (nextLive: LiveMatch) => {
     if (!canEdit || !liveKey) return;
-    const patch: Partial<State> = { liveMatches: { ...(state.liveMatches || {}), [liveKey]: nextLive } };
-    if (nextLive.finished && liveFixture) {
-      const winner = liveWin(nextLive.a, nextLive.b) ? liveFixture.a : liveFixture.b;
-      patch.fixtures = fixtures.map((f) => f.id === liveFixture.id ? { ...f, winner, score: `${nextLive.a}-${nextLive.b}` } : f);
+    const stamped: LiveMatch = { ...nextLive, aTeam: liveTeamId('a'), bTeam: liveTeamId('b') };
+    const patch: Partial<State> = { liveMatches: { ...(state.liveMatches || {}), [liveKey]: stamped } };
+    if (liveFixture) {
+      if (nextLive.finished) {
+        const winner = liveWin(nextLive.a, nextLive.b) ? liveFixture.a : liveFixture.b;
+        patch.fixtures = fixtures.map((f) => f.id === liveFixture.id ? { ...f, winner, score: `${nextLive.a}-${nextLive.b}` } : f);
+      } else if (live.finished) {
+        // Undo after the winning point reopens the fixture result.
+        patch.fixtures = fixtures.map((f) => f.id === liveFixture.id ? { ...f, winner: null, score: '' } : f);
+      }
+    }
+    if (liveKoStage && liveKoStage.a != null && liveKoStage.b != null) {
+      // Knockout live result syncs to Fixtures + Knockout bracket.
+      const nextKnockout = { ...knockout }; const nextScores = { ...knockoutScores };
+      if (nextLive.finished) {
+        nextKnockout[liveKoStage.matchKey] = liveWin(nextLive.a, nextLive.b) ? liveKoStage.a : liveKoStage.b;
+        nextScores[liveKoStage.matchKey] = `${nextLive.a}-${nextLive.b}`;
+      } else if (live.finished) {
+        delete nextKnockout[liveKoStage.matchKey]; delete nextScores[liveKoStage.matchKey];
+      }
+      syncKoAggregate(nextKnockout, nextScores, liveKoStage.key, liveKoStage.a, liveKoStage.b);
+      patch.knockout = nextKnockout; patch.knockoutScores = nextScores;
     }
     apply(patch);
   };
   const addPoint = (side: 'a' | 'b', player: string) => {
     if (!liveKey || live.finished || !liveStarted) return;
-    if (liveFixture?.winner) return; // a completed match cannot be played live again
+    if (liveFixture?.winner || liveKoStage?.winner != null) return; // a completed match cannot be played live again
     // Server / receiver at this moment, for the History description.
     const colsOf = (sd: 'a' | 'b') => {
       const m = liveMembers(sd).length ? liveMembers(sd) : [liveTeamName(sd)];
@@ -1263,7 +1377,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const nextSCol = nextServeScore % 2 === 0 ? nextRightCol : 1 - nextRightCol;
     const nextServer = colsNext(side)[nextSCol] || '';
     const nextReceiver = colsNext(side === 'a' ? 'b' : 'a')[1 - nextSCol] || '';
-    announcePoint(a, b, finishedNow, ownServe ? 'Point' : 'Lose', nextServer, nextReceiver);
+    announcePoint(a, b, finishedNow, ownServe ? 'Point' : 'Lose', nextServer, nextReceiver, side);
     announcedSigRef.current.add(`${liveKey}|${live.history.length + 1}|${a}-${b}`);
     saveLive({ ...live, a, b, serving: side, finished: finishedNow,
       swappedA: nextSwappedA,
@@ -1386,7 +1500,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     saveLive({ ...live, serving: side, firstServe: side });
   };
   const startLive = () => {
-    if (liveFixture?.winner) return; // completed matches cannot be played live again
+    if (liveFixture?.winner || liveKoStage?.winner != null) return; // completed matches cannot be played live again
     unlockVoice();
     saveLive({ ...live, a: 0, b: 0, history: [], finished: false, started: true, firstServe: live.serving });
     if (voiceAnnounce) {
@@ -1412,7 +1526,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const receiverName = courtPlayers(oppSide)[receiverCol()] || '';
     const liveSetIdx = liveFixture ? sets.findIndex((st) => st.matches.some((m) => m.id === liveFixture.id)) : -1;
     const liveInProgress = liveStarted && !live.finished;
-    const liveCompleted = !!liveFixture?.winner;
+    const liveCompleted = !!liveFixture?.winner || liveKoStage?.winner != null;
     return (
       <div className="space-y-4">
         {(
@@ -1429,20 +1543,23 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           </div>
         )}
         {!liveInProgress && canEdit && (
-          <CustomSelect value={isCustomLive ? 'custom' : liveFixture!.id} onChange={(e) => setLiveFixtureId(e.target.value)} aria-label="Select live match"
+          <CustomSelect value={isCustomLive ? 'custom' : liveKoStage ? liveKoStage.id : liveFixture!.id} onChange={(e) => setLiveFixtureId(e.target.value)} aria-label="Select live match"
             className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-800 dark:text-white">
             {[...fixtures].sort((x, y) => x.no - y.no).map((f) => {
               const setIdx = sets.findIndex((st) => st.matches.some((m) => m.id === f.id));
               const noNeeded = isNoNeeded(f);
               return <option key={f.id} value={f.id} disabled={!!f.winner || noNeeded}>Set {String(setIdx + 1).padStart(2, '0')} / Match {String(f.matchInSet).padStart(2, '0')}{noNeeded ? ' — No Needed' : ''}</option>;
             })}
+            {groupStageDone && koLiveStages.map((st) => (
+              <option key={st.id} value={st.id} disabled={!st.playable}>{st.label} / Match {st.matchInSet}{st.noNeeded ? ' — No Needed' : ''}</option>
+            ))}
             <option value="custom">Custom</option>
           </CustomSelect>
         )}
 
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-3xl bg-slate-950 px-4 py-4 text-white shadow-xl">
           <div className={`rounded-2xl px-1 py-1 text-center ${live.serving === 'a' && !live.finished ? 'bg-amber-400/15 ring-2 ring-amber-400' : ''}`}><div className="truncate text-sm font-black">{tA?.name}</div><div className="text-5xl font-black tabular-nums text-emerald-400">{live.a}</div>{live.serving === 'a' && !live.finished && <div className="mx-auto mt-1 w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 animate-pulse">🏸 SERVE</div>}</div>
-          <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : <>{`Set - ${String(liveSetIdx + 1).padStart(2, '0')} • Match - ${String(liveFixture!.matchInSet).padStart(2, '0')}`}<div>{`Group - ${liveFixture!.group}`}</div></>}</div>{!isCustomLive && liveFixture!.matchInSet > 1 && (() => { const st = sets[liveSetIdx]; return st ? <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-200 ring-1 ring-white/15">Set Score <span className="text-sm tabular-nums text-white">{st.winsA}-{st.winsB}</span></div> : null; })()}</div>
+          <div className="text-center"><span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-black animate-pulse">● LIVE</span><div className="mt-1 text-[11px] font-bold text-slate-400">{isCustomLive ? 'Custom • Practice Match' : liveKoStage ? <>{`${liveKoStage.label} • Match - ${String(liveKoStage.matchInSet).padStart(2, '0')}`}<div>Knockout</div></> : <>{`Set - ${String(liveSetIdx + 1).padStart(2, '0')} • Match - ${String(liveFixture!.matchInSet).padStart(2, '0')}`}<div>{`Group - ${liveFixture!.group}`}</div></>}</div>{!isCustomLive && ((liveKoStage && liveKoStage.matchInSet > 1) || (!liveKoStage && liveFixture!.matchInSet > 1)) && (() => { const st = liveKoStage ? koSetWins(liveKoStage.key, liveKoStage.a, liveKoStage.b) : sets[liveSetIdx]; return st ? <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-200 ring-1 ring-white/15">Set Score <span className="text-sm tabular-nums text-white">{st.winsA}-{st.winsB}</span></div> : null; })()}</div>
           <div className={`rounded-2xl px-1 py-1 text-center ${live.serving === 'b' && !live.finished ? 'bg-amber-400/15 ring-2 ring-amber-400' : ''}`}><div className="truncate text-sm font-black">{tB?.name}</div><div className="text-5xl font-black tabular-nums text-sky-400">{live.b}</div>{live.serving === 'b' && !live.finished && <div className="mx-auto mt-1 w-fit rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 animate-pulse">🏸 SERVE</div>}</div>
         </div>
         {live.finished && <div className="rounded-2xl bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-3 text-center text-sm font-black text-amber-950 shadow">🏆 {liveTeamName(liveWin(live.a, live.b) ? 'a' : 'b')} won {live.a}-{live.b}{isCustomLive ? ' — Practice match complete' : ' — Result saved to Fixtures'}</div>}
@@ -1455,13 +1572,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
               <div className="mt-1 text-sm font-bold text-amber-800">Won {live.a}-{live.b}</div>
               <div className="mt-5 flex gap-2">
                 <button type="button" onClick={() => setCongratsKey('')} className="flex-1 rounded-2xl bg-white/80 px-3 py-3 text-sm font-black text-amber-950 cursor-pointer">Close</button>
-                {canEdit && nextPlayableFixture && <button type="button" onClick={() => { setCongratsKey(''); setLiveFixtureId(nextPlayableFixture.id); }} className="flex-1 rounded-2xl bg-emerald-700 px-3 py-3 text-sm font-black text-white cursor-pointer">Next Match ▶</button>}
+                {canEdit && nextPlayableId && <button type="button" onClick={() => { setCongratsKey(''); setLiveFixtureId(nextPlayableId); }} className="flex-1 rounded-2xl bg-emerald-700 px-3 py-3 text-sm font-black text-white cursor-pointer">Next Match ▶</button>}
               </div>
             </div>
           </div>
         )}
-        {canEdit && live.finished && nextPlayableFixture && (
-          <button type="button" onClick={() => setLiveFixtureId(nextPlayableFixture.id)} className="w-full rounded-2xl bg-emerald-600 px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-emerald-600/30 cursor-pointer">Next Match ▶</button>
+        {canEdit && live.finished && nextPlayableId && (
+          <button type="button" onClick={() => setLiveFixtureId(nextPlayableId)} className="w-full rounded-2xl bg-emerald-600 px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-emerald-600/30 cursor-pointer">Next Match ▶</button>
         )}
         {liveCompleted && !liveStarted && <p className="rounded-2xl bg-slate-100 dark:bg-slate-900 px-4 py-3 text-center text-sm font-bold text-slate-500 dark:text-slate-400">This match is complete and cannot be played live again. Select another match.</p>}
 
@@ -1651,18 +1768,18 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
               <div className="flex items-center gap-2 px-4 pt-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest animate-pulse"><Radio className="h-3 w-3" /> Live Now</span>
                 <span className="text-[11px] font-bold text-slate-400">
-                  {activeLiveFixture ? `Set - ${String(sets.findIndex((st) => st.matches.some((m) => m.id === activeLiveFixture.id)) + 1).padStart(2, '0')} • Match - ${String(activeLiveFixture.matchInSet).padStart(2, '0')} • Group - ${activeLiveFixture.group}` : 'Custom • Practice Match'}
+                  {activeLiveFixture ? `Set - ${String(sets.findIndex((st) => st.matches.some((m) => m.id === activeLiveFixture.id)) + 1).padStart(2, '0')} • Match - ${String(activeLiveFixture.matchInSet).padStart(2, '0')} • Group - ${activeLiveFixture.group}` : activeLiveKo ? `${activeLiveKo.label} • Match - ${String(activeLiveKo.matchInSet).padStart(2, '0')} • Knockout` : 'Custom • Practice Match'}
                 </span>
                 <button type="button" onClick={() => setTab('live')} className="ml-auto rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-black text-white ring-1 ring-white/20 cursor-pointer hover:bg-white/20">View Live</button>
               </div>
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pb-4 pt-2">
                 <div className="min-w-0 text-center">
-                  <div className="truncate text-xs sm:text-sm font-black">{activeLiveFixture ? teamName(activeLiveFixture.a) : 'Practice A'}</div>
+                  <div className="truncate text-xs sm:text-sm font-black">{activeLiveFixture ? teamName(activeLiveFixture.a) : activeLiveKo ? teamName(activeLiveKo.a) : 'Practice A'}</div>
                   <div className="text-4xl sm:text-5xl font-black tabular-nums text-emerald-400">{activeLive.a}</div>
                 </div>
                 <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-500">vs</div>
                 <div className="min-w-0 text-center">
-                  <div className="truncate text-xs sm:text-sm font-black">{activeLiveFixture ? teamName(activeLiveFixture.b) : 'Practice B'}</div>
+                  <div className="truncate text-xs sm:text-sm font-black">{activeLiveFixture ? teamName(activeLiveFixture.b) : activeLiveKo ? teamName(activeLiveKo.b) : 'Practice B'}</div>
                   <div className="text-4xl sm:text-5xl font-black tabular-nums text-sky-400">{activeLive.b}</div>
                 </div>
               </div>
@@ -2016,7 +2133,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
           <p className="px-4 sm:px-6 pb-5 text-[11px] font-semibold text-slate-300/70">
             {isSemi
               ? 'Semi Final 1: Group A Champion vs Group B Runner-up. Semi Final 2: Group B Champion vs Group A Runner-up. The two winners meet in the Final. Select a team to set the winner.'
-              : 'Qualifier 1: Group A Champion vs Group B Champion — the winner advances to the Final and the loser to Qualifier 2. Eliminator: Group A Runner-up vs Group B Runner-up — the winner advances to Qualifier 2 and the loser is eliminated. The Qualifier 2 winner meets the Qualifier 1 winner in the Final. Select a team to set the winner.'}
+              : 'Qualifier 1: Group A Champion vs Group B Champion — the winner advances to the Final and the loser to Qualifier 2. Eliminator: Group A Runner-up vs Group B Runner-up — the winner advances to Qualifier 2 and the loser is eliminated. The Qualifier 2 winner meets the Qualifier 1 winner in the Final. Every knockout stage is a three-match set — first to win two matches wins the set.'}
           </p>
         </div>
       )}
@@ -2114,7 +2231,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   </div>
                   <p className="pb-2 text-[11px] font-semibold text-slate-400">
                     {draft.knockoutFormat === 'qualifier'
-                      ? 'Qualifier 1: Group A Champion vs Group B Champion (winner to Final, loser to Qualifier 2). Eliminator: runners-up (loser out). Qualifier 2 winner meets Qualifier 1 winner in the Final.'
+                      ? 'Qualifier 1: Group A Champion vs Group B Champion (winner to Final, loser to Qualifier 2). Eliminator: runners-up (loser out). Qualifier 2 winner meets Qualifier 1 winner in the Final. Every knockout stage is a three-match set (2 wins = set winner).'
                       : 'Semi Final 1: Group A Champion vs Group B Runner-up. Semi Final 2: Group B Champion vs Group A Runner-up. Winners meet in the Final.'}
                     {' '}Changing the format resets knockout picks.
                   </p>
