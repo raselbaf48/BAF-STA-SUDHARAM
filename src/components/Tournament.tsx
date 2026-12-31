@@ -38,7 +38,7 @@ const DEFAULT_SETTINGS: TournamentSettings = {
   showSetPlayed: true, showSetWin: true, showSetLost: true, showAveragePoints: true,
   knockoutFormat: 'qualifier', winningPoints: 21, winningMargin: 2, pointCap: 30,
 };
-interface State { settings: TournamentSettings; teams: Team[]; fixtures: Fixture[]; knockout: Record<string, number>; knockoutScores: Record<string, string>; customPlayers: string[]; liveMatches: Record<string, LiveMatch>; customLive: { a: string[]; b: string[] }; updatedAt: string; }
+interface State { settings: TournamentSettings; teams: Team[]; fixtures: Fixture[]; knockout: Record<string, number>; knockoutScores: Record<string, string>; knockoutSchedule: Record<string, { date?: string; time?: string }>; customPlayers: string[]; liveMatches: Record<string, LiveMatch>; customLive: { a: string[]; b: string[] }; updatedAt: string; }
 
 const DEFAULT_TEAMS: Team[] = [
   { id: 1, name: 'Team 1', players: 'Flt Lt Ahsan / Snk Hedayet', members: ['Flt Lt Ahsan','Snk Hedayet'], maxStrength: 2, group: 'A' },
@@ -121,17 +121,25 @@ function normalise(p: any): State | null {
       group: t.group === 'A' || t.group === 'B' ? t.group : d.group,
     };
   });
+  // Knockout stage date/time (per stage key: qualifier1 / eliminator /
+  // qualifier2 / grandFinal), set from the Fixtures card gear like group sets.
+  const knockoutSchedule: State['knockoutSchedule'] = {};
+  if (p.knockoutSchedule && typeof p.knockoutSchedule === 'object') {
+    for (const [k, v] of Object.entries<any>(p.knockoutSchedule)) {
+      if (v && typeof v === 'object') knockoutSchedule[k] = { date: typeof v.date === 'string' ? v.date : '', time: typeof v.time === 'string' ? v.time : '' };
+    }
+  }
   const isGroupFormat = p.format === FORMAT && Array.isArray(p.fixtures)
     && p.fixtures.every((f: any) => f && (f.group === 'A' || f.group === 'B') && f.setKey && f.matchInSet);
   if (isGroupFormat) {
-    return { settings, teams, fixtures: p.fixtures, knockout: p.knockout || {}, knockoutScores: p.knockoutScores || {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
+    return { settings, teams, fixtures: p.fixtures, knockout: p.knockout || {}, knockoutScores: p.knockoutScores || {}, knockoutSchedule, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
   }
   // Old single-league / winners-only data: keep team names, reset fixtures.
-  return { settings, teams, fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
+  return { settings, teams, fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, knockoutSchedule: {}, customPlayers: Array.isArray(p.customPlayers) ? p.customPlayers.map(String) : [], liveMatches: (p.liveMatches && typeof p.liveMatches === 'object') ? p.liveMatches : {}, customLive: (p.customLive && Array.isArray(p.customLive.a) && Array.isArray(p.customLive.b)) ? p.customLive : { a: ['', ''], b: ['', ''] }, updatedAt: String(p.updatedAt || '') };
 }
 
 function loadState(): State {
-  const base: State = { settings: DEFAULT_SETTINGS, teams: DEFAULT_TEAMS, fixtures: buildFixtures(DEFAULT_TEAMS), knockout: {}, knockoutScores: {}, customPlayers: [], liveMatches: {}, customLive: { a: ['', ''], b: ['', ''] }, updatedAt: '' };
+  const base: State = { settings: DEFAULT_SETTINGS, teams: DEFAULT_TEAMS, fixtures: buildFixtures(DEFAULT_TEAMS), knockout: {}, knockoutScores: {}, knockoutSchedule: {}, customPlayers: [], liveMatches: {}, customLive: { a: ['', ''], b: ['', ''] }, updatedAt: '' };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return base;
@@ -188,6 +196,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
   // before this device opened Tournament are never replayed.
   const cloudBaselineRef = useRef(false);
   const { teams, fixtures, knockout, knockoutScores } = state;
+  const knockoutSchedule = state.knockoutSchedule || {};
   const settings: TournamentSettings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Settings are edited as a draft: nothing applies until Save is pressed;
@@ -215,7 +224,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
             ...Object.fromEntries(next.fixtures.filter((f) => f.winner).map((f) => [f.id, f.winner])),
             ...next.knockout,
           }),
-          tournament: JSON.stringify({ format: FORMAT, settings: next.settings, teams: next.teams, fixtures: next.fixtures, knockout: next.knockout, knockoutScores: next.knockoutScores, customPlayers: next.customPlayers, liveMatches: next.liveMatches, customLive: next.customLive }),
+          tournament: JSON.stringify({ format: FORMAT, settings: next.settings, teams: next.teams, fixtures: next.fixtures, knockout: next.knockout, knockoutScores: next.knockoutScores, knockoutSchedule: next.knockoutSchedule || {}, customPlayers: next.customPlayers, liveMatches: next.liveMatches, customLive: next.customLive }),
           updatedAt: next.updatedAt,
         }, { merge: true });
       } catch (e) { console.warn('[Tournament] cloud push failed (kept local):', e); }
@@ -740,6 +749,13 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
     const ids = new Set(st.matches.map((m) => m.id));
     apply({ fixtures: fixtures.map((f) => ids.has(f.id) ? { ...f, ...patch } : f) });
   };
+  // Knockout stage date/time — same gear-edit pattern as group sets,
+  // stored per stage key in knockoutSchedule (localStorage + cloud sync
+  // ride along with the rest of the tournament state).
+  const koDateOf = (key: string) => knockoutSchedule[key]?.date || '';
+  const koTimeOf = (key: string) => knockoutSchedule[key]?.time || '';
+  const setKoDateTime = (key: string, patch: { date?: string; time?: string }) =>
+    apply({ knockoutSchedule: { ...knockoutSchedule, [key]: { ...knockoutSchedule[key], ...patch } } });
   const fmtDate = (iso: string) => {
     if (!iso) return '';
     const d = new Date(`${iso}T00:00:00`);
@@ -962,8 +978,23 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
         const cardEditing = canEdit && cardEditKey === `ko:${st.key}`;
         return (
           <article key={st.key} className="overflow-hidden rounded-[22px] bg-gradient-to-b from-white via-white to-slate-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-950 ring-1 ring-amber-500/40 dark:ring-slate-700 border-b-4 border-slate-300/70 dark:border-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-10px_18px_-12px_rgba(15,23,42,0.35),0_22px_35px_-20px_rgba(15,23,42,0.55),0_10px_18px_-12px_rgba(15,23,42,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),inset_0_-10px_18px_-12px_rgba(0,0,0,0.8),0_22px_35px_-18px_rgba(0,0,0,0.9)]">
-            <div className="flex items-center gap-2 px-3.5 sm:px-5 pt-3">
+            <div className="flex flex-wrap items-center gap-2 px-3.5 sm:px-5 pt-3">
               {chip(st.label, true)}
+              {!cardEditing && (koDateOf(st.key) || koTimeOf(st.key)) && (
+                <span className="text-[11px] sm:text-xs font-black text-slate-500 dark:text-slate-300">
+                  {[fmtDate(koDateOf(st.key)), fmtTime(koTimeOf(st.key))].filter(Boolean).join(' • ')}
+                </span>
+              )}
+              {cardEditing && (
+                <span className="flex items-center gap-1.5">
+                  <CustomDatePicker  aria-label="Match date" value={koDateOf(st.key)}
+                    onChange={(e) => setKoDateTime(st.key, { date: e.target.value })}
+                    className="rounded-lg bg-white dark:bg-slate-800 px-2 py-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 ring-1 ring-slate-200 dark:ring-slate-700" />
+                  <CustomTimePicker  aria-label="Match time" value={koTimeOf(st.key)}
+                    onChange={(e) => setKoDateTime(st.key, { time: e.target.value })}
+                    className="rounded-lg bg-white dark:bg-slate-800 px-2 py-1.5 text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 ring-1 ring-slate-200 dark:ring-slate-700" />
+                </span>
+              )}
               {canEdit && (
               <button type="button" title={cardEditing ? 'Close card edit' : 'Edit this set'} aria-label={cardEditing ? 'Close card edit' : 'Edit this set'} aria-pressed={cardEditing}
                 onClick={(e) => { e.stopPropagation(); if (cardEditing) { setCardEditKey(null); setKoDraft(null); setKoError(''); } else setCardEditKey(`ko:${st.key}`); }}
@@ -2241,7 +2272,7 @@ export const Tournament: React.FC<{ airmen?: { rank: string; name: string; fullN
                   <div className={rowCls}>
                     <span className={labCls}>Reset Tournament<span className={subCls}>Clear all winners, scores and knockout picks</span></span>
                     <button type="button"
-                      onClick={() => { if (window.confirm('Reset the tournament and clear all winners and scores?')) { apply({ fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, liveMatches: {} }); closeSettings(); } }}
+                      onClick={() => { if (window.confirm('Reset the tournament and clear all winners and scores?')) { apply({ fixtures: buildFixtures(teams), knockout: {}, knockoutScores: {}, knockoutSchedule: {}, liveMatches: {} }); closeSettings(); } }}
                       className="flex shrink-0 items-center gap-1.5 rounded-lg border border-red-200 dark:border-red-900 px-3 py-2 text-xs font-black text-red-600 cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/40">
                       <RotateCcw className="h-3.5 w-3.5" /> Reset
                     </button>
